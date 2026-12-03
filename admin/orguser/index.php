@@ -6,7 +6,7 @@
  * @link        https://www.oaooa.com
  * @author      zyx(zyx@oaooa.com)
  */
-if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !defined('PICHOME_LIENCE')) {
+if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !filepress_multiuser_enabled()) {
     @header( 'HTTP/1.1 404 Not Found' );
     @header( 'Status: 404 Not Found' );
     exit('File not found');

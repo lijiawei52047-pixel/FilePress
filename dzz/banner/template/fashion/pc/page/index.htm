@@ -167,7 +167,25 @@
 			}
 		},
 		methods:{
+			GetFirstBanner(items){
+				if(!Array.isArray(items))return false;
+				for(const item of items){
+					let btype = parseInt(item.btype);
+					if(btype == 3)continue;
+					if(btype == 5){
+						let child = this.GetFirstBanner(item.children);
+						if(child)return child;
+					}else{
+						return item;
+					}
+				}
+				return false;
+			},
 			banncomplete(data,type){
+				if(data && parseInt(data.btype) == 5){
+					data = this.GetFirstBanner(data.children);
+				}
+				if(!data)return false;
 				this.bannerData.item = data;
 				this.bannerData.active = data.id;
 				let keyword = this.GetUrlParam('keyword',location.hash);
@@ -195,10 +213,9 @@
 					this.GetContentData();
 				}else{
 
-					if(data.url){
-						location.href = data.url;
-					}else{
-						location.href = data.realurl;
+					let target = (data.url || data.realurl || '').trim();
+					if(target && new URL(target,SITEURL).href !== window.location.href){
+						location.href = target;
 					}
 					return false;
 				}
@@ -252,19 +269,9 @@
 					}
 					<!--{/if}-->
 				}else{
-					if(this.bannerData.data && this.bannerData.data.top && this.bannerData.data.top.length){
-						if(parseInt(this.bannerData.data.top[0].btype) == 3){
-							for (let index = 0; index < this.bannerData.data.top.length; index++) {
-								const element = this.bannerData.data.top[index];
-								if(parseInt(element.btype) != 3){
-									this.banncomplete(element);
-									break;
-								}
-							}
-						}else{
-							this.banncomplete(this.bannerData.data.top[0]);
-						}
-						
+					let curr = this.GetFirstBanner(this.bannerData.data.top);
+					if(curr){
+						this.banncomplete(curr);
 					}
 				}
 			},

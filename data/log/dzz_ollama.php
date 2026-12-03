@@ -1,0 +1,1 @@
+<?PHP exit;?>	1796256356	admin	1	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	Failed to connect to localhost port 11434: Connection refused	127.0.0.2/index.php?mod=ollama&amp;op=setting	http://127.0.0.2/index.php?mod=manage

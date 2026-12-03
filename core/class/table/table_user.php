@@ -49,9 +49,9 @@ class table_user extends dzz_table
             'groupid'=>$groupid
         );
         //判断用户数量
-        $limitusernum = defined('LICENSE_LIMIT') ? LICENSE_LIMIT : 1;
+        $limitusernum = filepress_user_limit();
         $unum=DB::result_first("select count(*) from ".DB::table('user'));
-        if($unum>=$limitusernum){
+        if($limitusernum > 0 && $unum >= $limitusernum){
             $setarr['error']=lang('license_user_exceed');
         }else{
             $setarr['uid'] = parent::insert($setarr,1);

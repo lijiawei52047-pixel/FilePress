@@ -1,0 +1,1 @@
+if(!__lang){var __lang={};}__lang.js_a_file="\u4e2a\u6587\u4ef6";__lang.type_folder="\u6587\u4ef6\u5939";__lang.modification_error="\u4fee\u6539\u5931\u8d25";

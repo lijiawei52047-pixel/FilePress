@@ -147,8 +147,8 @@ if ($do == 'header') {
         'url' => 'admin.php?mod=setting',
         'img' => 'dzz/images/app/setting.png'
     );
-    //机构和用户,团队版
-    if (defined('PICHOME_LIENCE')>0) {
+    // User management is also available through the local multiuser configuration.
+    if (filepress_multiuser_enabled()) {
         $list['system']['lists'][] = array(
             'id' => 'orguser',
             'name' => lang('user_manage'),
@@ -227,7 +227,7 @@ if ($do == 'header') {
     foreach ($appdata as $k => $v) {
         if (!$v['showadmin']) continue;
         if (!defined('PICHOME_LIENCE')) {
-            if ($v['identifier'] == 'orguser') continue;
+            if ($v['identifier'] == 'orguser' && !filepress_multiuser_enabled()) continue;
             if ($v['identifier'] == 'fileCollect') continue;
         }
         if (defined('LICENSE_VERSION') && LICENSE_VERSION == 'Enterprise') {
@@ -238,7 +238,7 @@ if ($do == 'header') {
         }else{
             if($v['identifier']=='fileCollect') continue;
             if($v['identifier']=='stats') continue;
-            if($v['identifier']=='orguser') continue;
+            if($v['identifier']=='orguser' && !filepress_multiuser_enabled()) continue;
             if($v['identifier']=='tab') continue;
         }
 

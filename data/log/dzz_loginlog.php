@@ -1,0 +1,1 @@
+<?PHP exit;?>	1795748170	admin	1	127.0.0.1	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36	登录成功！	127.0.0.2/user.php?mod=login&amp;op=logging&amp;action=login&amp;loginsubmit=yes&amp;returnType=json	http://127.0.0.2/user.php?mod=login&amp;referer=http%3A%2F%2F127.0.0.2%2F

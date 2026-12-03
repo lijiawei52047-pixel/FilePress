@@ -1,0 +1,1 @@
+if(!__lang){var __lang={};}__lang.filter_range_day="\u4eca\u5929";__lang.filter_range_yesterday="\u6628\u5929";__lang.filter_range_week="\u6700\u8fd17\u65e5";__lang.filter_range_month="\u6700\u8fd130\u65e5";__lang.filter_range_month3="\u6700\u8fd190\u65e5";__lang.filter_range_year="\u6700\u8fd1365\u65e5";__lang.copy_clipboard="\u6210\u529f\u590d\u5236\u5230\u526a\u5207\u677f";

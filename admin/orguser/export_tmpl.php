@@ -6,7 +6,7 @@
  * @link        https://www.oaooa.com
  * @author      zyx(zyx@oaooa.com)
  */
-if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !defined('PICHOME_LIENCE')) {
+if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !filepress_multiuser_enabled()) {
     exit('Access Denied');
 }
 	// $h0=array('nickname'=>lang('nickname'),'username'=>lang('username'),'email'=>lang('email'),'password'=>lang('user_login_password'),'birth'=>lang('date_birth'),'gender'=>lang('gender'),'mobile'=>lang('cellphone'),'weixinid'=>lang('weixin'),'orgname'=>lang('category_department'),'job'=>lang('department_position'));

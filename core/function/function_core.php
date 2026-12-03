@@ -422,17 +422,31 @@ function urlsafe_b64decode($string)
     return base64_decode($data);
 }
 
+function filepress_multiuser_enabled()
+{
+    return defined('PICHOME_LIENCE') || (bool)getglobal('config/multiuser/enabled');
+}
+
+function filepress_user_limit()
+{
+    // Keep vendor license limits separate from the local multiuser configuration.
+    if (defined('PICHOME_LIENCE') || !getglobal('config/multiuser/enabled')) {
+        if (defined('NOLIMITUSER')) {
+            return 0;
+        }
+        return defined('LICENSE_LIMIT') ? max(1, (int)LICENSE_LIMIT) : 1;
+    }
+
+    return max(0, (int)getglobal('config/multiuser/max_users'));
+}
+
 function checkUserLimit()
 {
-    if (!defined('LICENSE_LIMIT')) {
+    if (!filepress_multiuser_enabled() && !defined('LICENSE_LIMIT')) {
         return false;
     }
-    if (defined('NOLIMITUSER')) {
-        return true;
-    } else {
-        return (CURRTENT_UNUM < LICENSE_LIMIT);
-    }
-    return false;
+    $limit = filepress_user_limit();
+    return $limit === 0 || (int)DB::result_first("select count(*) from " . DB::table('user')) < $limit;
 }
 
 //key的格式以|隔开，参数支持全局函数，如地址为 index.php?mod=io&op=getStream&path=***&key=uid|setting/authkey|username

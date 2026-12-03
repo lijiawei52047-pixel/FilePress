@@ -6,7 +6,7 @@
      * @link        https://www.oaooa.com
      * @author      zyx(zyx@oaooa.com)
      */
-if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !defined('PICHOME_LIENCE')) {
+if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !filepress_multiuser_enabled()) {
     exit('Access Denied');
 }
     if (!defined('IS_API')) define('IS_API', 1);

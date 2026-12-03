@@ -77,7 +77,7 @@ if(!isset($_GET['loginsubmit'])) {//是否提交
     if($result['status'] > 0) {
 		$lastLoginTime=getCookie('logintime');
 		
-		if(!defined('PICHOME_LIENCE') && !C::t('user')->checkfounder($result['member'])){
+		if(!filepress_multiuser_enabled() && !C::t('user')->checkfounder($result['member'])){
             showTips(array('error'=>lang('personversion_no_create_unablelogin')),$type);
         }
         //设置登录

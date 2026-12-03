@@ -44,6 +44,11 @@ $_config = array_merge($_config,$install);
 
 $_config = array_merge($_config,core::loadConfig(DZZ_ROOT.CONFIG_NAME.BS.'config_frame'.EXT));
 
+$multiuser = core::loadConfig(DZZ_ROOT.CONFIG_NAME.BS.'config_multiuser'.EXT);
+if (is_array($multiuser)) {
+    $_config['multiuser'] = $multiuser;
+}
+
 
 if(DZZ_CORE_DEBUG) {
     set_error_handler(array('core', 'handleError'));
