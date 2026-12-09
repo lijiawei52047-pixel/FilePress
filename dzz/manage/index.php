@@ -222,9 +222,26 @@ if ($do == 'header') {
     }
 
 
+    $list['app']['lists'][] = array(
+        'id' => 'finance',
+        'name' => '财务管理',
+        'desc' => '收支台账、应收应付、费用报销及统计导出',
+        'url' => 'index.php?mod=finance',
+        'img' => 'dzz/images/app/stats.png'
+    );
+
+    $list['app']['lists'][] = array(
+        'id' => 'crm',
+        'name' => '销售 CRM',
+        'desc' => '客户跟进、商品采购、销售出库、退货及库存台账',
+        'url' => 'index.php?mod=crm',
+        'img' => 'dzz/images/app/library.png'
+    );
+
     $appdata = DB::fetch_all("select appid,appname,appdesc,appico,appurl,app_path,identifier,appadminurl,showadmin from %t where ((`group`=3 and isshow>0) OR appadminurl!='')  and `available`>0 order by appid", array('app_market'));
 
     foreach ($appdata as $k => $v) {
+        if (in_array($v['identifier'], array('finance', 'crm'), true)) continue;
         if (!$v['showadmin']) continue;
         if (!defined('PICHOME_LIENCE')) {
             if ($v['identifier'] == 'orguser' && !filepress_multiuser_enabled()) continue;
@@ -271,6 +288,3 @@ if ($do == 'header') {
     $authdate = defined('LICENSE_CTIME') ? dgmdate(LICENSE_CTIME, 'Y-m-d H:i:s') : '';
     include template('page/index');
 }
-	
-    
-    

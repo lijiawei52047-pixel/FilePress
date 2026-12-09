@@ -60,6 +60,15 @@ if($do=='getNavigation'){
     $navlist[] = ['id'=>'downloads','name'=>lang('my_download'),'url'=>'index.php?mod=stats&op=downloads','number'=>$downloadnum];
     $viewsnum  = DB::result_first("select count(id) from %t where  idtype = %d and uid = %d ",['stats_view',0,$uid]);
     $navlist[] = ['id'=>'views','name'=>lang('view_record'),'url'=>'index.php?mod=stats&op=views','number'=>$viewsnum];
+    $navlist[] = array('id'=>'finance-my','name'=>'我的报销','url'=>'index.php?mod=finance&scope=my');
+    require_once DZZ_ROOT . 'dzz/finance/navigation.php';
+    if (filepress_finance_staff($_G['uid'], (int) $_G['adminid'] === 1)) {
+        $navlist[] = array('id'=>'finance','name'=>'财务管理','url'=>'index.php?mod=finance');
+    }
+    require_once DZZ_ROOT . 'dzz/crm/navigation.php';
+    if (filepress_crm_staff($_G['uid'], (int) $_G['adminid'] === 1)) {
+        $navlist[] = array('id'=>'crm','name'=>'销售 CRM','url'=>'index.php?mod=crm');
+    }
     hook::listen('getMyNavigation',$navlist);
     exit(json_encode($navlist));
 
