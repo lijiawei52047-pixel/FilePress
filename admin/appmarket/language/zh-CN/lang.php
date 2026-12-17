@@ -82,7 +82,7 @@ $lang = array (
 	'buy'=>'购买',
 	'view_detail'=>'查看详细',
 	'buy_contract'=>'联系购买',
-	'manual_install_tip'=>'注：如不能在线安装，请通过 <a class="num" href="http://help.oaooa.com/index.php?mod=dzzmarket" target="_blank">官方应用市场</a> 下载应用安装包手动下载',
+	'manual_install_tip'=>'注：如不能在线安装，请从官方应用市场获取应用安装包后手动下载',
 	'no_new_updates_were_detected'=>'没有检测到新的更新',
 	'upgrading_in_progress_please_wait_a_minute'=>'正在升级,请稍等...',
 	

@@ -80,14 +80,6 @@ const comavatar = {
                             <span class="el-text">{{AboutData.data.copyright}}</span>
                         </div>
                     </div>
-                    <div class="el-form-item" style="margin-bottom: 0;">
-                        <label class="el-form-item__label" style="width:100px;">{{Lang.text10}}：</label>
-                        <div class="el-form-item__content">
-                            <a class="el-link el-link--primary" :href="AboutData.data.website" target="_blank">
-                                <span class="el-link__inner">{{AboutData.data.home}}</span>
-                            </a>
-                        </div>
-                    </div>
                 </div>
             </div>
         </el-dialog>

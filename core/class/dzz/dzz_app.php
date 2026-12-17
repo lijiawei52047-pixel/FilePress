@@ -703,7 +703,7 @@ class dzz_app extends dzz_base{
             $this->var['setting'] =C::t('setting')->fetch_all();
         }
         if($ismobile=helper_browser::ismobile()) define('IN_MOBILE',$ismobile);
-        define('VERHASH',isset($this->var['setting']['verhash'])?$this->var['setting']['verhash']:random(3));
+        define('VERHASH',(isset($this->var['setting']['verhash'])?$this->var['setting']['verhash']:random(3)).'-'.CORE_DISPLAY_VERSION);
     }
 
     //初始化之前导入数据库钩子

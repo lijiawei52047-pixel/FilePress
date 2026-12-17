@@ -16,3 +16,8 @@ if(!defined('CORE_VERSION')) {
 	define('CORE_RELEASE', '20260515');
 	define('CORE_FIXBUG' , '20300000');
 }
+
+// Public version is independent of the upstream update version.
+if(!defined('CORE_DISPLAY_VERSION')) {
+	define('CORE_DISPLAY_VERSION', '1.0.1');
+}

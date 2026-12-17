@@ -1,5 +1,7 @@
 <?php
 $lang=array (
+  'avatar_image_invalid' => '请选择小于 2 MB 的 JPG、PNG 或 GIF 图片。',
+  'avatar_save_failed' => '头像保存失败，请重试或联系管理员检查头像目录的写入权限。',
   'nickname' => '用户名',
   'username' => '姓名',
   'login_guest' => '没有帐号？<a href="user.php?mod={$_G[setting][regname]}">{$_G[setting][reglinkname]}</a>',

@@ -1,8 +1,8 @@
 <?php
 $lang = array (
 	'license_not_find'=>'license.lic was not found, please put license.lic in the root directory of the website.',
-	'license_incorrect'=>'For illegal license.lic, please contact the official website (www.oaooa.com) to confirm license.lic are correct.',
-	'license_user_exceed'=>'The number of users exceeds the authorization limit, please contact the official website (www.oaooa.com) to purchase and increase the number of users.',
+	'license_incorrect'=>'Invalid license.lic. Please contact the software provider to confirm that the license file is correct.',
+	'license_user_exceed'=>'The number of users exceeds the authorization limit. Please contact the software provider to purchase additional user licenses.',
 	
 	'license_version'=>'License Version',
 	'license_to'=>'License To',
@@ -1291,7 +1291,7 @@ Sincerely<br />
 	'security_question_6' => 'Your favorite restaurant name',
 	'security_question_7' => 'The license last four digits',
 
-	'login_tips' => 'oaooa is <a href="http://www.oaooa.com" target="_blank">The large desk</a> company launched a community-based professional website to help the website achieve one-stop service.',
+	'login_tips' => 'oaooa is The large desk company launched a community-based professional website to help the website achieve one-stop service.',
 
 	'login_cplock' => 'Your admin panel is locked! <br>Please revisit after <b> {ltime} </b> seconds',
 	'login_user_lock' => 'This login request has been rejected due to too many incorrect login passwords. Please try again in 15 minutes.',

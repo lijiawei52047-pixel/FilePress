@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:55:"D:\code\FilePress\/./user/my/template/pc/page/index.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1795747101;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/header_default.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/ucenter_header.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:8:{s:55:"D:\code\FilePress\/./user/my/template/pc/page/index.htm";i:1797481035;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/header_default.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/ucenter_header.htm";i:1795747101;s:54:"D:\code\FilePress\/./user/my/template/avatar_input.htm";i:1797482546;s:53:"D:\code\FilePress\/./user/my/template/avatar_form.htm";i:1797482546;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="<?php if(!empty($_G['setting']['metadescription'])) { echo htmlspecialchars($_G['setting']['metadescription']); ?> <?php } ?>" />
 <meta name="generator" content="oaooa" />
 <meta name="author" content="oaooa" />
-<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> www.oaooa.com" />
+<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> 未来世界" />
 <meta name="MSSmartTagsPreventParsing" content="True" />
 <meta http-equiv="MSThemeCompatible" content="Yes" />
 <meta name="renderer" content="webkit">
@@ -162,28 +162,18 @@ location.href=url;
 }
 </script><div class="notification">
 <el-form :model="ruleForm" :rules="rules" ref="ruleForm" label-width="150px" >
-<el-form-item label="头像：">
-<el-upload 
-class="avatar-uploader" 
-action="user.php?mod=my&amp;do=uploadimg"
-name="file"
-accept="image/png,image/jpg,image/jpeg,image/gif" 
-:on-success="handleLogoSuccess"
-:on-progress="handleLogoProgress"
-:before-upload="beforeLogoUpload"
-:show-file-list="false">
-<el-progress v-show="ispercentage" type="circle" :width="148" :percentage="percentage"></el-progress>
-<template v-if="ruleForm.imgpath||avatarstatus=='1'">
-<template v-if="ruleForm.imgpath">
-<el-image class="avatarimg" fit="contain" :src="ruleForm.imgpath" style="max-width:120px;max-height:120px;"></el-image>
-</template>
-<template v-else>
-<div class="avatarstatus">
-<img :src="'avatar.php?uid=<?php echo $_G['uid'];?>&random='+Math.ceil(Math.random()*100)" title="admin" class=" special_avatar_class" style="max-width: 100%'max-height:100%'">
-</div>
-</template>
-</template>
-<el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+<el-form-item label="头像："><el-upload
+    class="avatar-uploader"
+    ref="avatarInput"
+    accept="image/png,image/jpeg,image/gif"
+    :auto-upload="false"
+    :show-file-list="false"
+    :disabled="btnloading"
+    :on-change="selectAvatar">
+    <el-image v-if="avatarPreview || avatarstatus == '1'" class="avatarimg profile-avatar" fit="contain"
+        :src="avatarPreview || '<?php echo avatar($uid, 'middle', true);?>'"
+        style="width:120px;height:120px;"></el-image>
+    <el-icon v-else class="avatar-uploader-icon"><plus></plus></el-icon>
 </el-upload>
 </el-form-item>
 <el-form-item label="邮箱：" prop="email">
@@ -247,18 +237,94 @@ v-for="item in langlist"
 <el-text type="info" class="tipTxt">自动选择会根据您的浏览器语言自动选择，如未找到匹配的语言则使用默认语言</el-text>
 </el-form-item>
 <el-form-item>
-<el-button type="primary" @click="handleSubmit">保存</el-button>
+<el-button type="primary" :loading="btnloading" @click="handleSubmit">保存</el-button>
 </el-form-item>
 </el-form>
 </div>
 </div>
 </el-main>
 </el-container>
-</div>
-
+</div><style>
+    .avatar-uploader .profile-avatar .el-image__inner {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+</style>
+<script>
+const profileAvatarForm = {
+    data() {
+        return { avatarFile: null, avatarPreview: '' };
+    },
+    methods: {
+        selectAvatar(upload) {
+            const self = this;
+            const file = upload.raw;
+            self.$refs.avatarInput.clearFiles();
+            if (!['image/jpeg', 'image/jpg', 'image/png', 'image/gif'].includes(file.type) || file.size >= 2 * 1024 * 1024) {
+                self.$message.error('请选择小于 2 MB 的 JPG、PNG 或 GIF 图片。');
+                return;
+            }
+            if (self.avatarPreview) URL.revokeObjectURL(self.avatarPreview);
+            self.avatarFile = file;
+            self.avatarPreview = URL.createObjectURL(file);
+        },
+        async prepareAvatar() {
+            const image = new Image();
+            await new Promise((resolve, reject) => {
+                image.onload = resolve;
+                image.onerror = reject;
+                image.src = this.avatarPreview;
+            });
+            // Browser decoding also applies the orientation used by the preview.
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 200;
+            const scale = Math.min(200 / image.naturalWidth, 200 / image.naturalHeight);
+            const width = Math.max(1, Math.round(image.naturalWidth * scale));
+            const height = Math.max(1, Math.round(image.naturalHeight * scale));
+            canvas.getContext('2d').drawImage(image, Math.floor((200 - width) / 2),
+                Math.floor((200 - height) / 2), width, height);
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Invalid avatar')), 'image/png');
+            });
+        },
+        async saveProfile(url, params) {
+            const self = this;
+            if (self.btnloading) return;
+            self.btnloading = true;
+            try {
+                let body = params;
+                if (self.avatarFile) {
+                    body = new FormData();
+                    Object.keys(params).forEach(key => body.append(key, params[key]));
+                    body.append('avatar', await self.prepareAvatar(), 'avatar.png');
+                    // The site's Axios interceptor skips URL encoding for multipart requests with notqs.
+                    url += '&notqs=1';
+                }
+                const response = await axios.post(url, body);
+                if (response.data.success) {
+                    window.location.reload();
+                } else {
+                    self.$message.error(response.data.msg || '保存失败');
+                }
+            } catch (error) {
+                self.$message.error('保存失败');
+            } finally {
+                self.btnloading = false;
+            }
+        }
+    },
+    beforeUnmount() {
+        if (this.avatarPreview) URL.revokeObjectURL(this.avatarPreview);
+    }
+};
+</script>
 <script type="text/javascript">
 const { createApp, reactive, toRefs, toRef, ref, onMounted, nextTick, watch } = Vue;
 const dzzoffice = createApp({
+mixins: [UcenterHeader, profileAvatarForm],
 data() {
 var self = this;
 var inputpassword = function(rule, value, callback){
@@ -281,14 +347,11 @@ callback();
 return {
 DocumentThemeColor:'',
 UcenterHeaderMenuIndex:'home',
-percentage:0,
-ispercentage:false,
 btnloading:false,
 avatarstatus:'<?php echo $userdata['avatarstatus'];?>',
 langlist:[],
 timezones:[],
 ruleForm: {
-imgpath:'',
 email:'<?php echo $userdata['email'];?>',
 nickname:'<?php echo $userdata['nickname'];?>',
 username:'<?php echo $userdata['username'];?>',
@@ -323,7 +386,6 @@ password2: [
 
 }
 },
-mixins:[UcenterHeader],
 watch:{
 DocumentThemeColor:{
 handler(newval){
@@ -402,36 +464,6 @@ localStorage.setItem('theme','light');
 }
 },
 
-beforeLogoUpload(file){
-var self = this;
-var isJPG = ['image/png','image/jpeg','image/jpg','image/gif'];
-var isLt2M = file.size / 1024 / 1024 < 2;
-if (isJPG.indexOf(file.type)<0) {
-  self.$message.error('image type invalid');
-}
-if (!isLt2M) {
-  self.$message.error('image size < 2MB!');
-}
-return isJPG && isLt2M;
-
-self.ispercentage = true;
-},
-handleLogoSuccess(res, file){
-if(res.error){
-var self = this;
-self.$message.error(res.error);
-}else{
-this.ruleForm.imgpath = res.path;
-}
-},
-handleLogoProgress(event, file, fileList) {
-var percent = parseInt(event.percent);
-this.percentage = percent;
-if(percent == 100){
-this.ispercentage = false;
-this.percentage = 0
-}
-},
 handleSubmit(){
 var self = this;
 self.$refs.ruleForm.validate(async function(valid){
@@ -439,7 +471,6 @@ if (valid) {
 var params = {
 'accountedit':true,
 'formhash':'<?php echo FORMHASH;?>',
-'uid':'<?php echo $uid;?>',
 'email':self.ruleForm.email,
 'nickname':self.ruleForm.nickname,
 'username':self.ruleForm.username,
@@ -452,21 +483,7 @@ var params = {
 'lang':self.ruleForm.lang,
 
 };
-if(self.ruleForm.imgpath){
-params['imgpath'] = self.ruleForm.imgpath;
-}
-self.btnloading = true;
-const {data: res} = await axios.post('user.php?mod=my&do=personal',params);
-if(res.success){
-// self.$message({
-// 	message: '保存成功',
-// 	type: 'success'
-// });
-window.location.reload();
-}else{
-self.btnloading = false;
-self.$message.error(res.msg || '失败');
-}
+await self.saveProfile('user.php?mod=my&do=personal', params);
 } else {
 self.$message.error('必填项不能为空');
 self.btnloading = false;

@@ -59,7 +59,7 @@ EOT;
 }
 
 function html_login_footer($halt = true) {
-    $version = CORE_VERSION;
+    $version = CORE_DISPLAY_VERSION;
     $release = CORE_RELEASE;
     echo <<<EOT
 </td>
@@ -110,7 +110,7 @@ function html_login_form() {
              </div>
              
 		 </form>
-		<div class="copyright">Powered by <a href="https://www.oaooa.com/" target="_blank">FilePress</a> &copy; 2012-$year</div>
+		<div class="copyright">Powered by 未来世界 &copy; 2012-$year</div>
 EOT;
 }
 ?>

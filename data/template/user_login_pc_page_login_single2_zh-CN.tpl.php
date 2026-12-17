@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:5:{s:66:"D:\code\FilePress\/./user/login/template/pc/page/login_single2.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1795747101;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:68:"D:\code\FilePress\/./user/login/template/pc/page/login_copyright.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:5:{s:66:"D:\code\FilePress\/./user/login/template/pc/page/login_single2.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:68:"D:\code\FilePress\/./user/login/template/pc/page/login_copyright.htm";i:1797483314;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="<?php if(!empty($_G['setting']['metadescription'])) { echo htmlspecialchars($_G['setting']['metadescription']); ?> <?php } ?>" />
 <meta name="generator" content="oaooa" />
 <meta name="author" content="oaooa" />
-<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> www.oaooa.com" />
+<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> 未来世界" />
 <meta name="MSSmartTagsPreventParsing" content="True" />
 <meta http-equiv="MSThemeCompatible" content="Yes" />
 <meta name="renderer" content="webkit">
@@ -123,11 +123,12 @@ return response
  
 </el-form>
 <div class="copyright-container"><footer class="page-copyright page-copyright-inverse">
-<p>Powered By <a href="https://www.oaooa.com" target="_blank" >FilePress</a>&nbsp;V<?php echo CORE_VERSION?></p>
+<p>Powered By 未来世界&nbsp;V<?php echo CORE_DISPLAY_VERSION?></p>
 <?php if($_G['setting']['sitebeian']) { ?>
 <p><a href="https://beian.miit.gov.cn/" target="_blank"><?php echo $_G['setting']['sitebeian'];?></a></p>
 <?php } ?>
-</footer></div>
+</footer>
+</div>
 </div>
 </div>
 

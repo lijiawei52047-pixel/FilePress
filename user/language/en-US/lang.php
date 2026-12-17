@@ -1,5 +1,7 @@
 <?php
 $lang = array(
+    'avatar_image_invalid' => 'Choose a JPG, PNG or GIF image smaller than 2 MB.',
+    'avatar_save_failed' => 'Could not save the avatar. Try again or ask the administrator to check the avatar directory permissions.',
     'nickname' => 'Username',
     'username' => 'Name',
     'login_guest' => 'Don\'t have an account? <a href="user.php?mod={$_G[setting][regname]}">{$_G[setting][reglinkname]}</a>',

@@ -7,6 +7,7 @@ Hook::listen('check_login');
 
 global $_G;
 $uid = $_G['uid'];
+require_once libfile('function/user', '', 'user');
 $ismobile = helper_browser::ismobile();
 $do=htmlspecialchars($_GET['do']);
 if($do=='getNavigation'){
@@ -73,37 +74,11 @@ if($do=='getNavigation'){
     exit(json_encode($navlist));
 
 }elseif ($do == 'uploadimg') {//上传用户头像
-    $uid = getglobal('uid');
-    $files = $_FILES['file'];
-
-    if(!$info=getimagesize($files['tmp_name'])){
-        exit(json_encode(array('error' => 'file is not invalite')));
-    }
-    if(strpos($info['mime'],'image/')!==0){
-        exit(json_encode(array('error' => 'file is not invalite')));
-    }
-    $type = pathinfo($files['name'],PATHINFO_EXTENSION);
-    if (!preg_match('/(gif|jpe?g|png)$/i', $type) || !preg_match('/(gif|jpe?g|png)$/i', $files['type'])|| $files['size'] >= 1024 * 1024 * 2) {
-        exit(json_encode(array('error' => 'file is not invalite')));
-    }
-    $imgpath = './data/avatar/'.md5($uid).'.'.$type;
-    $return = move_uploaded_file($files["tmp_name"], $imgpath);
-    if ($return) {
-        exit(json_encode(array('path' => $imgpath)));
-    } else {
-        exit(json_encode(array('error' => 'upload failed')));
-    }
+    exit(json_encode(profile_avatar_stage_upload($uid)));
 
 }elseif (submitcheck('accountedit')) {
-    $uid = $_GET['uid'];
     $user = C::t('user')->fetch_by_uid($uid);
     if (!$uid) exit(json_encode(array('error' => true, 'msg' => lang('user_not_exist'))));
-    if(isset($_GET['imgpath'])){
-        $base64img = base64EncodeImage($_GET['imgpath']);
-        if(upbase64($base64img,$uid)){
-            @unlink($_GET['imgpath']);
-        }
-    }
 
     //用户名验证
     $username = trim($_GET['username']);
@@ -213,6 +188,10 @@ if($do=='getNavigation'){
        }
    }
 
+    $avatarError = profile_avatar_save($uid, $setarr);
+    if ($avatarError !== '') {
+        exit(json_encode(array('error' => true, 'msg' => $avatarError)));
+    }
     C::t('user')->update($uid, $setarr);
     $themecolor = isset($_GET['themecolor']) ? trim($_GET['themecolor']) : '';
     C::t('user_setting')->update_by_skey('pichomeusertheme', $themecolor, $uid);
@@ -220,14 +199,11 @@ if($do=='getNavigation'){
 
 
 }else{
-    if(empty($user['avatarstatus']) && dzz_check_avatar($_G['uid'], 'middle')) {
-        C::t('user')->update($_G['uid'], array('avatarstatus'=>'1'));
-    }
-
-
-    
-    $uid = getglobal('uid');
     $userdata = C::t('user')->fetch($uid);
+    if (empty($userdata['avatarstatus']) && is_file(DZZ_ROOT . 'data/avatar/' . get_avatar($uid, 'middle'))) {
+        C::t('user')->update($uid, array('avatarstatus' => 1));
+        $userdata['avatarstatus'] = 1;
+    }
     $theme = GetThemeColor();
     $langList = $_G['language_list'];
 
@@ -264,17 +240,7 @@ if($do=='getNavigation'){
     }
     exit();
 }
-function dzz_check_avatar($uid, $size = 'middle', $type = 'virtual')
-{
-    global $_G;
-    $url = $_G['siteurl'] . "avatar.php?uid=$uid&size=$size&type=$type&check_file_exists=1";
-    $res = dfsockopen($url, 500000, '', '', TRUE, '', 20);
-    if ($res == 1) {
-        return 1;
-    } else {
-        return 0;
-    }
-}
+
 
 function updatesetting($setting, $settingnew)
 {
@@ -296,45 +262,4 @@ function updatesetting($setting, $settingnew)
         updatecache('setting');
     }
     return true;
-}
-function base64EncodeImage ($image_file) {
-    $base64_image = '';
-    $image_info = getimagesize($image_file);
-    $image_data = fread(fopen($image_file, 'r'), filesize($image_file));
-    $base64_image = chunk_split(base64_encode($image_data));
-    return $base64_image;
-}
-function upBase64($base64Data, $uid)
-{
-    $img = base64_decode(str_replace(array('data:image/png;base64,','data:image/jpeg;base64,','data:image/gif;base64,','data:image/jpg;base64,'), '', $base64Data));
-    $temp = getglobal('setting/attachdir') . 'cache/' . random(5) . '.png';
-    //移动文件
-    if (!(file_put_contents($temp, $img))) { //移动失败
-        return false;
-    } else { //移动成功,生成3种尺寸头像
-        $home = get_home($uid);
-        if (!is_dir(DZZ_ROOT . './data/avatar/' . $home)) {
-            set_home($uid, DZZ_ROOT . './data/avatar/');
-        }
-        $bigavatarfile = DZZ_ROOT . './data/avatar/' . get_avatar($uid, 'big');
-        $middleavatarfile = DZZ_ROOT . './data/avatar/' . get_avatar($uid, 'middle');
-        $smallavatarfile = DZZ_ROOT . './data/avatar/' . get_avatar($uid, 'small');
-        include_once libfile('class/image');
-        $image = new image();
-        $success = 0;
-        if ($thumb = $image->Thumb($temp, $bigavatarfile, 200, 200, 2)) {
-            $success++;
-        }
-        if ($thumb = $image->Thumb($temp, $middleavatarfile, 120, 120, 2)) {
-            $success++;
-        }
-        if ($thumb = $image->Thumb($temp, $smallavatarfile, 48, 48, 2)) {
-            $success++;
-        }
-        if ($success > 2) {
-            C::t('user')->update($uid, array('avatarstatus' => '1'));
-        }
-        @unlink($temp);
-        return $success;
-    }
 }

@@ -10,6 +10,10 @@
 if(!defined('IN_OAOOA')) {
 	exit('Access Denied');
 }
+
+if (!APP_UPDATE_ENABLED) {
+	exit(json_encode(array('sum' => 0, 'disabled' => true)));
+}
  
 include_once DZZ_ROOT . './core/core_version.php';
 require_once  libfile('function/admin');

@@ -39,6 +39,9 @@ class dzz_upgrade
 
     public function fetch_updatefile_list($upgradeinfo)
     {
+        if (!APP_UPDATE_ENABLED) {
+            return array();
+        }
         global $_G;
         $file = DZZ_ROOT . './data/update/pichome' . $upgradeinfo['latestversion'] . '/updatelist.tmp';
         $upgradedataflag = true;
@@ -184,6 +187,9 @@ class dzz_upgrade
 
     public function check_upgrade()
     {
+        if (!APP_UPDATE_ENABLED) {
+            return false;
+        }
 
         include_once libfile('class/xml');
         include_once libfile('function/cache');
@@ -427,6 +433,9 @@ class dzz_upgrade
 
     function upgradeinformation()
     {
+        if (!APP_UPDATE_ENABLED) {
+            return;
+        }
         global $_G;
         include_once DZZ_ROOT . './core/core_version.php';
         $update = array();

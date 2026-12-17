@@ -12,7 +12,7 @@ if(!defined('IN_OAOOA') || !defined('IN_ADMIN')) {
 }
 @set_time_limit(0);
 //卸载程序；
-$applist_midnone=DB::fetch_all("select * from %t where mid=0 ",array('app_market'));
+$applist_midnone=APP_UPDATE_ENABLED ? DB::fetch_all("select * from %t where mid=0 ",array('app_market')) : array();
 
 if( $applist_midnone ){
 	$dzz_upgrade = new dzz_upgrade_app();

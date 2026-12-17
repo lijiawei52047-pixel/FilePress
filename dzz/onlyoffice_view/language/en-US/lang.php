@@ -5,7 +5,7 @@ $lang = array(
     'setting'=>'Setting',
     'input_onlyoffice_url'=>'Please enter the OnlyOffice Document Server API address',
     'input_onlyoffice_url_notice'=>'Fill in your onlyoffice Document Server API address, such:http://192.168.0.2:90/ According to your document server fill in', 'input_dzzoffice_url'=>'Please enter the file server (oaooa server) address',
-    'input_dzzoffice_url_notice'=>'Fill in your file server address, such:http://oaooa.com/, according to your oaooa server address fill in, leave blank to use the current address. tips: Set the internal network address can improve the file transfer speed',
+    'input_dzzoffice_url_notice'=>'Fill in your file server address, such:http://example.com/, according to your server address fill in, leave blank to use the current address. tips: Set the internal network address can improve the file transfer speed',
 	'onlyoffice_enable_failed'=>'OnlyOffice Document Server API address not set',
     'onlyoffice_url_setfailed'=>'OnlyOffice Document Server API address cannot be empty, update failed',
     'thumbnail_exts'=>'Thumbnail suffix list',

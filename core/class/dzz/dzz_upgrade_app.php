@@ -21,6 +21,9 @@ class dzz_upgrade_app {
 	}
 	//检测应用是否有更新
 	public function check_upgrade() {
+		if (!APP_UPDATE_ENABLED) {
+			return false;
+		}
 		/*include_once libfile('class/xml');
 		include_once libfile('function/cache');
 
@@ -98,6 +101,9 @@ class dzz_upgrade_app {
 	}
 	
 	public function check_upgrade_byversion( $appinfo ){ 
+		if (!APP_UPDATE_ENABLED) {
+			return false;
+		}
 		$url=$this->checknextversionurl."market/app/nextversion";//."index.php?mod=dzzmarket&op=index_ajax&operation=nextversion";
 		$post_data = array(
 			"mid"=>$appinfo['mid'],
@@ -119,6 +125,9 @@ class dzz_upgrade_app {
 	}
 	
 	public function fetch_updatefile_list( $appinfo=array() ) {
+		if (!APP_UPDATE_ENABLED) {
+			return array();
+		}
 		$upgradeinfo=$appinfo["upgradeinfo"];
 		$file = DZZ_ROOT .$appinfo['app_path'].'/' . $appinfo['identifier'].'/updatelist.tmp'; 
 		$upgradedataflag = true;
@@ -156,6 +165,9 @@ class dzz_upgrade_app {
 	}
 	
 	public function fetch_updatefile_list_bymd5( $appinfo=array() ) {
+		if (!APP_UPDATE_ENABLED) {
+			return array();
+		}
 		$upgradeinfo=$appinfo["upgradeinfo"];
 		$file = DZZ_ROOT .$appinfo['app_path'].'/' . $appinfo['identifier'].'/updatelist.tmp'; 
 		$upgradedataflag = true; 
@@ -490,6 +502,9 @@ class dzz_upgrade_app {
 		rmdir($srcdir);
 	}
 	function upgradeinformation() {
+		if (!APP_UPDATE_ENABLED) {
+			return;
+		}
 		global $_G;
 		include_once DZZ_ROOT.'./core/core_version.php';
 		$update = array();

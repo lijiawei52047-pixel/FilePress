@@ -444,7 +444,7 @@ $lang = array
 	'db_import_confirm' => '导入和当前 Dzz! 版本不一致的数据极有可能产生无法解决的故障，您确定继续吗？',
 	'db_import_confirm_sql' => '您确定导入该备份吗？',
 	'db_import_confirm_zip' => '您确定解压该备份吗？',
-	'db_import_tips' => '<li>本功能在恢复备份数据的同时，将全部覆盖原有数据，请确定恢复前已将程序关闭，恢复全部完成后可以将程序重新开放。</li><li>恢复数据前请<a href="http://down.oaooa.com/restore.zip">下载恢复文件</a> 解压并找到 restore.php 文件，然后将 restore.php 文件上传到程序文件夹data目录下。<b style="color:red">为了您站点的安全，成功恢复数据后请务必及时删除 restore.php 文件。</b></li><li>您可以在数据备份记录处查看站点的备份文件的详细信息，删除过期的备份,并导入需要的备份。</li>',
+	'db_import_tips' => '<li>本功能在恢复备份数据的同时，将全部覆盖原有数据，请确定恢复前已将程序关闭，恢复全部完成后可以将程序重新开放。</li><li>恢复数据前请获取恢复文件并解压，找到 restore.php 文件，然后将 restore.php 文件上传到程序文件夹data目录下。<b style="color:red">为了您站点的安全，成功恢复数据后请务必及时删除 restore.php 文件。</b></li><li>您可以在数据备份记录处查看站点的备份文件的详细信息，删除过期的备份,并导入需要的备份。</li>',
 	'do_import_option' => '<ul><li>您可以在本页面数据备份记录处导入备份恢复数据，也可以通过在浏览器中执行 <a href="{restore_url}" target="_blank">{restore_url}</a> 恢复数据</li></ul>',
 	'db_import_from_server' => '从服务器(填写文件名或 URL)',
 	'db_import_from_local' => '从本地文件',
@@ -820,7 +820,7 @@ $lang = array
 	// admin/icon/main.html
 	'main_del_icon'=>'删除图标后，原先添加过此域名的图标将显示默认图标，确定要删除所选图标吗？',
 	// admin/icon/editicon.html
-	'main_dzzoffice'=>'网址域名：如（oaooa.com,cs.oaooa.com等,通常不需要填写www前缀）',
+	'main_dzzoffice'=>'网址域名：如（example.com,cs.example.com等,通常不需要填写www前缀）',
 	'main_matches_regular'=>'网址匹配正则',
 	'main_matches_regular_text'=>'匹配此网址的唯一表达式，可以是正则如：/mod=corpus&op=list/i 或普通字符如：mod=corpus&op=list ，留空只匹配域名',
 	'main_matches_priority'=>'匹配优先级',

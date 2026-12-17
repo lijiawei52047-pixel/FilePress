@@ -472,6 +472,138 @@ function avatar_by_image($imageurl, $uid)
     return $success;
 }
 
+// The legacy upload endpoint also serves clients that opened the form before an update.
+function profile_avatar_upload_type($file)
+{
+    if (!isset($file['error'], $file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK ||
+        !is_uploaded_file($file['tmp_name']) || filesize($file['tmp_name']) >= 2 * 1024 * 1024) {
+        return false;
+    }
+    $info = @getimagesize($file['tmp_name']);
+    $types = array(IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif');
+    return $info && isset($types[$info[2]]) ? $types[$info[2]] : false;
+}
+
+function profile_avatar_stage_upload($uid)
+{
+    $file = isset($_FILES['file']) ? $_FILES['file'] : array();
+    $type = profile_avatar_upload_type($file);
+    if (!$type) {
+        return array('error' => lang('avatar_image_invalid'));
+    }
+    $path = './data/avatar/' . md5($uid) . '.' . $type;
+    return move_uploaded_file($file['tmp_name'], DZZ_ROOT . $path)
+        ? array('path' => $path) : array('error' => lang('upload_failed'));
+}
+
+function profile_avatar_save($uid, &$fields)
+{
+    if (isset($_FILES['avatar'])) {
+        if (!profile_avatar_upload_type($_FILES['avatar'])) {
+            return lang('avatar_image_invalid');
+        }
+        $source = $_FILES['avatar']['tmp_name'];
+    } elseif (!empty($_GET['imgpath'])) {
+        // Only accept the current user's server-generated legacy staging path.
+        $prefix = './data/avatar/' . md5($uid) . '.';
+        $path = $_GET['imgpath'];
+        if (!is_string($path) || strpos($path, $prefix) !== 0 ||
+            !in_array(strtolower(substr($path, strlen($prefix))), array('jpg','jpeg','gif','png'), true)) {
+            return lang('avatar_image_invalid');
+        }
+        $source = DZZ_ROOT . $path;
+    } else {
+        return '';
+    }
+    if (!is_file($source) || !profile_avatar_write($uid, $source)) {
+        return lang('avatar_save_failed');
+    }
+    $fields['avatarstatus'] = 1;
+    return '';
+}
+
+function profile_avatar_write($uid, $source)
+{
+    $root = DZZ_ROOT . 'data/avatar/';
+    $home = $root . get_home($uid);
+    dmkdir($home);
+    if (!is_dir($home)) {
+        return false;
+    }
+
+    if (!function_exists('imagecreatefromstring') || !function_exists('imagepng')) {
+        return false;
+    }
+    $original = @imagecreatefromstring(file_get_contents($source));
+    if (!$original) {
+        return false;
+    }
+
+    // Keep the whole image and its alpha channel, matching the browser preview.
+    $work = $home . '/tmp-' . bin2hex(random_bytes(12));
+    if (!mkdir($work, 0700)) {
+        imagedestroy($original);
+        return false;
+    }
+    $sizes = array('big' => 200, 'middle' => 120, 'small' => 48);
+    $lock = null;
+    $replaced = array();
+    try {
+        foreach ($sizes as $size => $pixels) {
+            $thumb = imagecreatetruecolor($pixels, $pixels);
+            imagealphablending($thumb, false);
+            imagesavealpha($thumb, true);
+            imagefill($thumb, 0, 0, imagecolorallocatealpha($thumb, 0, 0, 0, 127));
+            $scale = min($pixels / imagesx($original), $pixels / imagesy($original));
+            $width = max(1, (int) round(imagesx($original) * $scale));
+            $height = max(1, (int) round(imagesy($original) * $scale));
+            imagecopyresampled($thumb, $original, (int) (($pixels - $width) / 2),
+                (int) (($pixels - $height) / 2), 0, 0, $width, $height,
+                imagesx($original), imagesy($original));
+            $written = imagepng($thumb, $work . '/' . $size . '.png');
+            imagedestroy($thumb);
+            if (!$written) {
+                return false;
+            }
+        }
+        $lock = fopen($home . '/' . (int)$uid . '.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX)) {
+            return false;
+        }
+        foreach ($sizes as $size => $pixels) {
+            $target = $root . substr(get_avatar($uid, $size), 0, -4) . '.png';
+            if (is_file($target) && !copy($target, $work . '/' . $size . '.bak')) {
+                return false;
+            }
+        }
+        foreach ($sizes as $size => $pixels) {
+            $target = $root . substr(get_avatar($uid, $size), 0, -4) . '.png';
+            if (!rename($work . '/' . $size . '.png', $target)) {
+                foreach ($replaced as $name => $previous) {
+                    $backup = $work . '/' . $name . '.bak';
+                    if (is_file($backup)) {
+                        rename($backup, $previous);
+                    } else {
+                        unlink($previous);
+                    }
+                }
+                return false;
+            }
+            $replaced[$size] = $target;
+        }
+        return true;
+    } finally {
+        imagedestroy($original);
+        if ($lock) {
+            fclose($lock);
+        }
+        foreach (glob($work . '/*') as $file) {
+            unlink($file);
+        }
+        rmdir($work);
+    }
+}
+
 function get_home($uid)
 {
     $uid = sprintf("%09d", $uid);
@@ -501,5 +633,6 @@ function get_avatar($uid, $size = 'big', $type = '')
     $dir2 = substr($uid, 3, 2);
     $dir3 = substr($uid, 5, 2);
     $typeadd = $type == 'real' ? '_real' : '';
-    return $dir1 . '/' . $dir2 . '/' . $dir3 . '/' . substr($uid, -2) . $typeadd . "_avatar_$size.jpg";
+    $file = $dir1 . '/' . $dir2 . '/' . $dir3 . '/' . substr($uid, -2) . $typeadd . "_avatar_$size";
+    return $file . (is_file(DZZ_ROOT . 'data/avatar/' . $file . '.png') ? '.png' : '.jpg');
 }

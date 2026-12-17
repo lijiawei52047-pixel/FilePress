@@ -444,7 +444,7 @@ $lang = array
 	'db_import_confirm' => 'Importing data that is inconsistent with the current Dzz! version is very likely to cause unresolved failures. Are you sure you want to continue？',
 	'db_import_confirm_sql' => 'Are you sure you want to import this backup？',
 	'db_import_confirm_zip' => 'Are you sure you unzipped the backup？',
-	'db_import_tips' => '<li>This function will completely overwrite the original data while restoring the backup data. Please make sure that the program is closed before the recovery. After the recovery is completed, the program can be reopened.</li><li>Please <a href="http://down.oaooa.com/restore.zip">download the recovery file before restoring the data.</a> Unzip and find the restore.php file, then upload the restore.php file to the program folder data directory.<b style="color:red">For the security of your site, be sure to delete the restore.php file in time after successfully recovering the data.</b></li><li>You can view the details of the site is backup files at the data backup record, delete the expired backups, and import the required backups.</li>',
+	'db_import_tips' => '<li>This function will completely overwrite the original data while restoring the backup data. Please make sure that the program is closed before the recovery. After the recovery is completed, the program can be reopened.</li><li>Obtain and unzip the recovery file, find restore.php, and upload it to the program data directory.<b style="color:red">For the security of your site, be sure to delete restore.php after the recovery is complete.</b></li><li>You can view the details of the site backup files at the backup records, delete expired backups, and import the required backups.</li>',
 	'do_import_option' => '<ul><li>ou can import backup recovery data from the data backup record on this page, or you can restore data by executing <a href="{restore_url}" target="_blank">{restore_url}</a> in your browser.</li></ul>',
 	'db_import_from_server' => 'From the server (fill in the file name or URL)',
 	'db_import_from_local' => 'From local files',
@@ -820,7 +820,7 @@ $lang = array
 	// admin/icon/main.html
 	'main_del_icon'=>'After deleting the icon, the icon that originally added the domain name will display the default icon. Are you sure you want to delete the selected icon？',
 	// admin/icon/editicon.html
-	'main_dzzoffice'=>'URL domain name: such as (oaooa.com, cs.oaooa.com, etc., usually do not need to fill in the www prefix)',
+	'main_dzzoffice'=>'URL domain name: such as (example.com, cs.example.com, etc., usually do not need to fill in the www prefix)',
 	'main_matches_regular'=>'URL matching regular',
 	'main_matches_regular_text'=>'A unique expression that matches this URL, which can be a regular such as: /mod=corpus&op=list/i or a normal character such as: mod=corpus&op=list, leave blank to match only the domain name',
 	'main_matches_priority'=>'Match priority',

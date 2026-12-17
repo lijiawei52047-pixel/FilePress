@@ -20,6 +20,9 @@ $op = $_GET['op'];
 $step = $step ? $step : 1;
 $operation = $_GET['operation'] ? trim($_GET['operation']) : 'upgrade';
 header('Content-type:text/json');  
+if (!APP_UPDATE_ENABLED) {
+    exit(json_encode(array('status' => 0, 'msg' => '在线应用更新功能已禁用')));
+}
 $steplang = array('', lang('founder_upgrade_updatelist'), lang('founder_upgrade_download'), lang('founder_upgrade_compare'), lang('founder_upgrade_upgrading'), lang('founder_upgrade_complete'), 'dbupdate' => lang('founder_upgrade_dbupdate'));
 if ($operation == 'check_upgrade' ) {//根据appid检查app应用是否需要更新
     $appid = $_GET["appid"]; 

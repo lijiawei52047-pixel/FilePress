@@ -92,7 +92,7 @@ function show_footer()
 {
     print<<<END
 	</div>
-	<div id="footer">Copyright © 2012-2021 oaooa.com All Rights Reserved.</div>
+	<div id="footer">Copyright © 2012-2021 未来世界 All Rights Reserved.</div>
 	</div>
 	<br>
 	</body>

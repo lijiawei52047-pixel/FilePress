@@ -241,6 +241,7 @@ if ($do == 'header') {
     $appdata = DB::fetch_all("select appid,appname,appdesc,appico,appurl,app_path,identifier,appadminurl,showadmin from %t where ((`group`=3 and isshow>0) OR appadminurl!='')  and `available`>0 order by appid", array('app_market'));
 
     foreach ($appdata as $k => $v) {
+        if (in_array(strtolower((string)$v['identifier']), array('aixhimage', 'ollama', 'imagesearchali', 'alibailian'), true)) continue;
         if (in_array($v['identifier'], array('finance', 'crm'), true)) continue;
         if (!$v['showadmin']) continue;
         if (!defined('PICHOME_LIENCE')) {
@@ -279,9 +280,7 @@ if ($do == 'header') {
 
     $list_json = json_encode(array_values($list));
     $version_name = defined('LICENSE_VERSION') ? lang(LICENSE_VERSION) : lang('Home');
-    $versioncode = explode('.',CORE_VERSION);
-    unset($versioncode[0]);
-    $version = implode('.',$versioncode);
+    $version = CORE_DISPLAY_VERSION;
 
     $limitusernum = defined('LICENSE_LIMIT') ? LICENSE_LIMIT : 1;
     if (defined('NOLIMITUSER')) $limitusernum = lang('unlimited');

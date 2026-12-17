@@ -253,6 +253,9 @@ function importByarray($arr,$force=0){
 	return $app;
 }
 function upgradeinformation($status = 0) {
+	if(!APP_UPDATE_ENABLED) {
+		return '';
+	}
 	global $_G, $upgrade_step;
 
 	if(empty($upgrade_step)) {
@@ -283,6 +286,9 @@ function upgradeinformation($status = 0) {
 }
 
 function upgradeinformation_app($status = 0) { 
+	if(!APP_UPDATE_ENABLED) {
+		return '';
+	}
 	global $_G, $appinfo; 
 	if(empty($appinfo)) {
 		return '';

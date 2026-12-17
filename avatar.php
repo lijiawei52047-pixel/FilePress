@@ -7,11 +7,9 @@
  * @author      zyx(zyx@oaooa.com)
  */
 error_reporting(0);
-define('SITEURL', strtolower(($_SERVER['HTTPS'] == 'on' ? 'https' : 'http').'://'.$_SERVER['HTTP_HOST'].substr($_SERVER['PHP_SELF'], 0, strrpos($_SERVER['PHP_SELF'], '/'))));
 
 $uid = isset($_GET['uid']) ? $_GET['uid'] : 0;
 $size = isset($_GET['size']) ? $_GET['size'] : '';
-$random = isset($_GET['random']) ? $_GET['random'] : '';
 $type = isset($_GET['type']) ? $_GET['type'] : '';
 $check = isset($_GET['check_file_exists']) ? $_GET['check_file_exists'] : '';
 
@@ -21,24 +19,18 @@ if(file_exists(dirname(__FILE__).'/'.$avatar)) {
 		echo 1;
 		exit;
 	}
-	$random = !empty($random) ? rand(1000, 9999) : '';
-	$avatar_url = empty($random) ? $avatar : $avatar.'?random='.$random;
+	$avatar_url = $avatar.'?v='.md5_file(__DIR__.'/'.$avatar);
 } else {
 	if($check) {
 		echo 0;
 		exit;
 	}
 	$size = in_array($size, array('big', 'middle', 'small')) ? $size : 'middle';
-	$avatar_url = 'static/image/avatar/noavatar_'.$size.'.gif';
+	$avatar_url = 'data/avatar/noavatar_'.$size.'.gif';
 }
 
-if(empty($random)) {
-	header("HTTP/1.1 301 Moved Permanently");
-	header("Last-Modified:".date('r'));
-	header("Expires: ".date('r', time() + 86400));
-}
-
-header('Location: '.SITEURL.'/'.$avatar_url);
+header('Cache-Control: no-store');
+header('Location: '.$avatar_url, true, 302);
 exit;
 
 function get_avatar($uid, $size = 'middle', $type = '') {
@@ -49,7 +41,8 @@ function get_avatar($uid, $size = 'middle', $type = '') {
 	$dir2 = substr($uid, 3, 2);
 	$dir3 = substr($uid, 5, 2);
 	$typeadd = $type == 'real' ? '_real' : '';
-	return $dir1.'/'.$dir2.'/'.$dir3.'/'.substr($uid, -2).$typeadd."_avatar_$size.jpg";
+	$file = $dir1.'/'.$dir2.'/'.$dir3.'/'.substr($uid, -2).$typeadd."_avatar_$size";
+	return $file.(is_file(__DIR__.'/data/avatar/'.$file.'.png') ? '.png' : '.jpg');
 }
 
 ?>

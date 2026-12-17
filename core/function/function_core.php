@@ -801,14 +801,18 @@ function avatar($uid, $size = 'middle', $returnsrc = FALSE, $real = FALSE, $stat
 
     $size = in_array($size, array('big', 'middle', 'small')) ? $size : 'middle';
     $uid = abs(intval($uid));
+    $paddeduid = sprintf("%09d", $uid);
+    $file = 'data/avatar/' . substr($paddeduid, 0, 3) . '/' . substr($paddeduid, 3, 2) . '/' .
+        substr($paddeduid, 5, 2) . '/' . substr($paddeduid, -2) .
+        ($real ? '_real' : '') . '_avatar_' . $size;
+    $file .= is_file(DZZ_ROOT . $file . '.png') ? '.png' : '.jpg';
+    $version = is_file(DZZ_ROOT . $file) ? md5_file(DZZ_ROOT . $file) : '';
     if (!$staticavatar && !$static) {
-        return $returnsrc ? 'avatar.php?uid=' . $uid . '&size=' . $size : '<img src="avatar.php?uid=' . $uid . '&size=' . $size . ($real ? '&type=real' : '') . '" />';
+        $url = 'avatar.php?uid=' . $uid . '&size=' . $size . ($real ? '&type=real' : '') .
+            ($version ? '&v=' . $version : '');
+        return $returnsrc ? $url : '<img src="' . $url . '" />';
     } else {
-        $uid = sprintf("%09d", $uid);
-        $dir1 = substr($uid, 0, 3);
-        $dir2 = substr($uid, 3, 2);
-        $dir3 = substr($uid, 5, 2);
-        $file = 'data/avatar/' . $dir1 . '/' . $dir2 . '/' . $dir3 . '/' . substr($uid, -2) . ($real ? '_real' : '') . '_avatar_' . $size . '.jpg';
+        $file .= $version ? '?v=' . $version : '';
         return $returnsrc ? $file : '<img src="' . $file . '" onerror="this.onerror=null;this.src=\'data/avatar/noavatar_' . $size . '.gif\'" />';
     }
 }
@@ -831,7 +835,7 @@ function avatar_block($uid = 0, $headercolors = array(), $class = "Topcarousel")
     }
     if (empty($user)) return '';
     if ($user['avatarstatus']) {//用户已经上传头像
-        return '<img src="avatar.php?uid=' . $user['uid'] . '&random=' . VERHASH . '" class="img-circle special_avatar_class" title="' . $user['username'] . '">';
+        return '<img src="' . avatar($user['uid'], 'middle', true) . '" class="img-circle special_avatar_class" title="' . $user['username'] . '">';
     } else {//没有上传头像，使用背景+首字母
         if ($uid) {
             if ($headercolors[$uid]) $headerColor = $headercolors[$uid];

@@ -1,0 +1,13 @@
+<el-upload
+    class="avatar-uploader"
+    ref="avatarInput"
+    accept="image/png,image/jpeg,image/gif"
+    :auto-upload="false"
+    :show-file-list="false"
+    :disabled="btnloading"
+    :on-change="selectAvatar">
+    <el-image v-if="avatarPreview || avatarstatus == '1'" class="avatarimg profile-avatar" fit="contain"
+        :src="avatarPreview || '{eval echo avatar($uid, 'middle', true);}'"
+        style="width:120px;height:120px;"></el-image>
+    <el-icon v-else class="avatar-uploader-icon"><plus></plus></el-icon>
+</el-upload>

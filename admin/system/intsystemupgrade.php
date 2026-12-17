@@ -20,6 +20,11 @@ $op = $_GET['op'];
 $step = $step ? $step : 1;
 $operation = $_GET['operation'] ? trim($_GET['operation']) : 'check';
 
+if (!APP_UPDATE_ENABLED) {
+    header('Content-type:text/json');
+    exit(json_encode(array('error' => true, 'msg' => '在线更新功能已禁用')));
+}
+
 $steplang = array('', lang('founder_upgrade_updatelist'), lang('founder_upgrade_download'), lang('founder_upgrade_compare'), lang('founder_upgrade_upgrading'), lang('founder_upgrade_complete'), 'dbupdate' => lang('founder_upgrade_dbupdate'));
 
 if ($operation == 'patch' || $operation == 'cross') {
@@ -310,11 +315,11 @@ if ($operation == 'patch' || $operation == 'cross') {
                 $unupgrade = 1;
             }
             if ($unupgrade) {
-                $flist['title'] = 'FilePress ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
+                $flist['title'] = '未来世界 ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
                 $flist['msg'] = lang('founder_upgrade_require_config') . ' php v' . PHP_VERSION . 'MYSQL v' . $dbversion;
                 $flist['update'] = false;
             } else {
-                $flist['title'] = 'FilePress ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
+                $flist['title'] = '未来世界 ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
                 $flist['update'] = true;
                 $flist['version'] = $upgrade['latestversion'];
                 $flist['locale'] = $locale;

@@ -25,16 +25,14 @@ $license=array(
     'license_company'=>defined('LICENSE_COMPANY')?LICENSE_COMPANY:''
 );
 $ucount=DB::result_first("select COUNT(*) from %t where 1",array('user'));
-$versioncode = explode('.',CORE_VERSION);
-unset($versioncode[0]);
-$version = implode('.',$versioncode);
+$version = CORE_DISPLAY_VERSION;
 $version_name=lang(defined('LICENSE_VERSION')?LICENSE_VERSION:'Home').' '.$version;
 $about['version'] = $version_name;
 // $about['copyright'] = 'lang('Copy_right')';
 $lastyear=dgmdate(TIMESTAMP,'Y');
-$about['copyright'] = 'Powered By FilePress © 2012-'.$lastyear;
-$about['home_page'] = 'https://oaooa.com';
-$about['home'] = 'oaooa.com';
+$about['copyright'] = 'Powered By 未来世界 © 2012-'.$lastyear;
+$about['home_page'] = '';
+$about['home'] = '';
 exit(json_encode(array('data'=>$about)));
 // if ($ismobile && !$_GET['inajax']) {
 // 	include template('mobile_about');

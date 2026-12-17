@@ -1,8 +1,8 @@
 <?php
 $lang = array (
 	'license_not_find'=>'授权文件未找到，请将授权文件（license.lic)放到网站根目录下',
-	'license_incorrect'=>'非法授权文件，请联系官网（www.oaooa.com)，确认授权文件是否正确',
-	'license_user_exceed'=>'用户数超出授权限制，，请联系官网（www.oaooa.com)，购买并增加用户数',
+	'license_incorrect'=>'非法授权文件，请联系软件提供方，确认授权文件是否正确',
+	'license_user_exceed'=>'用户数超出授权限制，请联系软件提供方，购买并增加用户数',
 	
 	'license_version'=>'授权版本',
 	'license_to'=>'授权对象',
@@ -1291,7 +1291,7 @@ $_G[siteurl]',
 	'security_question_6' => '您最喜欢的餐馆名称',
 	'security_question_7' => '驾驶执照最后四位数字',
 
-	'login_tips' => 'oaooa 是 <a href="http://www.oaooa" target="_blank">欧奥</a>公司推出的以社区为基础的专业建站平台，帮助网站实现一站式服务。',
+	'login_tips' => 'oaooa 是欧奥公司推出的以社区为基础的专业建站平台，帮助网站实现一站式服务。',
 
 	'login_cplock' => '您的管理面板已经锁定! <br>请在<b> {ltime} </b>秒以后重新访问',
 	'login_user_lock' => '由于您的登录密码错误次数过多,本次登录请求已经被拒绝. 请 15 分钟后重新尝试',

@@ -262,15 +262,10 @@ if ($do == 'header') {
 
     $list_json = json_encode(array_values($list));
     $version_name = defined('LICENSE_VERSION') ? lang(LICENSE_VERSION) : lang('Home');
-    $versioncode = explode('.',CORE_VERSION);
-    unset($versioncode[0]);
-    $version = implode('.',$versioncode);
+    $version = CORE_DISPLAY_VERSION;
 
     $limitusernum = defined('LICENSE_LIMIT') ? LICENSE_LIMIT : 1;
     if (defined('NOLIMITUSER')) $limitusernum = lang('unlimited');
     $authdate = defined('LICENSE_CTIME') ? dgmdate(LICENSE_CTIME, 'Y-m-d H:i:s') : '';
     include template('page/index');
 }
-	
-    
-    

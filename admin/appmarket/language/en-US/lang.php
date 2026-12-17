@@ -82,7 +82,7 @@ $lang = array (
 	'buy'=>'buy',
 	'view_detail'=>'View details',
 	'buy_contract'=>'Contact purchase',
-	'manual_install_tip'=>'Note: If you cannot install online, please pass <a class="num" href="http://help.oaooa.com/index.php?mod=dzzmarket" target="_blank">Official application market</a> Download application installation package manually download',
+	'manual_install_tip'=>'Note: If you cannot install online, obtain the application package from the official app market and install it manually.',
 	'no_new_updates_were_detected'=>'No new updates detected',
 	'upgrading_in_progress_please_wait_a_minute'=>'Upgrading, please wait...',
 	'open_app'=>'Open app',

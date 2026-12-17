@@ -12,7 +12,7 @@
 		<el-main style="padding: 0">
             <el-scrollbar ref="scrollbar" >
                 <div class="container" >
-                    <div class="container-piece">
+                    <div class="container-piece" v-if="false">
                         <p class="title">
                             <el-text tag="b" size="large" style="color: var(--el-text-color-primary);">{lang sysinfo}</el-text>
                         </p>
@@ -40,8 +40,7 @@
                                       </template>
                                       <p class="card__center">{{formdata.num}}</p>
                                       <p class="card__footer">
-                                        <el-link type="primary" :href="'https://oaooa.com/index.php?mod=member&op=buy&id=1&mcode='+formdata.code" target="_blank" :underline="false">
-                                            {lang system1}</el-link>
+                                        <el-text type="primary">{lang system1}</el-text>
                                       </p>
                                 </el-card>
                             </el-col>
@@ -140,7 +139,7 @@
 		:show-close="false"
 		@closed="registerdialogClose"
 		width="410px">
-		<div class="main-title">{lang input}<a href="https://oaooa.com/member" target="_blank">{lang system15}</a>{lang system16}</div>
+		<div class="main-title">{lang input}<span>{lang system15}</span>{lang system16}</div>
 		<div class="sub-title">{lang system17}</div>
 		<el-form :model="registerform" @submit.native.prevent style="width: 350px;margin: 0 auto;padding-top: 30px;" :rules="rules" ref="ruleForm">
 			<el-form-item label="" prop="username">
@@ -153,7 +152,7 @@
 				<el-button type="primary" native-type="submit" style="width: 100%;" @click="registerSubmit()">{lang system20}</el-button>
 			</el-form-item>
 		</el-form>
-		<a class="tip" href="https://oaooa.com/user.php?mod=login&op=logging&action=lostpasswd" target="_blank">{lang system21}</a>
+		<span class="tip">{lang system21}</span>
 	</el-dialog>
 </div>
 

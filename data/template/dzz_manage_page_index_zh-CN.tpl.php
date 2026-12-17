@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:55:"D:\code\FilePress\/./dzz/manage/template/page/index.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1795747101;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/header.htm";i:1795747102;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/footer.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:55:"D:\code\FilePress\/./dzz/manage/template/page/index.htm";i:1796823756;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/header.htm";i:1795747102;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/footer.htm";i:1796803368;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="<?php if(!empty($_G['setting']['metadescription'])) { echo htmlspecialchars($_G['setting']['metadescription']); ?> <?php } ?>" />
 <meta name="generator" content="oaooa" />
 <meta name="author" content="oaooa" />
-<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> www.oaooa.com" />
+<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> 未来世界" />
 <meta name="MSSmartTagsPreventParsing" content="True" />
 <meta http-equiv="MSThemeCompatible" content="Yes" />
 <meta name="renderer" content="webkit">
@@ -103,7 +103,7 @@ formhash="<?php echo FORMHASH;?>"
 </el-header><el-main style="padding: 0">
             <el-scrollbar ref="scrollbar" >
                 <div class="container" >
-                    <div class="container-piece">
+                    <div class="container-piece" v-if="false">
                         <p class="title">
                             <el-text tag="b" size="large" style="color: var(--el-text-color-primary);">系统信息</el-text>
                         </p>
@@ -131,8 +131,7 @@ formhash="<?php echo FORMHASH;?>"
                                       </template>
                                       <p class="card__center">{{formdata.num}}</p>
                                       <p class="card__footer">
-                                        <el-link type="primary" :href="'https://oaooa.com/index.php?mod=member&op=buy&id=1&mcode='+formdata.code" target="_blank" :underline="false">
-                                            增购用户</el-link>
+                                        <el-text type="primary">增购用户</el-text>
                                       </p>
                                 </el-card>
                             </el-col>
@@ -219,9 +218,10 @@ formhash="<?php echo FORMHASH;?>"
                         </el-row>
                     </div>
                     <div class="page-footer" >
-    <el-text tag="p" style="display: flex;align-items: center;justify-content: center;"> Powered By&nbsp;<el-link href="https://www.oaooa.com" target="_blank" >FilePress</el-link>&nbsp;<?php echo $version_name;?> <?php echo $version;?></el-text>
+    <el-text tag="p" style="display: flex;align-items: center;justify-content: center;"> Powered By&nbsp;未来世界&nbsp;<?php echo $version_name;?> <?php echo $version;?></el-text>
     <el-text v-if="'<?php echo $_G['setting']['sitebeiantxt'];?>' || '<?php echo $_G['setting']['sitebeian'];?>'" tag="p" style="display: flex;align-items: center;justify-content: center;margin-top: 10px;"><?php echo $_G['setting']['sitebeiantxt'];?> <el-link href="https://beian.miit.gov.cn/" target="_blank"><?php echo $_G['setting']['sitebeian'];?></el-link></el-text>
-</div>                </div>
+</div>
+                </div>
 
             </el-scrollbar>
 </el-main>
@@ -233,7 +233,7 @@ custom-class="register-dialog"
 :show-close="false"
 @closed="registerdialogClose"
 width="410px">
-<div class="main-title">输入<a href="https://oaooa.com/member" target="_blank">欧奥官网用户中心</a>的账号密码</div>
+<div class="main-title">输入<span>欧奥官网用户中心</span>的账号密码</div>
 <div class="sub-title">验证后自动更新授权文件</div>
 <el-form :model="registerform" @submit.native.prevent style="width: 350px;margin: 0 auto;padding-top: 30px;" :rules="rules" ref="ruleForm">
 <el-form-item label="" prop="username">
@@ -246,7 +246,7 @@ width="410px">
 <el-button type="primary" native-type="submit" style="width: 100%;" @click="registerSubmit()">提交获取</el-button>
 </el-form-item>
 </el-form>
-<a class="tip" href="https://oaooa.com/user.php?mod=login&amp;op=logging&amp;action=lostpasswd" target="_blank">如忘记密码可在欧奥用户中心使用找回密码</a>
+<span class="tip">如忘记密码可在欧奥用户中心使用找回密码</span>
 </el-dialog>
 </div>
 

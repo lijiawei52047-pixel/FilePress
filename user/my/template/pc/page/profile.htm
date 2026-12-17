@@ -30,28 +30,7 @@
 							
 							<el-form :model="ruleForm" :rules="rules" ref="ruleForm" label-width="120px" style="padding: 20px 20px 16px;    background: var(--el-bg-color);    border: var(--el-border);    border-radius: 12px;">
 								<el-form-item label="头像：">
-									<el-upload 
-										class="avatar-uploader" 
-										action="user.php?mod=my&op=profile&do=uploadimg"
-										name="file"
-										accept="image/png,image/jpg,image/jpeg,image/gif" 
-										:on-success="handleLogoSuccess"
-										:on-progress="handleLogoProgress"
-										:before-upload="beforeLogoUpload"
-										:show-file-list="false">
-										<el-progress v-show="ispercentage" type="circle" :width="148" :percentage="percentage"></el-progress>
-										<template v-if="ruleForm.imgpath||avatarstatus=='1'">
-											<template v-if="ruleForm.imgpath">
-												<el-image class="avatarimg" fit="contain" :src="ruleForm.imgpath" style="max-width:120px;max-height:120px;"></el-image>
-											</template>
-											<template v-else>
-												<div class="avatarstatus">
-													<img :src="'avatar.php?uid=$_G['uid']&random='+Math.ceil(Math.random()*100)" title="admin" class=" special_avatar_class" style="max-width:100%;max-height:100%;vertical-align: middle;">
-												</div>
-											</template>
-										</template>
-										<el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
-									</el-upload>
+									<!--{template avatar_input}-->
 								</el-form-item>
 								<el-form-item label="邮箱：" prop="email">
 									<el-input class="maxWidth" v-model.trim="ruleForm.email"></el-input>
@@ -81,7 +60,7 @@
 									<el-input class="maxWidth" v-model.trim="ruleForm.password2"></el-input>
 								</el-form-item>
 								<el-form-item>
-									<el-button type="primary" @click="handleSubmit">保存更改</el-button>
+									<el-button type="primary" :loading="btnloading" @click="handleSubmit">保存更改</el-button>
 								</el-form-item>
 							</el-form>
 						</div>
@@ -91,9 +70,11 @@
 		</el-main>
 	</el-container>
 </div>
+<!--{template avatar_form}-->
 <script type="text/javascript">
 	const { createApp, reactive, toRefs, toRef, ref, onMounted, nextTick, watch } = Vue;
 	const dzzoffice = createApp({
+		mixins: [profileAvatarForm],
 		data() {
 			var self = this;
 			var inputpassword = function(rule, value, callback){
@@ -115,12 +96,9 @@
 			};
 			return {
 				DocumentThemeColor:'',
-				percentage:0,
-				ispercentage:false,
 				btnloading:false,
 				avatarstatus:'$userdata['avatarstatus']',
 				ruleForm: {
-					imgpath:'',
 					email:'$userdata['email']',
 					nickname:'$userdata['nickname']',
 					username:'$userdata['username']',
@@ -197,36 +175,6 @@
                     window.location.href = DZZSCRIPT+'?mod='+val;
 				}
             },
-			beforeLogoUpload(file){
-				var self = this;
-				var isJPG = ['image/png','image/jpeg','image/jpg','image/gif'];
-				var isLt2M = file.size / 1024 / 1024 < 2;
-				if (isJPG.indexOf(file.type)<0) {
-				  self.$message.error('图片格式错误');
-				}
-				if (!isLt2M) {
-				  self.$message.error('图片大小不能超过 2MB!');
-				}
-				return isJPG && isLt2M;
-						
-				self.ispercentage = true;
-			},
-			handleLogoSuccess(res, file){
-				if(res.error){
-					var self = this;
-					self.$message.error(res.error);
-				}else{
-					this.ruleForm.imgpath = res.path;
-				}
-			},
-			handleLogoProgress(event, file, fileList) {
-				var percent = parseInt(event.percent);
-				this.percentage = percent;
-				if(percent == 100){
-					this.ispercentage = false;
-					this.percentage = 0
-				}
-			},
 			handleSubmit(){
 				var self = this;
 				self.$refs.ruleForm.validate(async function(valid){
@@ -234,7 +182,6 @@
 						var params = {
 							'accountedit':true,
 							'formhash':'{FORMHASH}',
-							'uid':'$uid',
 							'email':self.ruleForm.email,
 							'nickname':self.ruleForm.nickname,
 							'username':self.ruleForm.username,
@@ -244,22 +191,7 @@
 							'password':self.ruleForm.password,
 							'password2':self.ruleForm.password2,
 						};
-						if(self.ruleForm.imgpath){
-							params['imgpath'] = self.ruleForm.imgpath;
-						}
-						self.btnloading = true;
-						const {data: res} = await axios.post('user.php?mod=my&op=profile&do=personal',params);
-						if(res.success){
-							 // self.$message({
-							 // 	message: '{lang save_success}',
-							 // 	type: 'success'
-							 // });
-							window.location.reload();
-						}else{
-							self.btnloading = false;
-							self.$message.error(res.msg || '{lang save_unsuccess}');
-						}
-				    
+						await self.saveProfile('user.php?mod=my&op=profile&do=personal', params);
 					} else {
 						//self.$message.error('{lang forcesecques_cannot_empty}');
 						self.btnloading = false;

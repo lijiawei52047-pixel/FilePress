@@ -483,7 +483,7 @@ function dir_clear($dir) {
 function show_header() {
 	define('SHOW_HEADER', TRUE);
 	global $step;
-	$version = CORE_VERSION;
+	$version = CORE_DISPLAY_VERSION;
 	$release = CORE_RELEASE;
 	$install_lang = lang(INSTALL_LANG);
 	$title = lang('title_install');
