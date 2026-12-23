@@ -71,7 +71,7 @@
         beforeUnmount() { window.removeEventListener('resize', this.resizeHandler); },
         methods: {
             number(id) { return 'CRM-' + String(id).padStart(6, '0'); },
-            timestamp(value) { return new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }); },
+            timestamp(value) { return Number(value) ? new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }) : '-'; },
             async api(action, data = {}, write = false) {
                 const url = new URL('index.php', window.location.href);
                 url.searchParams.set('mod', 'crm');

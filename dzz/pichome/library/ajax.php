@@ -1762,7 +1762,7 @@ elseif ($operation == 'getsearchmenudata') {//获取筛选项
     C::t('user_setting')->update_by_skey('pichomeshowfileds', serialize(array('filed' => $showfileds, 'other' => $other)), $uid);
     exit(json_encode(array('success' => true)));
 } elseif ($operation == 'setsort') {//设置排序方式
-    if($_G['adminid'] != 1) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
+    if(!FilepressRoles::media()) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
     $sortfiled = isset($_GET['sortfiled']) ? trim($_GET['sortfiled']) : '';
     $allowsortarr = ['name', 'size', 'whsize', 'ext', 'size', 'grade', 'filesize', 'mtime', 'dateline', 'btime', 'duration'];
     if (!in_array($sortfiled, $allowsortarr)) exit(json_encode(array('error' => true)));
@@ -1774,7 +1774,7 @@ elseif ($operation == 'getsearchmenudata') {//获取筛选项
     exit(json_encode(array('success' => true)));
 
 } elseif($operation == 'markset'){//标注设置
-    if($_G['adminid'] != 1) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
+    if(!FilepressRoles::media()) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']):'';
     if(submitcheck('setdata')){
         $marketdata = isset($_GET['marketdata']) ? serialize($_GET['marketdata']):'';
@@ -1788,7 +1788,7 @@ elseif ($operation == 'getsearchmenudata') {//获取筛选项
     }
 
 }elseif ($operation == 'setlayout') {//设置布局方式
-    if($_G['adminid'] != 1) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
+    if(!FilepressRoles::media()) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
     $layout = isset($_GET['layout']) ? trim($_GET['layout']) : '';
     $uid = getglobal('uid');
     if (!$uid) exit(json_encode(array('error' => true)));
@@ -1826,7 +1826,7 @@ elseif ($operation == 'likewords') {//联想词
     exit(json_encode(array('likewords' => $returnlikekeywords)));
 }
 elseif ($operation == 'screensetting') {//筛选设置
-    if($_G['adminid'] != 1) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
+    if(!FilepressRoles::media()) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
     $uid = getglobal('uid');
     //if (!$uid) exit(json_encode(array('error' => true)));
     if (!submitcheck('settingsubmit')) {
@@ -2192,7 +2192,8 @@ elseif ($operation == 'createshare') {//分享
     $catdata = C::t('pichome_taggroup')->fetch_by_appid($appid);
     exit(json_encode($catdata));
 } elseif ($operation == 'appset') {
-    Hook::listen('adminlogin');//检查是否登录，未登录跳转到登录界面
+    Hook::listen('check_login');
+    if (!FilepressRoles::media()) exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
     if (!$appid) exit(json_encode(array('error' => true)));
     $setarr = [

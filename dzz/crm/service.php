@@ -4,6 +4,7 @@ if (!defined('IN_OAOOA')) {
 }
 require_once __DIR__ . '/domain.php';
 require_once __DIR__ . '/schema.php';
+require_once dirname(__DIR__, 2) . '/core/function/function_roles.php';
 
 final class CrmService
 {
@@ -15,7 +16,7 @@ final class CrmService
     {
         $this->uid = (int) $uid;
         $this->admin = (bool) $admin;
-        $this->staff = $this->admin || (bool) DB::result_first('SELECT uid FROM %t WHERE uid=%d', array('crm_role', $this->uid));
+        $this->staff = $this->admin || FilepressRoles::role($this->uid) === 'sales';
     }
 
     public function permissions()
@@ -562,7 +563,7 @@ final class CrmService
     public function roles()
     {
         $this->access(true);
-        return DB::fetch_all('SELECT r.uid,r.created_at,u.username FROM %t r LEFT JOIN %t u ON u.uid=r.uid ORDER BY r.uid', array('crm_role','user'));
+        return FilepressRoles::members('sales');
     }
 
     public function users($q)
@@ -581,10 +582,14 @@ final class CrmService
             if (!DB::result_first('SELECT uid FROM %t WHERE uid=%d', array('user',$uid))) {
                 throw new InvalidArgumentException('用户不存在');
             }
+            $previousRole = FilepressRoles::role($uid);
             if ($grant) {
                 DB::insert('crm_role', array('uid'=>$uid,'created_by'=>$this->uid,'created_at'=>time()), false, true);
             } else {
                 DB::delete('crm_role', array('uid'=>$uid));
+            }
+            if ($grant || $previousRole === 'sales') {
+                FilepressRoles::assign($uid, $grant ? 'sales' : 'none');
             }
             $this->audit('role', $uid, $grant ? 'grant' : 'revoke', array(), array());
             return $uid;

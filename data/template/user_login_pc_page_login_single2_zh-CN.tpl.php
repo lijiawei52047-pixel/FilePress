@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:5:{s:66:"D:\code\FilePress\/./user/login/template/pc/page/login_single2.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:68:"D:\code\FilePress\/./user/login/template/pc/page/login_copyright.htm";i:1797483314;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:5:{s:66:"D:\code\FilePress\/./user/login/template/pc/page/login_single2.htm";i:1797517843;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:68:"D:\code\FilePress\/./user/login/template/pc/page/login_copyright.htm";i:1797483314;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -88,7 +88,6 @@ return response
             </el-button>
         </el-tooltip>
  <div class="brand"> <img src="data/attachment/sitelogo/sitelogo.png?<?php echo VERHASH;?>" /> </div>
-<div v-if="loginset.title" class="main-title"><?php echo $_G['setting']['loginset']['title'];?></div>
 <div v-if="loginset.subtitle" class="sub-title"><?php echo $_G['setting']['loginset']['subtitle'];?></div>
 <el-text v-if="bbclosed" type="error" >站点关闭中，请联系管理员</el-text>
       	

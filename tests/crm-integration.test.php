@@ -49,7 +49,8 @@ function runTests() {
     verify(CrmSchema::version() === 0, 'initially not installed');
     CrmSchema::install(); CrmSchema::install();
     verify(CrmSchema::version() === 1, 'idempotent installation');
-    DB::query('CREATE TABLE ' . DB::table('user') . ' (uid int unsigned PRIMARY KEY,username varchar(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    DB::query('CREATE TABLE ' . DB::table('user') . ' (uid int unsigned PRIMARY KEY,username varchar(100) NOT NULL,adminid tinyint unsigned NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    DB::query('CREATE TABLE ' . DB::table('user_setting') . ' (uid int unsigned NOT NULL,skey varchar(255) NOT NULL,svalue text NOT NULL,UNIQUE KEY user_key(uid,skey)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     foreach (array(1=>'Admin',2=>'Sales',3=>'Other') as $uid=>$name) DB::insert('user',array('uid'=>$uid,'username'=>$name));
     $admin = new CrmService(1,true);
     $other = new CrmService(3,false);
@@ -175,8 +176,15 @@ function runTests() {
     $admin->role(keyInput(array('uid'=>2,'grant'=>0)));
     blocked(function () { (new CrmService(2,false))->summary(); }, 'role revoke effective next request');
     verify(count($admin->roles()) === 0, 'role removed without business deletion');
+    FilepressRoles::assign(3,'sales');
+    verify((new CrmService(3,false))->permissions()['staff'], 'central role grants CRM without legacy grant');
+    verify(count($admin->roles()) === 1, 'central assignment appears in module personnel');
+    FilepressRoles::assign(3,'finance');
+    blocked(function () { (new CrmService(3,false))->summary(); }, 'role switch removes CRM access');
+    DB::insert('crm_role',array('uid'=>3,'created_by'=>1,'created_at'=>time()),false,true);
+    blocked(function () { (new CrmService(3,false))->summary(); }, 'stale legacy grant cannot override new role');
 }
-$tables = array('crm_stock','crm_payment','crm_order_line','crm_order','crm_followup','crm_party','crm_product','crm_audit','crm_request','crm_role','crm_meta','user');
+$tables = array('crm_stock','crm_payment','crm_order_line','crm_order','crm_followup','crm_party','crm_product','crm_audit','crm_request','crm_role','crm_meta','user','user_setting');
 try {
     runTests();
     echo "PASS: $checks isolated CRM MySQL checks\n";

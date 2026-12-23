@@ -54,10 +54,12 @@ class table_pichome_vappmember extends dzz_table
    }
 
     public function checkuserperm_by_uid($uid){
+        if (class_exists('FilepressRoles', false) && FilepressRoles::role($uid, getglobal('adminid') == 1) === 'photographer') return true;
         if(getglobal('adminid') == 1) return true;
        return  DB::result_first("select id from %t vm left join %t v on vm.appid = v.appid where vm.uid = %d and v.isdelete < 1 ",array($this->_table,'pichome_vapp',$uid)) ? true:false;
     }
     public function checkuserperm_by_appid($appid){
+        if (class_exists('FilepressRoles', false) && FilepressRoles::media()) return true;
         $uid = getglobal('uid');
         if(getglobal('adminid') == 1) return true;
         return  DB::result_first("select id from %t where uid = %d and appid = %s",array($this->_table,$uid,$appid)) ? true:false;

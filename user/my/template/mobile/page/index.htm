@@ -76,7 +76,7 @@
 				</div>
 			</a>
 			
-			<!--{if defined('PICHOME_LIENCE') && PICHOME_LIENCE>0 }-->
+			<!--{if defined('PICHOME_LIENCE') && PICHOME_LIENCE>0 && FilepressRoles::media()}-->
 			<a class="tabbar-item" href="index.php?mod=collection&op=view" target="_blank">
 				<div class="tabbar-item__icon">
 					<el-icon size="24">
@@ -90,7 +90,7 @@
 				</div>
 			</a>
 			<!--{/if}-->
-			<!--{if defined('LICENSE_VERSION') && LICENSE_VERSION == 'Enterprise' }-->
+			<!--{if defined('LICENSE_VERSION') && LICENSE_VERSION == 'Enterprise' && FilepressRoles::current() === 'admin'}-->
 			<div class="tabbar-item" v-if="(tabarr && tabarr.length) || (collectlisarr && collectlisarr.length)">
 				<div style="display: flex;align-items: center;justify-content: center;flex-direction: column;" @click="headerCollect.visble = true">
 					<div class="tabbar-item__icon">

@@ -141,6 +141,10 @@ if ($do == 'header') {
 
     //系统设置
     $list['system']['lists'][] = array(
+        'id'=>'roles', 'name'=>'角色管理', 'desc'=>'分配销售、财务、摄影角色',
+        'url'=>'index.php?mod=roles', 'img'=>'dzz/images/app/user.png'
+    );
+    $list['system']['lists'][] = array(
         'id' => 'setting',
         'name' => lang('system_config'),
         'desc'=>lang('system_config_desc'),

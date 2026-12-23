@@ -4,6 +4,7 @@ if (!defined('IN_OAOOA')) {
 }
 require_once __DIR__ . '/domain.php';
 require_once __DIR__ . '/schema.php';
+require_once dirname(__DIR__, 2) . '/core/function/function_roles.php';
 
 final class FinanceService
 {
@@ -15,7 +16,7 @@ final class FinanceService
     {
         $this->uid = (int) $uid;
         $this->admin = (bool) $admin;
-        $this->staff = $this->admin || (bool) DB::result_first('SELECT uid FROM %t WHERE uid=%d', array('finance_role', $this->uid));
+        $this->staff = $this->admin || FilepressRoles::role($this->uid) === 'finance';
     }
 
     public function permissions()
@@ -346,7 +347,7 @@ final class FinanceService
         if (!$this->admin) {
             throw new RuntimeException('仅管理员可管理财务人员', 403);
         }
-        return DB::fetch_all('SELECT r.uid,r.created_at,u.username FROM %t r LEFT JOIN %t u ON r.uid=u.uid ORDER BY r.uid', array('finance_role','user'));
+        return FilepressRoles::members('finance');
     }
 
     public function owners()
@@ -374,10 +375,14 @@ final class FinanceService
                 throw new InvalidArgumentException('用户不存在');
             }
             $old = DB::fetch_first('SELECT * FROM %t WHERE uid=%d FOR UPDATE', array('finance_role', $uid));
+            $previousRole = FilepressRoles::role($uid);
             if ($grant && !$old) {
                 DB::insert('finance_role', array('uid' => $uid,'created_by' => $this->uid,'created_at' => time()));
             } elseif (!$grant && $old) {
                 DB::delete('finance_role', array('uid' => $uid));
+            }
+            if ($grant || $previousRole === 'finance') {
+                FilepressRoles::assign($uid, $grant ? 'finance' : 'none');
             }
             $this->audit(0, $grant ? 'grant_role' : 'revoke_role', $old, array('uid' => (int) $uid));
             return true;

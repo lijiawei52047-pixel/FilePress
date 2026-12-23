@@ -1,7 +1,7 @@
 <el-header class="page-header"  height="60px">
     <div class="h-left">
-        <el-link :underline="false" href="index.php?mod=manage" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
-        <el-link :underline="false" href="index.php?mod=manage"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)">{eval echo $appname?$appname:lang('appname')}</el-link>
+        <el-link :underline="false" href="{eval echo FilepressRoles::home();}" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
+        <el-link :underline="false" href="{eval echo FilepressRoles::home();}"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)">{eval echo $appname?$appname:lang('appname')}</el-link>
     </div>
     <div class="h-right"> 
         <el-tooltip content="{lang theme_color}" placement="bottom">

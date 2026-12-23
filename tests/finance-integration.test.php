@@ -48,7 +48,8 @@ function runTests() {
     FinanceSchema::install();
     FinanceSchema::install();
     verify(FinanceSchema::version() === 1,'idempotent schema installation');
-    DB::query('CREATE TABLE ' . DB::table('user') . ' (uid int unsigned PRIMARY KEY,username varchar(100) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    DB::query('CREATE TABLE ' . DB::table('user') . ' (uid int unsigned PRIMARY KEY,username varchar(100) NOT NULL,adminid tinyint unsigned NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    DB::query('CREATE TABLE ' . DB::table('user_setting') . ' (uid int unsigned NOT NULL,skey varchar(255) NOT NULL,svalue text NOT NULL,UNIQUE KEY user_key(uid,skey)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     foreach (array(1=>'Admin',2=>'Finance',3=>'Employee A',4=>'Employee B') as $uid=>$name) {
         DB::insert('user',array('uid'=>$uid,'username'=>$name));
     }
@@ -137,8 +138,15 @@ function runTests() {
     $audits = (int) DB::result_first('SELECT COUNT(*) FROM %t',array('finance_audit'));
     verify($audits >= 20,'mutations audited');
     verify(count($admin->detail($direct)['logs']) >= 2,'record audit history');
+    FilepressRoles::assign(4,'finance');
+    verify((new FinanceService(4,false))->permissions()['staff'],'central role grants finance without legacy grant');
+    verify(count($admin->roles()) === 1,'central assignment appears in finance personnel');
+    FilepressRoles::assign(4,'sales');
+    verify(!(new FinanceService(4,false))->permissions()['staff'],'role switch removes finance access');
+    DB::insert('finance_role',array('uid'=>4,'created_by'=>1,'created_at'=>time()),false,true);
+    verify(!(new FinanceService(4,false))->permissions()['staff'],'stale finance grant cannot override new role');
 }
-$tables = array('finance_attachment','finance_audit','finance_record','finance_role','finance_meta','user');
+$tables = array('finance_attachment','finance_audit','finance_record','finance_role','finance_meta','user','user_setting');
 try {
     runTests();
     echo "PASS: $checks isolated MySQL integration checks\n";

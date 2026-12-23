@@ -1,0 +1,21 @@
+[v-cloak] { display: none; }
+html, body { margin: 0; min-height: 100%; height: auto; overflow: auto; background: #f7f8fa; color: #252a32; }
+#roles-app { min-height: 100vh; font-size: 14px; letter-spacing: 0; --el-color-primary: #14776b; --el-border-radius-base: 4px; }
+#roles-app * { box-sizing: border-box; }
+.roles-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 24px; background: white; border-bottom: 1px solid #e4e7ec; }
+.roles-brand, .roles-header nav, .roles-search { display: flex; align-items: center; gap: 16px; }
+.roles-brand h1 { margin: 0; font-size: 20px; line-height: 28px; }
+.roles-header nav { flex-wrap: wrap; }
+.roles-main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+.roles-search { margin-bottom: 20px; gap: 8px; }
+.roles-search .el-input { width: 280px; }
+.roles-table { margin: 16px 0; }
+.roles-table .el-select { width: 150px; }
+.roles-main .el-pagination { overflow-x: auto; }
+@media (max-width: 600px) {
+    .roles-header { align-items: flex-start; padding: 16px; }
+    .roles-brand { gap: 8px; flex-shrink: 0; }
+    .roles-header nav { justify-content: flex-end; gap: 8px; }
+    .roles-main { padding: 16px 12px; }
+    .roles-search .el-input { width: auto; flex: 1; min-width: 0; }
+}

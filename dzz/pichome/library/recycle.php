@@ -15,7 +15,7 @@ if($operation == 'deletefile'){//删除文件到回收站
     C::t('pichome_folderresources')->delete_by_ridfid($rids,$fid);
     exit(json_encode(array('success'=>true)));
 }elseif($operation == 'finallydel'){//彻底删除文件
-    if(getglobal('adminid') != 1){
+    if(!FilepressRoles::media()){
         exit(json_encode(array('success'=>false,'msg'=>'没有权限')));
     }
     $rids = isset($_GET['rids']) ? trim($_GET['rids']):'';
@@ -30,7 +30,7 @@ if($operation == 'deletefile'){//删除文件到回收站
 }elseif($operation == 'emptyrecycle'){//清空回收站
     $appid = isset($_GET['appid']) ? trim($_GET['appid']):'';
     if(!$appid)exit(json_encode(array('success'=>false,'msg'=>lang('params_error'))));
-    if(getglobal('adminid') != 1){
+    if(!FilepressRoles::media()){
         exit(json_encode(array('success'=>false,'msg'=>lang('no_perm'))));
     }
     C::t('pichome_resources')->empty_recycle_data($appid);

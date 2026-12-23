@@ -2,15 +2,9 @@
 if (!defined('IN_OAOOA')) {
     exit('Access Denied');
 }
-require_once __DIR__ . '/schema.php';
+require_once dirname(__DIR__, 2) . '/core/function/function_roles.php';
 
 function filepress_finance_staff($uid, $admin)
 {
-    if ($admin) {
-        return true;
-    }
-    if (!$uid || FinanceSchema::version() !== FinanceSchema::VERSION) {
-        return false;
-    }
-    return (bool) DB::result_first('SELECT uid FROM %t WHERE uid=%d', array('finance_role',(int) $uid));
+    return $admin || FilepressRoles::role($uid) === 'finance';
 }

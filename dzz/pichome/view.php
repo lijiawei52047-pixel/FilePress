@@ -16,7 +16,7 @@ $themedata = getthemedata($themeid);
 
 $data = array();
 require_once(DZZ_ROOT . './dzz/class/class_encode.php');
-if ($_G['adminid'] == 1) {
+if (FilepressRoles::media()) {
     $vappdatas = DB::fetch_all("select * from %t  where isdelete = 0 order by `disp` asc,dateline desc", array('pichome_vapp'));
 } else {
     $vappdatas = DB::fetch_all("select v.* from %t vm left join %t v on v.appid = vm.appid where vm.uid = %d and v.isdelete = 0 order by v.disp",

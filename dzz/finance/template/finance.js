@@ -83,7 +83,7 @@
             }
         },
         methods: {
-            timestamp(value) { return new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }); },
+            timestamp(value) { return Number(value) ? new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }) : '-'; },
             statusLabel(r) {
                 if (['receivable', 'payable'].includes(r.kind) && r.status === 'active') {
                     return Number(r.remaining) === 0 ? '已结清' : Number(r.settled) > 0 ? '部分结算' : '未结算';

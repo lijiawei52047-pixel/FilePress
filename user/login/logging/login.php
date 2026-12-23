@@ -22,7 +22,7 @@ if($_G['uid']>0){
         );
         $loginmessage =  'login_succeed';
 
-        $location = dreferer();//待修改
+        $location = FilepressRoles::current() === 'admin' ? dreferer() : FilepressRoles::home();
         
         $href = str_replace("'", "\'", $location);
         $href = preg_replace("/user\.php\?mod\=login.*?$/i", "", $location);
@@ -100,7 +100,7 @@ if(!isset($_GET['loginsubmit'])) {//是否提交
             'syn' =>  0
         );
         $loginmessage = 'login_succeed';
-        $location = dreferer();//待修改
+        $location = FilepressRoles::current() === 'admin' ? dreferer() : FilepressRoles::home();
         $href = str_replace("'", "\'", $location);
         $href = preg_replace("/user\.php\?mod\=login.*?$/i", "", $location);
 

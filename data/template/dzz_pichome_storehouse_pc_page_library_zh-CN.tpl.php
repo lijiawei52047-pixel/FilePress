@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/page/library.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1795747101;s:83:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/main.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/created.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/grade.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/right.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/page/library.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:83:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/main.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/created.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/grade.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/right.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -81,8 +81,8 @@ fun.call(that, _args)
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
 <el-container class="page-main"><el-header class="page-header"  height="60px">
     <div class="h-left">
-        <el-link :underline="false" href="index.php?mod=manage" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
-        <el-link :underline="false" href="index.php?mod=manage"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)"><?php echo $appname?$appname:lang('appname')?></el-link>
+        <el-link :underline="false" href="<?php echo FilepressRoles::home();?>" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
+        <el-link :underline="false" href="<?php echo FilepressRoles::home();?>"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)"><?php echo $appname?$appname:lang('appname')?></el-link>
     </div>
     <div class="h-right"> 
         <el-tooltip content="切换页面配色" placement="bottom">
@@ -110,7 +110,8 @@ fun.call(that, _args)
                 <?php echo avatar_block($_G['uid']);?>            </el-avatar>
         </comavatar>
     </div>
-</el-header><el-main style="overflow: hidden;position: relative;padding: 0;">
+</el-header>
+<el-main style="overflow: hidden;position: relative;padding: 0;">
 <el-scrollbar>
 <div class="page-container container" style="padding-top: 20px;">
 <div class="admin-tabs-header">

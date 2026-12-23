@@ -4,7 +4,11 @@ if (!defined('IN_OAOOA')) {
 }
 global $_G;
 $appname=lang('library_manage');
-Hook::listen('adminlogin');
+Hook::listen('check_login');
+if (!FilepressRoles::media()) {
+    http_response_code(403);
+    exit('Access Denied');
+}
 if (isset($_G['setting'])) $setting = $_G['setting'];
 else  $setting = C::t('setting')->fetch_all();
 $navtitle = lang('library_manage');
@@ -18,7 +22,7 @@ if ($operation == 'fetch') {
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
 
     if (submitcheck('settingsubmit')) {
-        if ($_G['adminid'] != 1) return array('success' => false, 'msg' => lang('no_perm'));
+        if (!FilepressRoles::media()) return array('success' => false, 'msg' => lang('no_perm'));
         if (!$appid) exit(json_encode(array('success' => false, 'msg' => 'appid is must')));
         $view = $_GET['visit'];
         $download = $_GET['download'];
@@ -27,7 +31,7 @@ if ($operation == 'fetch') {
         $manage = isset($_GET['manage']['uids']) ? $_GET['manage']['uids'] : array();
 
         //处理用户
-        if ($manage) {
+        if ($manage && (int) $_G['adminid'] === 1) {
             $omanage = C::t('pichome_vappmember')->fetch_member_by_appid($appid);
             $deluids = array_diff($omanage, $manage);
             $adduids = array_diff($manage, $omanage);
@@ -709,7 +713,7 @@ if ($operation == 'fetch') {
         exit(json_encode($flagdata));
     }
 } elseif ($operation == 'setfolderperm') {//设置目录默认权限
-    if ($_G['adminid'] != 1) return array('success' => false, 'msg' => lang('no_perm'));
+    if (!FilepressRoles::media()) return array('success' => false, 'msg' => lang('no_perm'));
     if (submitcheck('settingsubmit')) {
         $fid = isset($_GET['fid']) ? trim($_GET['fid']) : '';
         $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
@@ -816,7 +820,7 @@ where r.isdelete = 0 and r.appid = %s order by r.dateline desc ", ['pichome_reso
     }
     exit(json_encode(array('success'=>true,'data' => $returndata)));
 } elseif ($operation == 'addlibrary') {
-    if ($_G['adminid'] != 1) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
+    if (!FilepressRoles::media()) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
     //接收路径
     $path = isset($_GET['path']) ? trim($_GET['path']) : '';
 
@@ -1071,7 +1075,7 @@ where r.isdelete = 0 and r.appid = %s order by r.dateline desc ", ['pichome_reso
     }
 
 } elseif ($operation == 'changePath') {
-    if ($_G['adminid'] != 1) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
+    if (!FilepressRoles::media()) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
     $path = isset($_GET['path']) ? trim($_GET['path']) : '';
     //接收编码
@@ -1110,7 +1114,7 @@ where r.isdelete = 0 and r.appid = %s order by r.dateline desc ", ['pichome_reso
         exit(json_encode(array('error' => true)));
     }
 } elseif ($operation == 'dellibrary') {
-    if ($_G['adminid'] != 1) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
+    if (!FilepressRoles::media()) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
     $appdata = C::t('pichome_vapp')->fetch($appid);
     if (C::t('pichome_vapp')->update($appid, array('isdelete' => 1, 'deluid' => getglobal('uid'), 'delusername' => getglobal('username')))) {
@@ -1134,7 +1138,7 @@ where r.isdelete = 0 and r.appid = %s order by r.dateline desc ", ['pichome_reso
         exit(json_encode(array('error' => true)));
     }
 } elseif ($operation == 'finallydel') {
-    if ($_G['adminid'] != 1) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
+    if (!FilepressRoles::media()) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
     $appdata = C::t('pichome_vapp')->fetch($appid);
     if (C::t('pichome_vapp')->update($appid, array('isdelete' => 2))) {
@@ -1157,7 +1161,7 @@ where r.isdelete = 0 and r.appid = %s order by r.dateline desc ", ['pichome_reso
         exit(json_encode(array('error' => true)));
     }
 } elseif ($operation == 'recover') {
-    if ($_G['adminid'] != 1) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
+    if (!FilepressRoles::media()) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
     $appdata = C::t('pichome_vapp')->fetch($appid);
     if (C::t('pichome_vapp')->update($appid, array('isdelete' => 0))) {
@@ -1271,7 +1275,7 @@ where r.isdelete = 0 and r.appid = %s order by r.dateline desc ", ['pichome_reso
         exit(json_encode(array('success' => true)));
     }
 } elseif ($operation == 'converttopichome') {
-    if ($_G['adminid'] != 1) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
+    if (!FilepressRoles::media()) exit(json_encode(array('success' => false, 'msg' => lang('no_perm'))));
     $appid = isset($_GET['appid']) ? trim($_GET['appid']) : '';
     $appdata = C::t('pichome_vapp')->fetch($appid);
 

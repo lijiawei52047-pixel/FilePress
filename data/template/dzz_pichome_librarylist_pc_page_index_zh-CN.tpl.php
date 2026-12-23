@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:40:{s:71:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/page/index.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1795747101;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/index.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/right.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/rightBtn.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/index.htm";i:1795747102;s:80:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tag.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroup.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/file.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/image.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/upload.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/index.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/temp.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chat.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/temp.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/temp.htm";i:1795747102;s:94:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Aikeys.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/folder/temp.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/other/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/Jsindex.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroupjs.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Jsindex.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/js.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/js.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/js.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/js.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chatJs.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/AikeysJs.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/screen/Jsindex.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/common.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/contextmenu.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploaddzz.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadQCOS.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:41:{s:71:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/page/index.htm";i:1797932632;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/index.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/right.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/rightBtn.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/index.htm";i:1795747102;s:80:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tag.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroup.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/file.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/image.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/upload.htm";i:1797932632;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/index.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/temp.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chat.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/temp.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/temp.htm";i:1795747102;s:94:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Aikeys.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/folder/temp.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/other/temp.htm";i:1797991541;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/Jsindex.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroupjs.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Jsindex.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/js.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/js.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/js.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/js.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chatJs.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/AikeysJs.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/screen/Jsindex.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/common.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/contextmenu.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploaddzz.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadQCOS.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadALIOSS.htm";i:1797932632;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="<?php if(!empty($_G['setting']['metadescription'])) { echo htmlspecialchars($_G['setting']['metadescription']); ?> <?php } ?>" />
 <meta name="generator" content="oaooa" />
 <meta name="author" content="oaooa" />
-<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> www.oaooa.com" />
+<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> 未来世界" />
 <meta name="MSSmartTagsPreventParsing" content="True" />
 <meta http-equiv="MSThemeCompatible" content="Yes" />
 <meta name="renderer" content="webkit">
@@ -2663,6 +2663,10 @@ if(findex1>-1) self.UploaderData.fqueue.splice(findex1,1);
 }
 break;
 case 'retry':
+if (self.clouddata.bz === 'ALIOSS') {
+self.UploaderData.Error = Math.max(0, self.UploaderData.Error - 1);
+item.fileStatus = 0;
+}
 self.UploaderData.fqueue.push(item.id); 
 this.UploadQueuenids();
 break;
@@ -2680,6 +2684,10 @@ if(findex>-1) self.UploaderData.fqueue.splice(findex,1);
 break;
 case 'cancelall':
 this.UploaderData.fdata.forEach((item,index)=>{
+if (self.CancelCloudUpload && item.fileStatus === 2) {
+self.CancelCloudUpload(item);
+return;
+}
 if(item.fileStatus>0) return;
 item.fileStatus=5;
 let findex=self.UploaderData.fqueue.indexOf(item.id);
@@ -3654,7 +3662,7 @@ model-value="全部"></el-input>
 <el-col :span="16" class="message">{{RightData.foldersize}}</el-col>
 </el-row>
 </div>
-<div class="marginTop" v-if="LeftCurrenType == 'recycle' && <?php echo $_G['adminid'];?>==1 && ImageDataParam.data && ImageDataParam.data.length">
+<div class="marginTop" v-if="LeftCurrenType == 'recycle' && ImageDataParam.data && ImageDataParam.data.length">
  	<el-button type="danger" :disabled="recycleEmptying" style="width:100%;display:block" @click="emptyRecycle">
                     清空回收站</el-button>
 </div>
@@ -7078,6 +7086,97 @@ self.UploadAccomplish(item);
 }
 }
 }
+</script>
+<?php } elseif($_G['setting']['defaultspacesetting']['bz']=='ALIOSS') { ?><script>
+const UploadALIOSSMinxins = {
+    methods: {
+        UploadCarryOut(key) {
+            const item = this.UploaderData.fdata.find(current => current.id == key);
+            if (item) this.multiupload(item);
+        },
+        async OssRequest(action, data) {
+            const response = await axios.post(MOD_URL + '&op=library&do=upload&operation=oss_' + action,
+                Object.assign({oss_submit: true, formhash: '<?php echo FORMHASH;?>'}, data));
+            if (!response || !response.data || !response.data.success) {
+                throw new Error(response && response.data && response.data.msg || '上传失败');
+            }
+            return response.data.data;
+        },
+        async multiupload(item) {
+            item.fileStatus = 2;
+            item.error = '';
+            item.ossCancelled = false;
+            try {
+                if (!item.ossUpload) {
+                    const relative = item.isfolder ? (item.webkitRelativePath || '') : '';
+                    const slash = relative.lastIndexOf('/');
+                    const session = await this.OssRequest('start', {
+                        appid: this.DocumentAppid, pfid: item.fid || '', name: item.raw.name,
+                        size: item.size, relativePath: slash >= 0 ? relative.slice(0, slash) : ''
+                    });
+                    item.ossUpload = Object.assign(session, {nextPart: 1, expires: Date.now() + 86400000});
+                }
+                const session = item.ossUpload;
+                if (item.ossCancelled) throw new Error('Cancelled');
+                const count = Math.ceil(item.size / session.partSize);
+                for (let part = session.nextPart; part <= count; part++) {
+                    if (item.ossCancelled) throw new Error('Cancelled');
+                    const start = (part - 1) * session.partSize;
+                    const end = Math.min(part * session.partSize, item.size);
+                    let uploaded = false;
+                    let lastError;
+                    for (let attempt = 0; attempt < 3 && !uploaded; attempt++) {
+                        if (item.ossCancelled) throw new Error('Cancelled');
+                        try {
+                            const signed = await this.OssRequest('sign', {token: session.token, part});
+                            if (item.ossCancelled) throw new Error('Cancelled');
+                            await new Promise((resolve, reject) => {
+                                const xhr = new XMLHttpRequest();
+                                item.ossXhr = xhr;
+                                xhr.open('PUT', signed.url, true);
+                                xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+                                xhr.upload.onprogress = event => { item.percentage = start + event.loaded; };
+                                xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('OSS HTTP ' + xhr.status));
+                                xhr.onerror = () => reject(new Error('OSS network/CORS error'));
+                                xhr.onabort = () => reject(new Error('Cancelled'));
+                                xhr.send(item.raw.slice(start, end));
+                            });
+                            uploaded = true;
+                        } catch (error) { lastError = error; }
+                    }
+                    if (!uploaded) throw lastError;
+                    session.nextPart = part + 1;
+                    item.percentage = end;
+                }
+                item.ossFinalizing = true;
+                item.FileData = await this.OssRequest('finish', {token: session.token});
+                item.ossUpload = null;
+                this.UploadAccomplish(item);
+            } catch (error) {
+                if (item.ossCancelled) {
+                    if (item.ossUpload) await this.OssRequest('abort', {token: item.ossUpload.token}).catch(() => {});
+                    item.ossUpload = null;
+                    item.fileStatus = 5;
+                    this.UploaderData.queue = this.UploaderData.queue.filter(id => id !== item.id);
+                    this.UploadQueuenids();
+                } else {
+                    if (item.ossUpload && Date.now() >= item.ossUpload.expires) item.ossUpload = null;
+                    item.fileStatus = 4;
+                    item.error = error.message || '上传失败';
+                    this.UploadAccomplish(item);
+                }
+            } finally {
+                item.ossXhr = null;
+                item.ossFinalizing = false;
+            }
+        },
+        CancelCloudUpload(item) {
+            if (item.ossFinalizing) return;
+            item.ossCancelled = true;
+            if (item.ossXhr) item.ossXhr.abort();
+        }
+    }
+};
 </script>
 <?php } ?>
     <!--分享对话框加载--><?php include template('shareAddDialog','./dzz/shares/template/')?></div>

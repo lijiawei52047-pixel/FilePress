@@ -71,6 +71,7 @@ if($do=='getNavigation'){
         $navlist[] = array('id'=>'crm','name'=>'销售 CRM','url'=>'index.php?mod=crm');
     }
     hook::listen('getMyNavigation',$navlist);
+    $navlist = FilepressRoles::navigation($navlist);
     exit(json_encode($navlist));
 
 }elseif ($do == 'uploadimg') {//上传用户头像
@@ -228,6 +229,10 @@ if($do=='getNavigation'){
                 }
             }
 
+        }
+        if (FilepressRoles::current() !== 'admin') {
+            $collectlisarr = array();
+            $tabarr = array();
         }
         $collectlisarr = json_encode($collectlisarr);
         $tabarr = json_encode($tabarr);

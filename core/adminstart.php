@@ -10,6 +10,8 @@ require __DIR__.'/coreBase.php';
 $dzz = C::app();
 Hook::listen('dzz_initbefore');//初始化前钩子
 $dzz->init();
+require_once __DIR__ . '/function/function_roles.php';
+FilepressRoles::enforce();
 
 $admincp = new dzz_admincp();
 $admincp->core  =  $dzz;
