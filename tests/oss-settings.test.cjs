@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {spawnSync} = require('node:child_process');
 const root = path.join(__dirname, '..');
 const file = 'dzz/pichome/template/admin/pc/components/storage/ossDialog.htm';
 const template = fs.readFileSync(path.join(root, file), 'utf8');
@@ -29,6 +30,36 @@ const app = Object.assign(context.mixin.data(), context.mixin.methods, {
     $refs:{OssForm:{clearValidate() {}, async validate() { return true; }}},
     $message:{error(message) { errors.push(message); }}
 });
+function checkCompiledStoragePage() {
+    const result = spawnSync(process.env.PHP_BINARY || 'php', [path.join(__dirname, 'storage-template-fixture.php')], {
+        cwd:root, encoding:'utf8'
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    const page = JSON.parse(result.stdout);
+    assert.doesNotMatch(page.compiled, /<\?php echo \$(?:refs|message);/, 'Vue instance properties must survive PHP compilation');
+    let appOptions;
+    let mountTarget;
+    const runtime = vm.createContext({
+        Vue:{createApp(options) {
+            appOptions = options;
+            return {use() {}, component() {}, config:{}, mount(target) { mountTarget = target; }};
+        }},
+        ElementPlus:{}, ElementPlusLocaleZhCn:{}, ElementPlusIconsVue:{}, comavatar:{}, international:{},
+        MOD_URL:context.MOD_URL, axios:context.axios, window:context.window
+    });
+    let count = 0;
+    for (const match of page.html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+        new vm.Script(match[1], {filename:`storage-inline-${++count}.js`}).runInContext(runtime);
+    }
+    assert.equal(count, 6, 'all five storage mixins and the page bootstrap are checked');
+    assert.equal(mountTarget, '#dzzoffice');
+    assert.equal(appOptions.mixins.length, 5);
+    const compiledApp = Object.assign(runtime.OssDialogMixin.data(), runtime.OssDialogMixin.methods, {
+        $refs:app.$refs, $message:app.$message
+    });
+    return {page, compiledApp};
+}
 (async () => {
     await app.OssOpen(2);
     assert.equal(app.OssDialog.bucket, 'test-bucket');
@@ -56,5 +87,20 @@ const app = Object.assign(context.mixin.data(), context.mixin.methods, {
     vm.runInContext(fs.readFileSync(path.join(root, 'static/vue/vue@3/vue.prod.js'), 'utf8'), compiler);
     const markup = template.replace(/<script>[\s\S]*?<\/script>/, '').replace(/\{lang\s+\w+\}/g, 'Label');
     compiler.Vue.compile(markup);
-    console.log('PASS: OSS settings add/edit, blank credentials, save errors and existing Vue template compilation');
+    const {page, compiledApp} = checkCompiledStoragePage();
+    compiler.Vue.compile(page.html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ''));
+    reloaded = false;
+    await compiledApp.OssOpen(2);
+    assert.equal(compiledApp.OssDialog.bucket, 'test-bucket');
+    await compiledApp.OssSave();
+    assert.equal(reloaded, true);
+    fail = true;
+    await compiledApp.OssOpen(2);
+    assert.equal(compiledApp.OssDialog.loading, false);
+    assert.equal(errors.at(-1), 'connection test failed');
+    fail = false;
+    await compiledApp.OssOpen(0);
+    assert.equal(compiledApp.OssDialog.visible, true);
+    assert.equal(compiledApp.OssDialog.loading, false);
+    console.log('PASS: OSS settings add/edit, blank credentials, save errors and PHP-compiled storage page bootstrap');
 })().catch(error => { console.error(error); process.exitCode = 1; });

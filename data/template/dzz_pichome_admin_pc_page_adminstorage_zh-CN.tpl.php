@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/page/adminstorage.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1795747101;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1795747101;s:79:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/table.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/addDialog.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/editDialogDzz.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/editDialogOther.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:10:{s:72:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/page/adminstorage.htm";i:1797932632;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:79:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/table.htm";i:1797932632;s:83:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/addDialog.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/ossDialog.htm";i:1798019907;s:87:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/editDialogDzz.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/admin/pc/components/storage/editDialogOther.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="<?php if(!empty($_G['setting']['metadescription'])) { echo htmlspecialchars($_G['setting']['metadescription']); ?> <?php } ?>" />
 <meta name="generator" content="oaooa" />
 <meta name="author" content="oaooa" />
-<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> www.oaooa.com" />
+<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> 未来世界" />
 <meta name="MSSmartTagsPreventParsing" content="True" />
 <meta http-equiv="MSThemeCompatible" content="Yes" />
 <meta name="renderer" content="webkit">
@@ -87,8 +87,8 @@ border-radius: 5px;
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
 <el-container class="page-main"><el-header class="page-header"  height="60px">
     <div class="h-left">
-        <el-link :underline="false" href="index.php?mod=manage" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
-        <el-link :underline="false" href="index.php?mod=manage"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)"><?php echo $appname?$appname:lang('appname')?></el-link>
+        <el-link :underline="false" href="<?php echo FilepressRoles::home();?>" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
+        <el-link :underline="false" href="<?php echo FilepressRoles::home();?>"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)"><?php echo $appname?$appname:lang('appname')?></el-link>
     </div>
     <div class="h-right"> 
         <el-tooltip content="切换页面配色" placement="bottom">
@@ -116,7 +116,8 @@ border-radius: 5px;
                 <?php echo avatar_block($_G['uid']);?>            </el-avatar>
         </comavatar>
     </div>
-</el-header><el-main>
+</el-header>
+<el-main>
 <div class="container">
 
 <div class="notification "><div class="content" style="padding: 16px 25px;">
@@ -161,6 +162,8 @@ fit="contain">
 <template #error><div class="el-image__placeholder"></div></template>
 </el-image>
 </template>
+<el-image v-if="scope.row.bz == 'ALIOSS'" style="height:30px;vertical-align:middle"
+src="dzz/images/default/system/ALIOSS.png" fit="contain"></el-image>
 <span style="margin-left: 8px;">{{scope.row.cloudname}}</span>
 </template>
 </el-table-column>
@@ -322,6 +325,10 @@ self.$message.error(json.msg);
 self.loading = false;
 },
 TableEdit(id,bz){
+if (bz === 'ALIOSS') {
+this.OssOpen(id);
+return;
+}
 if(bz == 'dzz'){
 this.EditDialogDzz.id = id;
 this.EditDialogDzzGetData();
@@ -331,12 +338,17 @@ this.EditDialogOtherGetData();
 }
 },
 BtnAddCommand(val) {
+if (val === 'ALIOSS') {
+this.OssOpen(0);
+return;
+}
 this.AddDialog.bz = val;
 this.AddDialog.dialogVisible = true;
 },
 }
 };
-</script></div>
+</script>
+</div>
 </div>
 </el-main>
 </el-container>
@@ -455,7 +467,76 @@ self.$refs.AddDialogref.resetFields();
 }
 }
 }
-</script><!-- 本地编辑弹窗 --><el-dialog
+</script><el-dialog :title="OssDialog.id ? '编辑 OSS' : '添加存储位置 OSS'"
+    v-model="OssDialog.visible" :close-on-click-modal="false" width="94%" style="max-width:640px">
+    <el-form ref="OssForm" :model="OssDialog" label-position="top" @submit.prevent>
+        <el-form-item label="存储位置">
+            <el-input v-model="OssDialog.cloudname" maxlength="80"></el-input>
+        </el-form-item>
+        <el-form-item label="Bucket" prop="bucket" :rules="{required:true, message:'Bucket 不能为空', trigger:'blur'}">
+            <el-input v-model="OssDialog.bucket" maxlength="30" :disabled="!!OssDialog.id"></el-input>
+        </el-form-item>
+        <el-form-item label="存储桶地域" prop="region" :rules="{required:true, message:'Region 不能为空', trigger:'blur'}">
+            <el-input v-model="OssDialog.region" :disabled="!!OssDialog.id" placeholder="cn-hongkong"></el-input>
+        </el-form-item>
+        <el-form-item label="AccessKey ID" prop="access_id" :rules="{required:!OssDialog.id, message:'AccessKey ID 不能为空', trigger:'blur'}">
+            <el-input v-model="OssDialog.access_id" autocomplete="off"></el-input>
+        </el-form-item>
+        <el-form-item label="AccessKey Secret" prop="access_key" :rules="{required:!OssDialog.id, message:'AccessKey Secret 不能为空', trigger:'blur'}">
+            <el-input v-model="OssDialog.access_key" type="password" show-password autocomplete="new-password"></el-input>
+        </el-form-item>
+        <el-form-item label="服务器使用同地域 OSS 内网">
+            <el-switch v-model="OssDialog.use_internal"></el-switch>
+        </el-form-item>
+        <el-form-item label="OSS 自定义 HTTPS 域名（可选）">
+            <el-input v-model="OssDialog.host" placeholder="https://media.example.com"></el-input>
+        </el-form-item>
+    </el-form>
+    <template #footer>
+        <el-button @click="OssDialog.visible=false" :disabled="OssDialog.loading">取消</el-button>
+        <el-button type="primary" @click="OssSave" :loading="OssDialog.loading">测试连接并保存</el-button>
+    </template>
+</el-dialog>
+<script>
+var OssDialogMixin = {
+    data() {
+        return {OssDialog:{visible:false, loading:false, id:0, cloudname:'', bucket:'', region:'',
+            access_id:'', access_key:'', use_internal:false, host:''}};
+    },
+    methods: {
+        async OssOpen(id) {
+            var self = this;
+            this.OssDialog = {visible:true, loading:false, id:id || 0, cloudname:'OSS', bucket:'',
+                region:'cn-hongkong', access_id:'', access_key:'', use_internal:false, host:''};
+            if (self.$refs.OssForm) self.$refs.OssForm.clearValidate();
+            if (!id) return;
+            this.OssDialog.loading = true;
+            try {
+                const {data} = await axios.post(MOD_URL+'&op=storagesetting&do=getsettingdata', {id});
+                if (!data || data.success === false) throw new Error(data && data.msg || '操作失败');
+                Object.assign(this.OssDialog, {
+                    cloudname:data.cloudname, bucket:data.bucket, region:data.region,
+                    host:data.host || '', use_internal:!!data.internalhostname
+                });
+            } catch (error) { self.$message.error(error.message); }
+            finally { this.OssDialog.loading = false; }
+        },
+        async OssSave() {
+            var self = this;
+            if (!await self.$refs.OssForm.validate().catch(() => false)) return;
+            this.OssDialog.loading = true;
+            try {
+                const {data} = await axios.post(MOD_URL+'&op=storagesetting&do=addspace',
+                    Object.assign({}, this.OssDialog, {bz:'ALIOSS', addspace:true, formhash:'<?php echo FORMHASH;?>'}));
+                if (!data || !data.success) throw new Error(data && data.msg || '操作失败');
+                window.location.reload();
+            } catch (error) { self.$message.error(error.message); }
+            finally { this.OssDialog.loading = false; }
+        }
+    }
+};
+</script>
+<!-- 本地编辑弹窗 --><el-dialog
 v-loading="EditDialogDzz.loading"
 :title="EditDialogDzz.cloudname"
 width="100%"
@@ -559,7 +640,7 @@ prop="onlyofficedocurl"
 label="文件服务器地址"
 v-if="EditDialogDzz.docstatus" required>
 <el-input v-model="EditDialogDzz.onlyofficedocurl" class="maxWidth"></el-input>
-<p class="tipTxt" style="margin: 0;font-size:12px;line-height: 1.5">文件服务器地址，如:http://oaooa.com/,根据你的pichome服务器地址填写,留空使用当前地址。<br>tips:设置内网地址可以提高文件传输速度</p>
+<p class="tipTxt" style="margin: 0;font-size:12px;line-height: 1.5">文件服务器地址，如:http://example.com/,根据你的pichome服务器地址填写,留空使用当前地址。<br>tips:设置内网地址可以提高文件传输速度</p>
 </el-form-item>
 <el-form-item 
 prop="exts"
@@ -1006,7 +1087,7 @@ this.DocumentThemeColor=theme;
 this.DocumentThemeColor = 'light'
 }
 },
-mixins:[TableMixin,AddDialogMixin,EditDialogDzzMixin,EditDialogOtherMixin],
+mixins:[TableMixin,AddDialogMixin,OssDialogMixin,EditDialogDzzMixin,EditDialogOtherMixin],
 methods:{
 DocumentThemeChange(){
 if(this.DocumentThemeColor=='light'){

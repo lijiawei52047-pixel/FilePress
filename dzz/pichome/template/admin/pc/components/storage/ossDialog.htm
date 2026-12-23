@@ -36,9 +36,10 @@ var OssDialogMixin = {
     },
     methods: {
         async OssOpen(id) {
+            var self = this;
             this.OssDialog = {visible:true, loading:false, id:id || 0, cloudname:'OSS', bucket:'',
                 region:'cn-hongkong', access_id:'', access_key:'', use_internal:false, host:''};
-            if (this.$refs.OssForm) this.$refs.OssForm.clearValidate();
+            if (self.$refs.OssForm) self.$refs.OssForm.clearValidate();
             if (!id) return;
             this.OssDialog.loading = true;
             try {
@@ -48,18 +49,19 @@ var OssDialogMixin = {
                     cloudname:data.cloudname, bucket:data.bucket, region:data.region,
                     host:data.host || '', use_internal:!!data.internalhostname
                 });
-            } catch (error) { this.$message.error(error.message); }
+            } catch (error) { self.$message.error(error.message); }
             finally { this.OssDialog.loading = false; }
         },
         async OssSave() {
-            if (!await this.$refs.OssForm.validate().catch(() => false)) return;
+            var self = this;
+            if (!await self.$refs.OssForm.validate().catch(() => false)) return;
             this.OssDialog.loading = true;
             try {
                 const {data} = await axios.post(MOD_URL+'&op=storagesetting&do=addspace',
                     Object.assign({}, this.OssDialog, {bz:'ALIOSS', addspace:true, formhash:'{FORMHASH}'}));
                 if (!data || !data.success) throw new Error(data && data.msg || '{lang do_failed}');
                 window.location.reload();
-            } catch (error) { this.$message.error(error.message); }
+            } catch (error) { self.$message.error(error.message); }
             finally { this.OssDialog.loading = false; }
         }
     }
