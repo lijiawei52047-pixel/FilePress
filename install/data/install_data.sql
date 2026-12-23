@@ -142,7 +142,7 @@ INSERT INTO `dzz_hooks` VALUES(89, 0, 'uc_add_user', ' ', 1, 0, 'core\\dzz\\uche
 -- 转存表中的数据 `dzz_connect`
 --
 INSERT INTO `dzz_connect` (`name`, `key`, `secret`, `type`, `bz`, `root`, `available`, `dname`, `curl`, `disp`) VALUES
-('阿里云存储', '', '', 'storage', 'ALIOSS', '', 0, 'connect_storage', '', 0),
+('阿里云存储', '', '', 'storage', 'ALIOSS', '', 2, 'connect_storage', '', 0),
 ('Qcos', '', '', 'storage', 'QCOS', '', 2, 'connect_storage', '', 0),
 ('本地', '', '', 'local', 'dzz', '', 2, '', '', -2);
 

@@ -951,7 +951,7 @@ class io_dzz extends io_api
     {
         global $_G;
         //获取文件地址
-        $fileuri = IO::getStream($path);
+        $fileuri = IO::getServerStream($path);
         $filedirpathinfo = pathinfo($path);
         $filedirextensionarr = explode('?', $filedirpathinfo['extension']);
         $ext = strtolower($filedirextensionarr[0]);

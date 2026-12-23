@@ -38,6 +38,7 @@
 	</el-container>
 	<!-- 添加弹窗 -->
 	<!--{template admin/pc/components/storage/addDialog}-->
+	<!--{template admin/pc/components/storage/ossDialog}-->
 
 	<!-- 本地编辑弹窗 -->
 	<!--{template admin/pc/components/storage/editDialogDzz}-->
@@ -77,7 +78,7 @@
 				this.DocumentThemeColor = 'light'
 			}
 		},
-		mixins:[TableMixin,AddDialogMixin,EditDialogDzzMixin,EditDialogOtherMixin],
+		mixins:[TableMixin,AddDialogMixin,OssDialogMixin,EditDialogDzzMixin,EditDialogOtherMixin],
 		methods:{
 			DocumentThemeChange(){
 				if(this.DocumentThemeColor=='light'){

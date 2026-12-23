@@ -10,14 +10,14 @@ if(!$path = Decode($path,'download2')){
 }
 $filename = isset($_GET['filename']) ? $_GET['filename'] : '';
 
-if(strpos($path,'attach::')>-1){
+if(strpos($path,'attach::') === 0){
 	$aid=str_replace('attach::','',$path);
     if(!$attach=C::t('attachment')->fetch($aid)){
 		@header( 'HTTP/1.1 403 Not Found' );
 		@header( 'Status: 403 Not Found' );
 		exit( lang( 'attachment_nonexistence' ) );
 	}
-	$size=intval($attach['filesize']);
+	$filesize=$attach['filesize'];
 	if(empty($filename)) $filename=$attach['filename'];
 }else{
 	$rid=$path;
@@ -38,6 +38,12 @@ if(strpos($path,'attach::')>-1){
 	$filesize=$resource['size'];
 }
 
+if (isset($resource) && !empty($resource['level']) && getglobal('pichomelevel') < $resource['level']) {
+    http_response_code(403);
+    exit('No permission.');
+}
+require_once DZZ_ROOT . 'core/api/oss.php';
+FilepressOss::redirectDownload($path, $filename);
 $attachurl = IO::getStream($path);
 $attachurl= str_replace('#','%23',$attachurl);
 

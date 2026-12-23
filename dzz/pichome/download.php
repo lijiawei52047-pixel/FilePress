@@ -25,11 +25,16 @@ $vappdata = DB::fetch_first("select v.* from %t r left join %t v on r.appid = v.
 
     Hook::listen('lang_parse',$resourcesdata,['getResourcesLangData']);
     $ulevel = getglobal('pichomelevel') ? getglobal('pichomelevel'):0;
+    if (!$resourcesdata || (!empty($resourcesdata['level']) && $ulevel < $resourcesdata['level'])) {
+        http_response_code(403);
+        exit('No permission.');
+    }
 
     $extension =  substr($resourcesdata['name'], strrpos($resourcesdata['name'], '.') + 1);
     if($extension != $resourcesdata['ext']){
         $resourcesdata['name'] = $resourcesdata['name'].'.'.$resourcesdata['ext'];
     }
+    $ossDownloadName = $resourcesdata['name'];
     if(strexists($_SERVER['HTTP_USER_AGENT'], 'Firefox')){
         $resourcesdata['name']=urlencode($resourcesdata['name']);
     }else{
@@ -54,6 +59,8 @@ $vappdata = DB::fetch_first("select v.* from %t r left join %t v on r.appid = v.
 
 
     addFiledownloadStats($rid,1);
+    require_once DZZ_ROOT . 'core/api/oss.php';
+    FilepressOss::redirectDownload($attachpath, $ossDownloadName);
     $attachurl = IO::getStream($attachpath);
     $attachurl= str_replace('#','%23',$attachurl);
     if (isset($headers['Content-Length'])) {

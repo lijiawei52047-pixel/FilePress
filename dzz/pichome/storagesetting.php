@@ -15,14 +15,24 @@ if ($do == 'addspace') {
     exit();
 } elseif ($do == 'getstoragelist') {
     $spacelist = C::t('connect_storage')->fetch_all_space();
+    $localProcessors = array();
+    foreach ($spacelist as $space) {
+        if ($space['bz'] === 'dzz') $localProcessors = array_intersect_key($space, array_flip(array('imagestatus', 'mediastatus', 'docstatus')));
+    }
     foreach($spacelist as $key => $value){
         $spacelist[$key]['cloudname']=lang($value['cloudname']);
+        if ($value['bz'] === 'ALIOSS') $spacelist[$key] = array_merge($spacelist[$key], $localProcessors);
+        unset($spacelist[$key]['access_id'], $spacelist[$key]['access_key'], $spacelist[$key]['extra'], $spacelist[$key]['specialext']);
     }
     exit(json_encode($spacelist));
 } elseif ($do == 'deletespace') {
     $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
     if (!$id) exit(json_encode(array('success' => false, 'msg' => lang('params_error'))));
     $connectdata = C::t('connect_storage')->fetch($id);
+    if (!$connectdata) exit(json_encode(array('success' => false, 'msg' => lang('params_error'))));
+    if ($connectdata['bz'] === 'ALIOSS' && $connectdata['isdefault']) {
+        exit(json_encode(array('success' => false, 'msg' => lang('oss_change_default_first'))));
+    }
     $bzpath = $connectdata['bz'] . ':' . $id . ':';
     if (DB::result_first("select count(appid) from %t where `path` like %s and isdelete < 1", array('pichome_vapp', $bzpath . '%'))) {
         exit(json_encode(array('success' => false, 'msg' => lang('has_use_current_storage_vapp'))));
@@ -36,13 +46,19 @@ if ($do == 'addspace') {
     $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
     if (!$id) exit(json_encode(array('success' => false)));
     $space = C::t('connect_storage')->fetch($id);
+    if (!$space) exit(json_encode(array('success' => false, 'msg' => lang('params_error'))));
+    if ($space['bz'] === 'ALIOSS') {
+        require_once DZZ_ROOT . 'core/api/oss.php';
+        try { FilepressOss::check($space); }
+        catch (Exception $e) { exit(json_encode(array('success' => false, 'msg' => $e->getMessage()))); }
+    }
     if ($space['hostname']) $hostdataarr = explode(':', $space['hostname']);
     else $hostdataarr = [];
     $defaultspacesettingdata = [
         'bucket' => $space['bucket'],
         'bz' => $space['bz'],
         'remoteid' => $space['id'],
-        'region' => ($space['bz'] == 'ALIOSS') ? $space['hostname'] : ($hostdataarr[1] ? $hostdataarr[1] : ''),
+        'region' => ($space['bz'] == 'ALIOSS') ? FilepressOss::region($space) : (isset($hostdataarr[1]) ? $hostdataarr[1] : ''),
         'did' => $space['id'],
         'host' => $space['host'],
     ];
@@ -55,7 +71,13 @@ if ($do == 'addspace') {
 } elseif ($do == 'getsettingdata') {
     $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
     $connectdata = C::t('connect_storage')->fetch($id);
+    if (!$connectdata) exit(json_encode(array('success' => false, 'msg' => lang('params_error'))));
     $connectdata['cloudname']=lang($connectdata['cloudname']);
+    if ($connectdata['bz'] === 'ALIOSS') {
+        require_once DZZ_ROOT . 'core/api/oss.php';
+        $connectdata['region'] = FilepressOss::region($connectdata);
+        exit(json_encode(FilepressOss::publicSettings($connectdata)));
+    }
     if ($connectdata['bz'] == 'dzz') {
 
         $connectdata['gdstatus'] = extension_loaded('GD') ? 1 : 0;
@@ -102,6 +124,7 @@ if ($do == 'addspace') {
         if (!$connectdata['mediastate'] && $connectdata['mediastatus']) C::t('connect_storage')->update($id, array('mediastatus' => 0));
         if (!$connectdata['docstate'] && $connectdata['docstatus']) C::t('connect_storage')->update($id, array('docstatus' => 0));
     }
+    unset($connectdata['access_id'], $connectdata['access_key'], $connectdata['extra'], $connectdata['specialext']);
     exit(json_encode($connectdata));
 } elseif ($do == 'videosetting') {
     $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
@@ -201,7 +224,7 @@ if ($do == 'addspace') {
         updatesetting($setting, $settingnew);
         updateThumbStatus('dzz::', $setarr['imagestatus']);
     } else {
-        updateThumbStatus('QCOS:' . $id . ':', $setarr['imagestatus']);
+        updateThumbStatus($connectdata['bz'] . ':' . $id . ':', $setarr['imagestatus']);
     }
     C::t('connect_storage')->update($id, $setarr);
 
@@ -210,6 +233,9 @@ if ($do == 'addspace') {
 } else {
 
     $storagelist = C::t('connect')->fetch_all_by_available();
+    if (!in_array('ALIOSS', array_column($storagelist, 'bz'), true)) {
+        $storagelist[] = array('bz' => 'ALIOSS', 'name' => '阿里云 OSS');
+    }
 }
 $themeid = isset($_G['setting']['pichometheme']) ? intval($_G['setting']['pichometheme']) : 1;
 $themedata = getthemedata($themeid);

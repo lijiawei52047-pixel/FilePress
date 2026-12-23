@@ -9,13 +9,16 @@ if(getglobal('versionsign') == 'personversion'){
 $patharr = Pdecode($_GET['dpath']);
 $rid = $patharr['path'];
 if(!$rid) exit(json_encode(array('error'=>'dpath is must')));
+if (!perm::check('download2', intval($patharr['perm']))) { http_response_code(403); exit('No permission.'); }
 $resourcesdata = C::t('pichome_resources')->fetch($rid);
+if (!$resourcesdata || (!empty($resourcesdata['level']) && getglobal('pichomelevel') < $resourcesdata['level'])) { http_response_code(403); exit('No permission.'); }
 $appdata = C::t('pichome_vapp')->fetch($resourcesdata['appid']);
 Hook::listen('lang_parse',$resourcesdata,['getResourcesLangData']);
 $extension =  substr($resourcesdata['name'], strrpos($resourcesdata['name'], '.') + 1);
 if($extension != $resourcesdata['ext']){
     $resourcesdata['name'] = $resourcesdata['name'].'.'.$resourcesdata['ext'];
 }
+$ossDownloadName = $resourcesdata['name'];
 $resourcesdata['name'] = '"' . (strtolower(CHARSET) == 'utf-8' && (strexists($_SERVER['HTTP_USER_AGENT'], 'MSIE') || strexists($_SERVER['HTTP_USER_AGENT'], 'Edge') || strexists($_SERVER['HTTP_USER_AGENT'], 'rv:11')) ? urlencode($resourcesdata['name']) : ($resourcesdata['name'])) . '"';
 if($patharr['fpath'] && strpos($patharr['fpath'], 'attach::') === 0){
     $attachpath = $patharr['fpath'];
@@ -34,6 +37,8 @@ if($patharr['fpath'] && strpos($patharr['fpath'], 'attach::') === 0){
 
 
 addFiledownloadStats($rid,0);
+require_once DZZ_ROOT . 'core/api/oss.php';
+FilepressOss::redirectDownload($attachpath, $ossDownloadName);
 $attachurl = IO::getStream($attachpath);
 $attachurl= str_replace('#','%23',$attachurl);
 if (isset($headers['Content-Length'])) {

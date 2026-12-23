@@ -40,6 +40,8 @@
 						<template #error><div class="el-image__placeholder"></div></template>
 					</el-image>
 				</template>
+				<el-image v-if="scope.row.bz == 'ALIOSS'" style="height:30px;vertical-align:middle"
+					src="dzz/images/default/system/ALIOSS.png" fit="contain"></el-image>
 				<span style="margin-left: 8px;">{{scope.row.cloudname}}</span>
 			</template>
 		</el-table-column>
@@ -198,6 +200,10 @@
 				self.loading = false;
 			},
 			TableEdit(id,bz){
+				if (bz === 'ALIOSS') {
+					this.OssOpen(id);
+					return;
+				}
 				if(bz == 'dzz'){
 					this.EditDialogDzz.id = id;
 					this.EditDialogDzzGetData();
@@ -207,6 +213,10 @@
 				}
 			},
 			BtnAddCommand(val) {
+				if (val === 'ALIOSS') {
+					this.OssOpen(0);
+					return;
+				}
 				this.AddDialog.bz = val;
 				this.AddDialog.dialogVisible = true;
 			},

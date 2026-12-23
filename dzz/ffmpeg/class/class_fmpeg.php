@@ -40,7 +40,7 @@ class fmpeg
         }else{
             $attachment = IO::getMeta($data['rid']);
         }
-        $file = IO::getStream($attachment['path']);;
+        $file = IO::getServerStream($attachment['path']);
         //本地路径
         if ($attachment['bz'] != 'dzz::') {
             $cachefile = $_G['setting']['attachdir'] . './cache/' . md5($data['path']) . '.' . $data['ext'];
@@ -116,7 +116,7 @@ class fmpeg
             $attachment = IO::getMeta($data['rid']);
         }
 
-        $file = IO::getStream($attachment['path']);
+        $file = IO::getServerStream($attachment['path']);
         //本地路径
         if ($attachment['bz'] != 'dzz::') {
             $cachefile = $_G['setting']['attachdir'] . './cache/' . md5($attachment['path']) . '.' . $attachment['ext'];
@@ -282,7 +282,7 @@ class fmpeg
 
 
         //开始转换过程
-        $file = IO::getStream($attachment['path']);
+        $file = IO::getServerStream($attachment['path']);
         if ($attachment['bz'] != 'dzz::') {
             $cachefile = $_G['setting']['attachdir'] . './cache/' . md5($attachment['path']) . '.' . $attachment['ext'];
             $handle = fopen($cachefile, 'w+');
@@ -363,7 +363,7 @@ class fmpeg
         //如果原文件位置不在本地，则将转换完成文件迁移到对应位置
         if ($attachment['bz'] != 'dzz::') {
             //组合云端保存位置
-            $cloudpath =$attachment['bz']. ':' . '/tmppichomethumb/' . md5($attachment['path']) . '.' . $cron['format'];
+            $cloudpath = $attachment['bz'] . 'tmppichomethumb/' . md5($attachment['path']) . '.' . $cron['format'];
             $filepath = IO::moveThumbFile($cloudpath, $mp4);
             if (!isset($filepath['error'])) {
                 C::t('video_record')->update($cron['id'], array('path' => $cloudpath,'remoteid'=>$attachment['remoteid']));

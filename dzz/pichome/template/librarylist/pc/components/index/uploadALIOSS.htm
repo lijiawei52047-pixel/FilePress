@@ -1,0 +1,91 @@
+<script>
+const UploadALIOSSMinxins = {
+    methods: {
+        UploadCarryOut(key) {
+            const item = this.UploaderData.fdata.find(current => current.id == key);
+            if (item) this.multiupload(item);
+        },
+        async OssRequest(action, data) {
+            const response = await axios.post(MOD_URL + '&op=library&do=upload&operation=oss_' + action,
+                Object.assign({oss_submit: true, formhash: '{FORMHASH}'}, data));
+            if (!response || !response.data || !response.data.success) {
+                throw new Error(response && response.data && response.data.msg || '{lang upload_fail}');
+            }
+            return response.data.data;
+        },
+        async multiupload(item) {
+            item.fileStatus = 2;
+            item.error = '';
+            item.ossCancelled = false;
+            try {
+                if (!item.ossUpload) {
+                    const relative = item.isfolder ? (item.webkitRelativePath || '') : '';
+                    const slash = relative.lastIndexOf('/');
+                    const session = await this.OssRequest('start', {
+                        appid: this.DocumentAppid, pfid: item.fid || '', name: item.raw.name,
+                        size: item.size, relativePath: slash >= 0 ? relative.slice(0, slash) : ''
+                    });
+                    item.ossUpload = Object.assign(session, {nextPart: 1, expires: Date.now() + 86400000});
+                }
+                const session = item.ossUpload;
+                if (item.ossCancelled) throw new Error('Cancelled');
+                const count = Math.ceil(item.size / session.partSize);
+                for (let part = session.nextPart; part <= count; part++) {
+                    if (item.ossCancelled) throw new Error('Cancelled');
+                    const start = (part - 1) * session.partSize;
+                    const end = Math.min(part * session.partSize, item.size);
+                    let uploaded = false;
+                    let lastError;
+                    for (let attempt = 0; attempt < 3 && !uploaded; attempt++) {
+                        if (item.ossCancelled) throw new Error('Cancelled');
+                        try {
+                            const signed = await this.OssRequest('sign', {token: session.token, part});
+                            if (item.ossCancelled) throw new Error('Cancelled');
+                            await new Promise((resolve, reject) => {
+                                const xhr = new XMLHttpRequest();
+                                item.ossXhr = xhr;
+                                xhr.open('PUT', signed.url, true);
+                                xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+                                xhr.upload.onprogress = event => { item.percentage = start + event.loaded; };
+                                xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('OSS HTTP ' + xhr.status));
+                                xhr.onerror = () => reject(new Error('OSS network/CORS error'));
+                                xhr.onabort = () => reject(new Error('Cancelled'));
+                                xhr.send(item.raw.slice(start, end));
+                            });
+                            uploaded = true;
+                        } catch (error) { lastError = error; }
+                    }
+                    if (!uploaded) throw lastError;
+                    session.nextPart = part + 1;
+                    item.percentage = end;
+                }
+                item.ossFinalizing = true;
+                item.FileData = await this.OssRequest('finish', {token: session.token});
+                item.ossUpload = null;
+                this.UploadAccomplish(item);
+            } catch (error) {
+                if (item.ossCancelled) {
+                    if (item.ossUpload) await this.OssRequest('abort', {token: item.ossUpload.token}).catch(() => {});
+                    item.ossUpload = null;
+                    item.fileStatus = 5;
+                    this.UploaderData.queue = this.UploaderData.queue.filter(id => id !== item.id);
+                    this.UploadQueuenids();
+                } else {
+                    if (item.ossUpload && Date.now() >= item.ossUpload.expires) item.ossUpload = null;
+                    item.fileStatus = 4;
+                    item.error = error.message || '{lang upload_fail}';
+                    this.UploadAccomplish(item);
+                }
+            } finally {
+                item.ossXhr = null;
+                item.ossFinalizing = false;
+            }
+        },
+        CancelCloudUpload(item) {
+            if (item.ossFinalizing) return;
+            item.ossCancelled = true;
+            if (item.ossXhr) item.ossXhr.abort();
+        }
+    }
+};
+</script>

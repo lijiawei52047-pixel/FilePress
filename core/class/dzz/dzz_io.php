@@ -195,6 +195,16 @@
 			} 
             else return $path;
         }
+        public static function getServerStream($path)
+        {
+            if (strpos($path, 'attach::') === 0 || preg_match('/^\w{32}$/D', $path)) {
+                $meta = self::getMeta($path);
+                if (!empty($meta['path'])) $path = $meta['path'];
+            }
+            if (strpos($path, 'ALIOSS:') === 0) return self::initIO($path)->getServerStream($path);
+            return self::getStream($path);
+        }
+
         //获取文件地址；
         //$path: 路径
         public static function getFileUri($path, $fop = 0)

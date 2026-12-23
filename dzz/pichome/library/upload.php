@@ -9,6 +9,11 @@ $themeid = isset($_G['setting']['pichometheme']) ? intval($_G['setting']['pichom
 $themedata = getthemedata($themeid);
 updatesession();
 $operation = isset($_GET['operation']) ? trim($_GET['operation']) : '';
+if (strpos($operation, 'oss_') === 0) {
+    require DZZ_ROOT . 'dzz/pichome/ossupload.php';
+    filepress_oss_upload_dispatch($operation);
+    exit;
+}
 if($operation == 'upload'){//上传文件图标类
     include libfile( 'class/uploadhandler' );
 

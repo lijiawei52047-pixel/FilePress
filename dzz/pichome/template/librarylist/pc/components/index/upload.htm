@@ -731,6 +731,10 @@
 						}
 						break;
 					case 'retry':
+						if (self.clouddata.bz === 'ALIOSS') {
+							self.UploaderData.Error = Math.max(0, self.UploaderData.Error - 1);
+							item.fileStatus = 0;
+						}
 						self.UploaderData.fqueue.push(item.id); 
 						this.UploadQueuenids();
 						break;
@@ -748,6 +752,10 @@
 						break;
 					case 'cancelall':
 						this.UploaderData.fdata.forEach((item,index)=>{
+							if (self.CancelCloudUpload && item.fileStatus === 2) {
+								self.CancelCloudUpload(item);
+								return;
+							}
 							if(item.fileStatus>0) return;
 							item.fileStatus=5;
 							let findex=self.UploaderData.fqueue.indexOf(item.id);

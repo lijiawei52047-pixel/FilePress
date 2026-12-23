@@ -104,8 +104,13 @@ if ($datas) {
         $metadata = IO::getMeta($v['rid']);
         $ext = $metadata['ext'];
         $dzztype = getDzzExt($ext);
-        //如果是本地存储位置文件
-        if ($metadata['bz'] == 'dzz::') {
+        // OSS derivatives use the local GD/Imagick, FFmpeg and OnlyOffice processors.
+        if (strpos($metadata['bz'], 'ALIOSS:') === 0) {
+            if (empty($thumbStatus[$dzztype]['dzz::'])) {
+                dzz_process::unlock($processname1);
+                continue;
+            }
+        } elseif ($metadata['bz'] == 'dzz::') {
             //判断是否符合本地存储生成规则后缀
             if (!isset($thumbStatus[$dzztype][$metadata['bz']]) || !$thumbStatus[$dzztype][$metadata['bz']]) {
                 dzz_process::unlock($processname1);

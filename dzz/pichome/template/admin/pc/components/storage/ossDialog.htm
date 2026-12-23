@@ -1,0 +1,67 @@
+<el-dialog :title="OssDialog.id ? '{lang edit} OSS' : '{lang storage_location_add} OSS'"
+    v-model="OssDialog.visible" :close-on-click-modal="false" width="94%" style="max-width:640px">
+    <el-form ref="OssForm" :model="OssDialog" label-position="top" @submit.prevent>
+        <el-form-item label="{lang storage_location}">
+            <el-input v-model="OssDialog.cloudname" maxlength="80"></el-input>
+        </el-form-item>
+        <el-form-item label="Bucket" prop="bucket" :rules="{required:true, message:'Bucket {lang unallow_empty}', trigger:'blur'}">
+            <el-input v-model="OssDialog.bucket" maxlength="30" :disabled="!!OssDialog.id"></el-input>
+        </el-form-item>
+        <el-form-item label="{lang bucket_region}" prop="region" :rules="{required:true, message:'Region {lang unallow_empty}', trigger:'blur'}">
+            <el-input v-model="OssDialog.region" :disabled="!!OssDialog.id" placeholder="cn-hongkong"></el-input>
+        </el-form-item>
+        <el-form-item label="AccessKey ID" prop="access_id" :rules="{required:!OssDialog.id, message:'AccessKey ID {lang unallow_empty}', trigger:'blur'}">
+            <el-input v-model="OssDialog.access_id" autocomplete="off"></el-input>
+        </el-form-item>
+        <el-form-item label="AccessKey Secret" prop="access_key" :rules="{required:!OssDialog.id, message:'AccessKey Secret {lang unallow_empty}', trigger:'blur'}">
+            <el-input v-model="OssDialog.access_key" type="password" show-password autocomplete="new-password"></el-input>
+        </el-form-item>
+        <el-form-item label="{lang oss_internal}">
+            <el-switch v-model="OssDialog.use_internal"></el-switch>
+        </el-form-item>
+        <el-form-item label="{lang oss_custom_domain}">
+            <el-input v-model="OssDialog.host" placeholder="https://media.example.com"></el-input>
+        </el-form-item>
+    </el-form>
+    <template #footer>
+        <el-button @click="OssDialog.visible=false" :disabled="OssDialog.loading">{lang cancel}</el-button>
+        <el-button type="primary" @click="OssSave" :loading="OssDialog.loading">{lang oss_test_save}</el-button>
+    </template>
+</el-dialog>
+<script>
+var OssDialogMixin = {
+    data() {
+        return {OssDialog:{visible:false, loading:false, id:0, cloudname:'', bucket:'', region:'',
+            access_id:'', access_key:'', use_internal:false, host:''}};
+    },
+    methods: {
+        async OssOpen(id) {
+            this.OssDialog = {visible:true, loading:false, id:id || 0, cloudname:'OSS', bucket:'',
+                region:'cn-hongkong', access_id:'', access_key:'', use_internal:false, host:''};
+            if (this.$refs.OssForm) this.$refs.OssForm.clearValidate();
+            if (!id) return;
+            this.OssDialog.loading = true;
+            try {
+                const {data} = await axios.post(MOD_URL+'&op=storagesetting&do=getsettingdata', {id});
+                if (!data || data.success === false) throw new Error(data && data.msg || '{lang do_failed}');
+                Object.assign(this.OssDialog, {
+                    cloudname:data.cloudname, bucket:data.bucket, region:data.region,
+                    host:data.host || '', use_internal:!!data.internalhostname
+                });
+            } catch (error) { this.$message.error(error.message); }
+            finally { this.OssDialog.loading = false; }
+        },
+        async OssSave() {
+            if (!await this.$refs.OssForm.validate().catch(() => false)) return;
+            this.OssDialog.loading = true;
+            try {
+                const {data} = await axios.post(MOD_URL+'&op=storagesetting&do=addspace',
+                    Object.assign({}, this.OssDialog, {bz:'ALIOSS', addspace:true, formhash:'{FORMHASH}'}));
+                if (!data || !data.success) throw new Error(data && data.msg || '{lang do_failed}');
+                window.location.reload();
+            } catch (error) { this.$message.error(error.message); }
+            finally { this.OssDialog.loading = false; }
+        }
+    }
+};
+</script>

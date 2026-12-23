@@ -10,7 +10,7 @@
     if (!defined('IN_OAOOA')) {
         exit('Access Denied');
     }
-    include_once DZZ_ROOT . './core/api/oss_sdk/autoload.php';
+    require_once DZZ_ROOT . 'core/api/oss.php';
     
     use OSS\Core\OssException;
     use OSS\OssClient;
@@ -18,7 +18,7 @@
     @set_time_limit(0);
     @ini_set('max_execution_time', 0);
     
-    class io_ALIOSS extends io_api
+    class io_ALIOSS_legacy extends io_api
     {
         const T = 'connect_storage';
         const BZ = 'ALIOSS';
@@ -642,7 +642,7 @@
             return $hexColor;
         }
         //创建缩略图
-        public function createThumbByOriginal($path, $width = 0, $height = 0, $thumbtype = 1, $original = 0, $extraparams = array(),$filesize = 0)
+        public function createThumbByOriginal($path, $data, $width = 0, $height = 0, $thumbtype = 1, $original = 0, $extraparams = array(),$filesize = 0)
         {
             global $_G;
             $filedirpathinfo = pathinfo($path);
@@ -2507,4 +2507,4 @@
         }
     }
 
-?>
+require_once __DIR__ . '/io_alioss_filepress.php';
