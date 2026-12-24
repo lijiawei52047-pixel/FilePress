@@ -78,7 +78,6 @@ class FilepressOss
         if ($downloadName !== '') {
             $name = rawurlencode(str_replace(array("\r", "\n"), '', $downloadName));
             $options['response-content-disposition'] = "attachment; filename=\"download\"; filename*=UTF-8''" . $name;
-            $options['response-content-type'] = 'application/octet-stream';
         }
         return self::client($storage, true, true)->signUrl($storage['bucket'], $key, 7200, 'GET', $options);
     }

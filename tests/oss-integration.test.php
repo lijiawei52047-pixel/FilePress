@@ -104,6 +104,8 @@ verify(strpos($public, 'https://test-bucket.oss-cn-hongkong.aliyuncs.com/') === 
 parse_str(parse_url($public, PHP_URL_QUERY), $query);
 verify(isset($query['x-oss-signature-version']) && $query['x-oss-signature-version'] === 'OSS4-HMAC-SHA256', 'official V4 URL');
 verify(strpos($query['response-content-disposition'], 'videoname.mp4') !== false, 'download filename strips CRLF');
+verify(strpos($query['response-content-disposition'], 'attachment;') === 0, 'download still forces attachment disposition');
+verify(!isset($query['response-content-type']), 'download URLs do not override object Content-Type');
 $storage['internalhostname'] = 'https://oss-cn-hongkong-internal.aliyuncs.com';
 C::t('connect_storage')->rows[2] = $storage;
 $io = new io_ALIOSS();
@@ -178,6 +180,8 @@ verify(FilepressOssUpload::finish($token) === $result, 'finish is idempotent aft
 verify(count(C::t('attachment')->rows) === 1 && count(C::t('pichome_resources')->rows) === 1, 'no duplicate attachment or resource');
 $url = FilepressOss::downloadUrl('attach::' . $state['aid'], 'sample.mp4');
 verify(strpos($url, 'response-content-disposition=') !== false, 'attachment downloads use OSS directly');
+parse_str(parse_url($url, PHP_URL_QUERY), $downloadQuery);
+verify(!isset($downloadQuery['response-content-type']), 'attachment download URLs do not override object Content-Type');
 $listing = $io->listFiles('ALIOSS:2:dzz/');
 verify(count($listing['file']) === 1, 'official SDK listing contract');
 $resource = $result['icoarr'][0];
