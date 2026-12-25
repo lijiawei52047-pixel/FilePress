@@ -5,7 +5,7 @@ if (!defined('IN_OAOOA')) {
 
 final class CrmSchema
 {
-    const VERSION = 1;
+    const VERSION = 3;
 
     public static function version()
     {
@@ -68,6 +68,7 @@ final class CrmSchema
         foreach ($definitions as $table => $definition) {
             DB::query('CREATE TABLE IF NOT EXISTS ' . DB::table($table) . ' (' . $definition . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         }
+        self::upgrade();
         foreach (array_keys($definitions) as $table) {
             $status = DB::fetch_first('SHOW TABLE STATUS WHERE Name=%s', array(DB::table($table)));
             if (!$status || strtoupper($status['Engine']) !== 'INNODB') {
@@ -75,5 +76,55 @@ final class CrmSchema
             }
         }
         DB::insert('crm_meta', array('name'=>'schema_version', 'value'=>(string) self::VERSION), false, true);
+    }
+
+    private static function upgrade()
+    {
+        $columns = array(
+            'crm_party'=>array('owner_confirmed'=>'tinyint NOT NULL DEFAULT 0'),
+            'crm_product'=>array('commission_mode'=>"varchar(10) NOT NULL DEFAULT 'default'", 'commission_rate'=>'int NOT NULL DEFAULT 0'),
+            'crm_order'=>array('due_date'=>"varchar(10) NOT NULL DEFAULT ''", 'creator_uid'=>'int unsigned NOT NULL DEFAULT 0', 'owner_confirmed'=>'tinyint NOT NULL DEFAULT 0',
+                'commission_ready'=>'tinyint NOT NULL DEFAULT 0', 'eligible_cents'=>'bigint NOT NULL DEFAULT 0'),
+            'crm_order_line'=>array('cost_cents'=>'bigint unsigned NOT NULL DEFAULT 0', 'commission_mode'=>"varchar(10) NOT NULL DEFAULT 'none'",
+                'commission_rate'=>'int NOT NULL DEFAULT 0'),
+            'crm_payment'=>array('confirmed'=>'tinyint NOT NULL DEFAULT 0', 'confirmed_by'=>'int unsigned NOT NULL DEFAULT 0',
+                'confirmed_at'=>'int unsigned NOT NULL DEFAULT 0')
+        );
+        foreach ($columns as $table=>$fields) {
+            foreach ($fields as $field=>$definition) {
+                if (!DB::fetch_first('SHOW COLUMNS FROM %t LIKE %s', array($table,$field))) {
+                    DB::query('ALTER TABLE ' . DB::table($table) . ' ADD COLUMN ' . $field . ' ' . $definition);
+                }
+            }
+        }
+        // Old paid balances already include these payments. Do not apply them twice.
+        DB::query('UPDATE %t SET creator_uid=owner_uid WHERE creator_uid=0', array('crm_order'));
+        if (self::version() < 2) {
+            DB::query('UPDATE %t SET confirmed=1 WHERE status=%s', array('crm_payment','active'));
+        }
+        DB::query("CREATE TABLE IF NOT EXISTS " . DB::table('crm_commission_event') . " (
+            id int unsigned AUTO_INCREMENT PRIMARY KEY, order_id int unsigned NOT NULL, owner_uid int unsigned NOT NULL,
+            delta_cents bigint NOT NULL, created_at int unsigned NOT NULL, KEY owner_time(owner_uid,created_at,id),
+            KEY order_id(order_id,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        DB::query("CREATE TABLE IF NOT EXISTS " . DB::table('crm_payroll') . " (
+            id int unsigned AUTO_INCREMENT PRIMARY KEY, owner_uid int unsigned NOT NULL, month char(7) NOT NULL,
+            status varchar(12) NOT NULL DEFAULT 'draft', base_cents bigint unsigned NOT NULL DEFAULT 0,
+            bonus_cents bigint unsigned NOT NULL DEFAULT 0, supplement_cents bigint unsigned NOT NULL DEFAULT 0,
+            deduction_cents bigint unsigned NOT NULL DEFAULT 0, commission_cents bigint NOT NULL DEFAULT 0,
+            total_cents bigint NOT NULL DEFAULT 0, snapshot mediumtext NOT NULL, note text NOT NULL,
+            version int unsigned NOT NULL DEFAULT 1, created_by int unsigned NOT NULL, approved_by int unsigned NOT NULL DEFAULT 0,
+            approved_at int unsigned NOT NULL DEFAULT 0, paid_at int unsigned NOT NULL DEFAULT 0,
+            expense_id int unsigned NOT NULL DEFAULT 0, created_at int unsigned NOT NULL, updated_at int unsigned NOT NULL,
+            UNIQUE KEY owner_month(owner_uid,month), KEY status_month(status,month)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        DB::query("CREATE TABLE IF NOT EXISTS " . DB::table('crm_payroll_event') . " (
+            event_id int unsigned PRIMARY KEY, payroll_id int unsigned NOT NULL, KEY payroll_id(payroll_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        DB::query("CREATE TABLE IF NOT EXISTS " . DB::table('crm_salary') . " (
+            owner_uid int unsigned PRIMARY KEY, base_cents bigint unsigned NOT NULL DEFAULT 0,
+            updated_by int unsigned NOT NULL, updated_at int unsigned NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        foreach (array('crm_commission_event','crm_payroll','crm_payroll_event','crm_salary') as $table) {
+            $status = DB::fetch_first('SHOW TABLE STATUS WHERE Name=%s', array(DB::table($table)));
+            if (!$status || strtoupper($status['Engine']) !== 'INNODB') throw new RuntimeException('提成与工资表必须使用 InnoDB');
+        }
     }
 }

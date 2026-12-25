@@ -4,6 +4,7 @@ if (!defined('IN_OAOOA')) {
 }
 require_once __DIR__ . '/domain.php';
 require_once __DIR__ . '/schema.php';
+require_once __DIR__ . '/commission.php';
 require_once dirname(__DIR__, 2) . '/core/function/function_roles.php';
 
 final class CrmService
@@ -11,17 +12,58 @@ final class CrmService
     private $uid;
     private $admin;
     private $staff;
+    private $finance;
 
-    public function __construct($uid, $admin)
+    public function __construct($uid, $admin, $financeContext = false)
     {
         $this->uid = (int) $uid;
         $this->admin = (bool) $admin;
-        $this->staff = $this->admin || FilepressRoles::role($this->uid) === 'sales';
+        $this->finance = $financeContext && ($this->admin || FilepressRoles::role($this->uid) === 'finance');
+        $this->staff = $this->admin || $this->finance || FilepressRoles::role($this->uid) === 'sales';
     }
 
     public function permissions()
     {
-        return array('uid'=>$this->uid, 'admin'=>$this->admin, 'staff'=>$this->staff);
+        return array('uid'=>$this->uid, 'admin'=>$this->admin, 'staff'=>$this->staff, 'finance'=>$this->finance,
+            'manager'=>$this->admin || $this->finance);
+    }
+
+    private function manager()
+    {
+        $this->access();
+        if (!$this->finance) throw new RuntimeException('请到财务模块处理此业务', 403);
+    }
+
+    private function visible($table, $row)
+    {
+        if (!$this->finance && (($table === 'crm_party' && $row['kind'] !== 'customer') ||
+            ($table === 'crm_order' && !in_array($row['kind'], array('sale','sale_return'), true)))) {
+            throw new RuntimeException('此业务请在财务模块查看', 404);
+        }
+        if ($this->admin || $this->finance) return;
+        $allowed = true;
+        if ($table === 'crm_party') $allowed = $row['kind'] === 'customer' && $row['owner_confirmed'] && (int) $row['owner_uid'] === $this->uid;
+        if ($table === 'crm_order') $allowed = in_array($row['kind'], array('sale','sale_return'), true) && $row['owner_confirmed'] && (int) $row['owner_uid'] === $this->uid;
+        if ($table === 'crm_payment' || $table === 'crm_order_line') $this->row('crm_order', $row['order_id']);
+        if (!$allowed) throw new RuntimeException('记录不存在或无权访问', 404);
+    }
+
+    private function salesWrite($kind)
+    {
+        $this->access();
+        $purchase = in_array($kind, array('supplier','purchase','purchase_return'), true);
+        if ($purchase || strpos($kind, 'adjust_') === 0) $this->manager();
+        if ($this->finance && !$purchase && strpos($kind, 'adjust_') !== 0) throw new RuntimeException('销售客户或销售订单请在销售 CRM 处理', 403);
+    }
+
+    private function owner($input, $old = array())
+    {
+        if (!$this->admin) return $old ? (int) $old['owner_uid'] : $this->uid;
+        $uid = CrmRules::integer(isset($input['owner_uid']) ? $input['owner_uid'] : ($old ? $old['owner_uid'] : $this->uid), '归属销售', 4294967295, 1);
+        if (!DB::result_first('SELECT uid FROM %t WHERE uid=%d', array('user',$uid))) throw new InvalidArgumentException('归属用户不存在');
+        if ($old && (int) $old['owner_uid'] === $uid && $old['owner_confirmed']) return $uid;
+        if ($uid !== $this->uid && FilepressRoles::role($uid) !== 'sales') throw new InvalidArgumentException('请选择销售人员');
+        return $uid;
     }
 
     private function access($admin = false)
@@ -80,6 +122,7 @@ final class CrmService
         if (!$row) {
             throw new RuntimeException('记录不存在', 404);
         }
+        $this->visible($table, $row);
         return $row;
     }
 
@@ -101,6 +144,7 @@ final class CrmService
         $this->access();
         $id = $this->id($input);
         $kind = CrmRules::choice(isset($input['kind']) ? $input['kind'] : '', array('customer','supplier'), '往来单位类型');
+        $this->salesWrite($kind);
         $data = array('kind'=>$kind,
             'name'=>CrmRules::text(isset($input['name']) ? $input['name'] : '', '名称', 150, true),
             'contact'=>CrmRules::text(isset($input['contact']) ? $input['contact'] : '', '联系人', 80),
@@ -110,7 +154,7 @@ final class CrmService
             'next_date'=>CrmRules::date(isset($input['next_date']) ? $input['next_date'] : '', false),
             'note'=>CrmRules::text(isset($input['note']) ? $input['note'] : '', '备注', 2000),
             'active'=>CrmRules::integer(isset($input['active']) ? $input['active'] : 1, '启用状态', 1));
-        return $this->execute('partySave', $input, array($id, isset($input['version']) ? $input['version'] : 0, $data), function () use ($id, $input, $data) {
+        return $this->execute('partySave', $input, array($id, isset($input['version']) ? $input['version'] : 0, $data, isset($input['owner_uid']) ? $input['owner_uid'] : null), function () use ($id, $input, $data) {
             $old = $id ? $this->row('crm_party', $id, true) : array();
             if ($old) {
                 $this->version($old, $input);
@@ -119,12 +163,13 @@ final class CrmService
                 }
             }
             $data['updated_at'] = time();
+            $data['owner_uid'] = $data['kind'] === 'customer' ? $this->owner($input, $old) : ($old ? $old['owner_uid'] : $this->uid);
+            $data['owner_confirmed'] = 1;
             $data['version'] = $old ? (int) $old['version'] + 1 : 1;
             if ($old) {
                 DB::update('crm_party', $data, array('id'=>$id));
             } else {
                 $data['created_at'] = time();
-                $data['owner_uid'] = $this->uid;
                 $id = (int) DB::insert('crm_party', $data, true);
             }
             $this->audit('party', $id, $old ? 'edit' : 'create', $old, $data);
@@ -134,6 +179,7 @@ final class CrmService
 
     public function followup($input)
     {
+        $this->salesWrite('customer');
         $id = $this->id($input);
         $data = array('content'=>CrmRules::text(isset($input['content']) ? $input['content'] : '', '跟进内容', 2000, true),
             'next_date'=>CrmRules::date(isset($input['next_date']) ? $input['next_date'] : '', false));
@@ -152,6 +198,7 @@ final class CrmService
 
     public function productSave($input)
     {
+        $this->manager();
         $id = $this->id($input);
         $data = array('sku'=>CrmRules::text(isset($input['sku']) ? $input['sku'] : '', '商品编码', 80, true),
             'name'=>CrmRules::text(isset($input['name']) ? $input['name'] : '', '商品名称', 150, true),
@@ -161,6 +208,12 @@ final class CrmService
             'low_stock'=>CrmRules::integer(isset($input['low_stock']) ? $input['low_stock'] : 0, '预警库存'),
             'active'=>CrmRules::integer(isset($input['active']) ? $input['active'] : 1, '启用状态', 1),
             'note'=>CrmRules::text(isset($input['note']) ? $input['note'] : '', '备注', 2000));
+        $rule = CrmCommission::rule(isset($input['commission_mode']) ? $input['commission_mode'] : 'default', isset($input['commission_percent']) ? $input['commission_percent'] : '0');
+        if (!$this->admin) {
+            $current = $id ? $this->row('crm_product',$id) : array('commission_mode'=>'default','commission_rate'=>0);
+            if ($rule !== array('commission_mode'=>$current['commission_mode'],'commission_rate'=>(int) $current['commission_rate'])) throw new RuntimeException('仅管理员可修改提成规则',403);
+        }
+        $data += $rule;
         return $this->execute('productSave', $input, array($id, isset($input['version']) ? $input['version'] : 0, $data), function () use ($id, $input, $data) {
             $old = $id ? $this->row('crm_product', $id, true) : array();
             if ($old) {
@@ -191,6 +244,7 @@ final class CrmService
         $this->access();
         $id = $this->id($input);
         $kind = CrmRules::choice(isset($input['kind']) ? $input['kind'] : '', array_keys(CrmRules::kinds()), '单据类型');
+        $this->salesWrite($kind);
         if (in_array($kind, array('adjust_in','adjust_out'), true)) {
             $this->access(true);
         }
@@ -198,7 +252,9 @@ final class CrmService
             'party_id'=>CrmRules::integer(isset($input['party_id']) ? $input['party_id'] : 0, '往来单位', 4294967295),
             'source_id'=>CrmRules::integer(isset($input['source_id']) ? $input['source_id'] : 0, '原单编号', 4294967295),
             'entry_date'=>CrmRules::date(isset($input['entry_date']) ? $input['entry_date'] : ''),
+            'due_date'=>in_array($kind, array('sale','purchase'), true) ? CrmRules::date($input['due_date'] ?? '', false) : '',
             'note'=>CrmRules::text(isset($input['note']) ? $input['note'] : '', '备注 / 调整原因', 2000, strpos($kind, 'adjust_') === 0));
+        if ($data['due_date'] && $data['due_date'] < $data['entry_date']) throw new InvalidArgumentException('约定收付款日期不能早于业务日期');
         if (!isset($input['lines']) || !is_string($input['lines']) || strlen($input['lines']) > 65536) {
             throw new InvalidArgumentException('商品明细格式不正确');
         }
@@ -206,7 +262,7 @@ final class CrmService
         if (!is_array($lines) || count($lines) < 1 || count($lines) > 50 || array_keys($lines) !== range(0, count($lines) - 1)) {
             throw new InvalidArgumentException('每张单据需要 1 至 50 行商品');
         }
-        return $this->execute('orderSave', $input, array($id, isset($input['version']) ? $input['version'] : 0, $data, $lines), function () use ($id, $input, $data, $lines, $kind) {
+        return $this->execute('orderSave', $input, array($id, isset($input['version']) ? $input['version'] : 0, $data, $lines, isset($input['owner_uid']) ? $input['owner_uid'] : null), function () use ($id, $input, $data, $lines, $kind) {
             $return = CrmRules::isReturn($kind);
             $source = $return ? $this->row('crm_order', $data['source_id'], true) : array();
             if ($return && ($source['status'] !== 'posted' || $source['kind'] !== ($kind === 'sale_return' ? 'sale' : 'purchase'))) {
@@ -266,6 +322,8 @@ final class CrmService
                     'quantity'=>$qty, 'price_cents'=>$price, 'total_cents'=>$amount, 'source_line_id'=>$return ? (int) $sourceLine['id'] : 0);
             }
             $data['total_cents'] = $total;
+            $data['owner_uid'] = $return ? $source['owner_uid'] : $this->owner($input, $old);
+            $data['owner_confirmed'] = $return ? $source['owner_confirmed'] : 1;
             $data['updated_at'] = time();
             $data['version'] = $old ? (int) $old['version'] + 1 : 1;
             if ($old) {
@@ -273,7 +331,7 @@ final class CrmService
                 DB::delete('crm_order_line', array('order_id'=>$id));
             } else {
                 $data['created_at'] = time();
-                $data['owner_uid'] = $this->uid;
+                $data['creator_uid'] = $this->uid;
                 $id = (int) DB::insert('crm_order', $data, true);
             }
             foreach ($normalized as $line) {
@@ -293,10 +351,12 @@ final class CrmService
             $preview = $this->row('crm_order', $id);
             $source = CrmRules::isReturn($preview['kind']) ? $this->row('crm_order', $preview['source_id'], true) : array();
             $order = $this->row('crm_order', $id, true);
+            $this->salesWrite($order['kind']);
             $this->version($order, $input);
             if ($order['status'] !== 'draft') {
                 throw new InvalidArgumentException('仅草稿可过账');
             }
+            if ($order['kind'] === 'sale' && !$order['owner_confirmed']) throw new RuntimeException('请先编辑草稿并核定归属销售',409);
             if (strpos($order['kind'], 'adjust_') === 0) {
                 $this->access(true);
             }
@@ -340,6 +400,8 @@ final class CrmService
                     'version'=>(int) $source['version'] + 1, 'updated_at'=>time()), array('id'=>$source['id']));
             }
             DB::update('crm_order', array('status'=>'posted', 'version'=>(int) $order['version'] + 1, 'updated_at'=>time()), array('id'=>$id));
+            if ($order['kind'] === 'sale') CrmCommission::snapshot($id);
+            CrmCommission::sync($source ? $source['id'] : $id);
             $this->audit('order', $id, 'post', $order, array('status'=>'posted', 'source_id'=>$order['source_id']));
             if ($source) {
                 $this->audit('order', $source['id'], 'return', array(), array('return_id'=>$id, 'amount_cents'=>$order['total_cents']));
@@ -354,6 +416,7 @@ final class CrmService
         $reason = CrmRules::text(isset($input['reason']) ? $input['reason'] : '', '取消原因', 500, true);
         return $this->execute('cancel', $input, array($id, isset($input['version']) ? $input['version'] : 0, $reason), function () use ($id, $input, $reason) {
             $order = $this->row('crm_order', $id, true);
+            $this->salesWrite($order['kind']);
             $this->version($order, $input);
             if ($order['status'] !== 'draft') {
                 throw new InvalidArgumentException('仅草稿可取消，已过账单据请办理退货');
@@ -369,6 +432,7 @@ final class CrmService
 
     public function payment($input)
     {
+        $this->manager();
         $id = $this->id($input);
         $data = array('direction'=>CrmRules::choice(isset($input['direction']) ? $input['direction'] : '', array('normal','refund'), '收付款方向'),
             'amount_cents'=>CrmRules::money(isset($input['amount']) ? $input['amount'] : '', false),
@@ -376,6 +440,7 @@ final class CrmService
             'note'=>CrmRules::text(isset($input['note']) ? $input['note'] : '', '收付款备注', 1000));
         return $this->execute('payment', $input, array($id, isset($input['version']) ? $input['version'] : 0, $data), function () use ($id, $input, $data) {
             $order = $this->row('crm_order', $id, true);
+            if ($order['kind'] === 'purchase' || $data['direction'] === 'refund') $this->manager();
             $this->version($order, $input);
             if ($order['status'] !== 'posted' || !in_array($order['kind'], array('sale','purchase'), true)) {
                 throw new InvalidArgumentException('仅已过账采购 / 销售原单可登记款项');
@@ -385,9 +450,16 @@ final class CrmService
             if ($data['amount_cents'] > $balance[$refund ? 'refund_due' : 'remaining']) {
                 throw new InvalidArgumentException('金额超过待收付或待退款余额');
             }
-            $payment = (int) DB::insert('crm_payment', $data + array('order_id'=>$id, 'actor_uid'=>$this->uid, 'created_at'=>time()), true);
-            DB::update('crm_order', array('paid_cents'=>(int) $order['paid_cents'] + ($refund ? -1 : 1) * $data['amount_cents'],
+            $confirmed = $this->admin || $this->finance;
+            if (!$confirmed) {
+                $pending = (int) DB::result_first("SELECT COALESCE(SUM(amount_cents),0) FROM %t WHERE order_id=%d AND status='active' AND confirmed=0",array('crm_payment',$id));
+                if ($pending + $data['amount_cents'] > $balance['remaining']) throw new InvalidArgumentException('待确认收款已占用余额，请先由财务核对');
+            }
+            $payment = (int) DB::insert('crm_payment', $data + array('order_id'=>$id, 'actor_uid'=>$this->uid, 'created_at'=>time(),
+                'confirmed'=>$confirmed ? 1 : 0, 'confirmed_by'=>$confirmed ? $this->uid : 0, 'confirmed_at'=>$confirmed ? time() : 0), true);
+            DB::update('crm_order', array('paid_cents'=>(int) $order['paid_cents'] + ($confirmed ? ($refund ? -1 : 1) * $data['amount_cents'] : 0),
                 'version'=>(int) $order['version'] + 1, 'updated_at'=>time()), array('id'=>$id));
+            CrmCommission::sync($id);
             $this->audit('order', $id, 'payment', array(), array('payment_id'=>$payment) + $data);
             return $payment;
         });
@@ -395,7 +467,7 @@ final class CrmService
 
     public function voidPayment($input)
     {
-        $this->access(true);
+        $this->manager();
         $id = $this->id($input);
         $reason = CrmRules::text(isset($input['reason']) ? $input['reason'] : '', '作废原因', 500, true);
         return $this->execute('voidPayment', $input, array($id, $reason), function () use ($id, $reason) {
@@ -405,12 +477,13 @@ final class CrmService
             if ($payment['status'] !== 'active') {
                 throw new InvalidArgumentException('该款项已作废');
             }
-            $paid = (int) $order['paid_cents'] - ($payment['direction'] === 'refund' ? -1 : 1) * (int) $payment['amount_cents'];
+            $paid = (int) $order['paid_cents'] - ($payment['confirmed'] ? ($payment['direction'] === 'refund' ? -1 : 1) * (int) $payment['amount_cents'] : 0);
             if ($paid < 0 || $paid > (int) $order['total_cents']) {
                 throw new InvalidArgumentException('款项已有后续退款关联，请先作废后续款项');
             }
             DB::update('crm_payment', array('status'=>'void'), array('id'=>$id));
             DB::update('crm_order', array('paid_cents'=>$paid, 'version'=>(int) $order['version'] + 1, 'updated_at'=>time()), array('id'=>$order['id']));
+            CrmCommission::sync($order['id']);
             $this->audit('order', $order['id'], 'voidPayment', $payment, array('reason'=>$reason, 'payment_id'=>$id));
             return $id;
         });
@@ -422,7 +495,13 @@ final class CrmService
             $row['buy_price'] = CrmRules::decimal($row['buy_cents']);
             $row['sell_price'] = CrmRules::decimal($row['sell_cents']);
             $row['warning'] = (int) $row['active'] === 1 && (int) $row['stock'] <= (int) $row['low_stock'];
+            $row['commission_percent'] = CrmRules::decimal($row['commission_rate']);
+            if (!$this->finance) {
+                foreach (array('buy_cents','buy_price','commission_mode','commission_rate','commission_percent','note') as $field) unset($row[$field]);
+            }
         } elseif ($entity === 'orders') {
+            $row['owner_name'] = DB::result_first('SELECT username FROM %t WHERE uid=%d',array('user',$row['owner_uid']));
+            $row['creator_name'] = DB::result_first('SELECT username FROM %t WHERE uid=%d',array('user',$row['creator_uid']));
             $balance = CrmRules::balance($row['total_cents'], $row['returned_cents'], $row['paid_cents']);
             if (!in_array($row['kind'], array('sale','purchase'), true)) {
                 $balance['remaining'] = 0;
@@ -435,6 +514,7 @@ final class CrmService
                 $row[$key] = CrmRules::decimal($value);
             }
             $row['number'] = 'CRM-' . str_pad((string) $row['id'], 6, '0', STR_PAD_LEFT);
+            if (!$this->finance) unset($row['eligible_cents']);
         }
         return $row;
     }
@@ -445,6 +525,21 @@ final class CrmService
         $entity = CrmRules::choice($entity, array('parties','products','orders','stock','payments'), '列表');
         $tables = array('parties'=>'crm_party','products'=>'crm_product','orders'=>'crm_order','stock'=>'crm_stock','payments'=>'crm_payment');
         $where = array('1=1');
+        if (!$this->finance) {
+            if ($entity === 'payments') throw new RuntimeException('收付款台账请在财务模块查看',403);
+            if ($entity === 'parties') $where[] = "r.kind='customer'";
+            if ($entity === 'orders') $where[] = "r.kind IN ('sale','sale_return')";
+            if ($entity === 'stock') $where[] = "o.kind IN ('sale','sale_return')";
+        }
+        if ($this->admin && !empty($filter['owner_uid']) && in_array($entity,array('parties','orders','stock','payments'),true)) {
+            $where[] = DB::format((in_array($entity,array('stock','payments'),true) ? 'o' : 'r') . '.owner_uid=%d',
+                array(CrmRules::integer($filter['owner_uid'],'销售人员',4294967295,1)));
+        }
+        if (!$this->admin && !$this->finance) {
+            if ($entity === 'parties') $where[] = DB::format("r.kind='customer' AND r.owner_confirmed=1 AND r.owner_uid=%d",array($this->uid));
+            if ($entity === 'orders') $where[] = DB::format("r.kind IN ('sale','sale_return') AND r.owner_confirmed=1 AND r.owner_uid=%d",array($this->uid));
+            if (in_array($entity,array('stock','payments'),true)) $where[] = DB::format("o.kind IN ('sale','sale_return') AND o.owner_confirmed=1 AND o.owner_uid=%d",array($this->uid));
+        }
         $q = CrmRules::text(isset($filter['q']) ? $filter['q'] : '', '关键词', 100);
         if ($q !== '') {
             $like = '%' . addcslashes($q, '%_\\') . '%';
@@ -460,27 +555,55 @@ final class CrmService
             $allowed = array('parties'=>array('kind','active','stage'), 'products'=>array('active'), 'orders'=>array('kind','status'),
                 'stock'=>array('product_id','order_id'), 'payments'=>array('order_id','status'));
             if (in_array($key, $allowed[$entity], true) && isset($filter[$key]) && $filter[$key] !== '') {
-                $where[] = DB::format('r.' . $key . '=%s', array(CrmRules::text($filter[$key], '筛选条件', 30)));
+                if ($entity === 'orders' && $key === 'kind' && $filter[$key] === 'procurement') {
+                    $where[] = "r.kind IN ('purchase','purchase_return')";
+                } else {
+                    $where[] = DB::format('r.' . $key . '=%s', array(CrmRules::text($filter[$key], '筛选条件', 30)));
+                }
             }
         }
         if ($entity === 'products' && isset($filter['warning']) && $filter['warning'] === '1') {
             $where[] = 'r.stock<=r.low_stock AND r.active=1';
         }
-        if ($entity === 'parties' && isset($filter['overdue']) && $filter['overdue'] === '1') {
+        if ($entity === 'parties' && !empty($filter['followup'])) {
+            $where[] = DB::format("r.kind='customer' AND r.active=1 AND r.next_date<>'' AND r.next_date" .
+                ($filter['followup'] === 'today' ? '=' : '<') . '%s', array(date('Y-m-d')));
+        } elseif ($entity === 'parties' && isset($filter['overdue']) && $filter['overdue'] === '1') {
             $where[] = DB::format("r.kind='customer' AND r.active=1 AND r.next_date<>'' AND r.next_date<=%s", array(date('Y-m-d')));
+        }
+        if ($entity === 'orders' && !empty($filter['balance'])) {
+            $balance = CrmRules::choice($filter['balance'],array('remaining','refund','overdue'),'款项筛选');
+            $where[] = "r.status='posted' AND r.kind IN ('sale','purchase')";
+            $where[] = $balance === 'refund' ? 'CAST(r.paid_cents AS SIGNED)>CAST(r.total_cents AS SIGNED)-CAST(r.returned_cents AS SIGNED)' :
+                'CAST(r.total_cents AS SIGNED)-CAST(r.returned_cents AS SIGNED)>CAST(r.paid_cents AS SIGNED)';
+            if ($balance === 'overdue') $where[] = DB::format("r.due_date<>'' AND r.due_date<%s",array(date('Y-m-d')));
+        }
+        if ($entity === 'payments' && isset($filter['confirmed']) && $filter['confirmed'] !== '') {
+            $where[] = DB::format('r.confirmed=%d',array(CrmRules::integer($filter['confirmed'],'确认状态',1)));
         }
         $start = CrmRules::date(isset($filter['start']) ? $filter['start'] : '', false);
         $end = CrmRules::date(isset($filter['end']) ? $filter['end'] : '', false);
         if ($start && $end && $start > $end) {
             throw new InvalidArgumentException('开始日期不能晚于结束日期');
         }
-        if (in_array($entity, array('orders','stock','payments'), true)) {
+        $receiptDates = '';
+        $receiptOrders = $entity === 'orders' && ($filter['receipts'] ?? '') === '1';
+        if ($receiptOrders) {
+            if ($start) $receiptDates .= DB::format(' AND rp.entry_date>=%s',array($start));
+            if ($end) $receiptDates .= DB::format(' AND rp.entry_date<=%s',array($end));
+            $where[] = "r.kind='sale' AND r.status='posted'";
+            $where[] = "EXISTS(SELECT 1 FROM " . DB::table('crm_payment') . " rp WHERE rp.order_id=r.id AND rp.status='active' AND rp.confirmed=1" . $receiptDates . ")";
+        } elseif (in_array($entity, array('orders','stock','payments'), true)) {
             $field = $entity === 'stock' ? 'o.entry_date' : 'r.entry_date';
             if ($start) $where[] = DB::format($field . '>=%s', array($start));
             if ($end) $where[] = DB::format($field . '<=%s', array($end));
         }
         $join = '';
         $select = 'r.*';
+        if ($receiptOrders) {
+            $select .= ",(SELECT COALESCE(SUM(CASE WHEN rp.direction='normal' THEN rp.amount_cents ELSE -CAST(rp.amount_cents AS SIGNED) END),0) FROM " .
+                DB::table('crm_payment') . " rp WHERE rp.order_id=r.id AND rp.status='active' AND rp.confirmed=1" . $receiptDates . ") period_receipts_cents";
+        }
         if ($entity === 'stock') {
             $join = ' LEFT JOIN ' . DB::table('crm_product') . ' p ON p.id=r.product_id LEFT JOIN ' . DB::table('crm_order') . ' o ON o.id=r.order_id';
             $select .= ',p.name,p.sku,p.unit,o.kind,o.entry_date';
@@ -500,10 +623,12 @@ final class CrmService
         $rows = DB::fetch_all('SELECT ' . $select . ' FROM ' . $from . ' WHERE %i ORDER BY r.id DESC LIMIT ' . $offset . ',' . $size, array($where));
         foreach ($rows as &$row) {
             $row = $this->decorate($entity, $row);
+            if ($receiptOrders) $row['period_receipts'] = CrmRules::decimal($row['period_receipts_cents']);
             if ($entity === 'payments') {
                 $row['amount'] = CrmRules::decimal($row['amount_cents']);
                 $row['cash_direction'] = (($row['kind'] === 'sale') !== ($row['direction'] === 'refund')) ? '收入' : '支出';
             }
+            if ($entity === 'stock' && !$this->finance) unset($row['balance']);
         }
         unset($row);
         if ($export) $this->audit('export', 0, $entity, array(), array('count'=>$total, 'filter'=>$filter));
@@ -524,6 +649,11 @@ final class CrmService
                 $line['price'] = CrmRules::decimal($line['price_cents']);
                 $line['total'] = CrmRules::decimal($line['total_cents']);
                 $line['returnable'] = (int) $line['quantity'] - (int) $line['returned_qty'];
+                $line['cost'] = CrmRules::decimal($line['cost_cents']);
+                $line['commission_percent'] = CrmRules::decimal($line['commission_rate']);
+                if (!$this->finance) {
+                    foreach (array('cost_cents','cost') as $field) unset($line[$field]);
+                }
             }
             unset($line);
             $data['payments'] = DB::fetch_all('SELECT * FROM %t WHERE order_id=%d ORDER BY id DESC', array('crm_payment',$id));
@@ -550,14 +680,39 @@ final class CrmService
             COALESCE(SUM(CASE WHEN kind='purchase' THEN GREATEST(0,CAST(total_cents AS SIGNED)-CAST(returned_cents AS SIGNED)-CAST(paid_cents AS SIGNED)) ELSE 0 END),0) payable,
             COALESCE(SUM(CASE WHEN kind='sale' THEN GREATEST(0,CAST(paid_cents AS SIGNED)-CAST(total_cents AS SIGNED)+CAST(returned_cents AS SIGNED)) ELSE 0 END),0) customer_refund,
             COALESCE(SUM(CASE WHEN kind='purchase' THEN GREATEST(0,CAST(paid_cents AS SIGNED)-CAST(total_cents AS SIGNED)+CAST(returned_cents AS SIGNED)) ELSE 0 END),0) supplier_refund
-            FROM %t WHERE status='posted'", array('crm_order'));
+            FROM %t WHERE status='posted' AND %i", array('crm_order', $this->admin || $this->finance ? '1=1' :
+                DB::format("kind IN ('sale','sale_return') AND owner_confirmed=1 AND owner_uid=%d",array($this->uid))));
         foreach ($totals as &$value) $value = CrmRules::decimal($value);
         unset($value);
         $totals['products'] = (int) DB::result_first('SELECT COUNT(*) FROM %t WHERE active=1', array('crm_product'));
         $totals['low_stock'] = (int) DB::result_first('SELECT COUNT(*) FROM %t WHERE active=1 AND stock<=low_stock', array('crm_product'));
-        $totals['customers'] = (int) DB::result_first("SELECT COUNT(*) FROM %t WHERE kind='customer' AND active=1", array('crm_party'));
-        $totals['followups'] = (int) DB::result_first("SELECT COUNT(*) FROM %t WHERE kind='customer' AND active=1 AND next_date<>'' AND next_date<=%s", array('crm_party',date('Y-m-d')));
+        $scope = $this->admin || $this->finance ? '1=1' : DB::format('owner_confirmed=1 AND owner_uid=%d',array($this->uid));
+        $totals['customers'] = (int) DB::result_first("SELECT COUNT(*) FROM %t WHERE kind='customer' AND active=1 AND %i", array('crm_party',$scope));
+        $totals['followups'] = (int) DB::result_first("SELECT COUNT(*) FROM %t WHERE kind='customer' AND active=1 AND next_date<>'' AND next_date<=%s AND %i", array('crm_party',date('Y-m-d'),$scope));
+        if (!$this->finance) {
+            unset($totals['purchases'],$totals['payable'],$totals['supplier_refund']);
+        }
         return $totals;
+    }
+
+    public function confirmPayment($input)
+    {
+        $this->manager();
+        return $this->execute('confirmPayment',$input,$input,function () use ($input) {
+            $preview = $this->row('crm_payment',$this->id($input));
+            $order = $this->row('crm_order',$preview['order_id'],true);
+            $payment = $this->row('crm_payment',$preview['id'],true);
+            if ($payment['status'] !== 'active') throw new RuntimeException('款项已作废',409);
+            if ($payment['confirmed']) return $payment['id'];
+            $balance = CrmRules::balance($order['total_cents'],$order['returned_cents'],$order['paid_cents']);
+            if ($order['status'] !== 'posted' || $payment['amount_cents'] > $balance[$payment['direction'] === 'refund' ? 'refund_due' : 'remaining']) throw new RuntimeException('余额已变化，请核对款项',409);
+            DB::update('crm_payment',array('confirmed'=>1,'confirmed_by'=>$this->uid,'confirmed_at'=>time()),array('id'=>$payment['id']));
+            DB::update('crm_order',array('paid_cents'=>(int) $order['paid_cents'] + ($payment['direction'] === 'refund' ? -1 : 1) * $payment['amount_cents'],
+                'version'=>(int) $order['version']+1,'updated_at'=>time()),array('id'=>$order['id']));
+            CrmCommission::sync($order['id']);
+            $this->audit('order',$order['id'],'confirmPayment',array(),array('payment_id'=>$payment['id']));
+            return $payment['id'];
+        });
     }
 
     public function roles()

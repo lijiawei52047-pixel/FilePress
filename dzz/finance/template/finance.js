@@ -4,7 +4,7 @@
     document.body.classList.add('finance-page');
     const kinds = { income: '收入登记', expense: '支出登记', receivable: '应收', payable: '应付', reimbursement: '费用报销' };
     const statuses = { active: '有效', draft: '草稿', submitted: '待审核', approved: '待付款', rejected: '已退回', paid: '已付款', void: '已作废' };
-    const viewNames = { income: '收入登记', expense: '支出登记', obligations: '应收应付', reimbursement: '报销审核', reports: '统计与导出', my: '我的报销', roles: '财务人员' };
+    const viewNames = { overview: '财务工作台', cashflow: '收付款总台账', balances: '往来款明细', income: '收入登记', expense: '支出登记', obligations: '应收应付', reimbursement: '报销审核', reports: '统计与导出', business: '供应商与采购', earnings: '销售业绩与提成', payroll: '工资结算', my: '我的报销' };
     const actions = {
         create: '新建', edit: '编辑', submit: '提交审核', withdraw: '撤回', approve: '审核通过', reject: '退回',
         void: '作废', settle: '登记收付款', create_payment: '生成关联收支', reverse_payment: '冲回关联收支',
@@ -45,7 +45,12 @@
         data() {
             return {
                 boot, kinds, statuses, actions, permissions: boot.permissions,
-                view: !boot.permissions.staff || boot.scope === 'my' ? 'my' : 'income',
+                view: !boot.permissions.staff || boot.scope === 'my' ? 'my' : 'overview',
+                dashboard: { cash: {}, open: {}, todos: {}, payroll: {}, team: [], ageing: [], trend: [], recent: [], crm_ready: true },
+                dashboardRange: [boot.today.slice(0, 8) + '01', boot.today], dashboardPreset: 'month',
+                cashMetrics: [{ key: 'income', label: '本期实收' }, { key: 'expense', label: '本期实付' }, { key: 'net', label: '本期净现金流' }, { key: 'balance', label: '累计收支结余' }],
+                openMetrics: [{ key: 'receivable', label: '客户及其他待收款' }, { key: 'payable', label: '供应商及其他待付款' }, { key: 'customer_refund', label: '待退客户款' }, { key: 'supplier_refund', label: '待收供应商退款' }],
+                trendMeasures: [{ key: 'income', label: '实收' }, { key: 'expense', label: '实付' }],
                 obligationKind: 'receivable', rows: [], total: 0, page: 1, dateRange: null,
                 filters: { q: '', status: '', kind: '', owner_uid: '' }, owners: [], summary: { totals: {}, categories: [] },
                 metricLabels: [
@@ -65,7 +70,8 @@
                     .map(([id, name]) => ({ id, name }));
             },
             viewTitle() { return viewNames[this.view]; },
-            isList() { return !['reports', 'roles'].includes(this.view); },
+            isList() { return !['overview', 'cashflow', 'balances', 'reports', 'roles'].includes(this.view); },
+            workbenchKinds() { return this.view === 'cashflow' ? { income: '收入', expense: '支出' } : { receivable: '待收款', payable: '待付款', customer_refund: '待退客户款', supplier_refund: '待收供应商退款' }; },
             isReimbursement() { return ['my', 'reimbursement'].includes(this.view); },
             currentKind() { return this.isReimbursement ? 'reimbursement' : this.view === 'obligations' ? this.obligationKind : this.view; },
             filterStatuses() { return this.isReimbursement ? ['draft', 'submitted', 'approved', 'rejected', 'paid', 'void'] : ['active', 'void']; },
@@ -83,6 +89,40 @@
             }
         },
         methods: {
+            dashboardFilter() { return { start: this.dashboardRange?.[0] || boot.today.slice(0, 8) + '01', end: this.dashboardRange?.[1] || boot.today }; },
+            presetChanged(value) {
+                if (value === 'custom') return;
+                this.dashboardRange = window.FilePressWorkbench.period(boot.today, value); this.refresh();
+            },
+            taskLabel(key) { return { payments: '待确认业务收款', refunds: '待处理退款', purchases: '待处理采购单', payroll_drafts: '待审核工资草稿', payroll_approved: '待发放工资', reimbursements: '待审核报销' }[key]; },
+            navigate(view, filter = {}, area = '') {
+                if (area) {
+                    if (view === 'payroll' && filter.status === 'paid') filter.all_months = '1';
+                    window.location.href = 'index.php?' + new URLSearchParams({ mod: 'finance', area, tab: view, ...filter }); return;
+                }
+                this.switchView(view);
+                if (filter.start && filter.end) this.dateRange = [filter.start, filter.end];
+                this.filters = { ...this.filters, ...filter };
+                this.refresh();
+            },
+            openCash(key) { this.navigate('cashflow', { ...this.dashboardFilter(), all_time: key === 'balance' ? '1' : '', kind: ['income', 'expense'].includes(key) ? key : '' }); },
+            openBalance(key) {
+                this.navigate('balances', { kind: key });
+            },
+            openAgeing(row) { this.navigate('balances', { kind: 'receivable', age_bucket: row.key }); },
+            showSource(row) {
+                if (row.source === 'business') this.navigate('orders', { order: row.id }, 'business');
+                else this.openDetail(row);
+            },
+            openTask(key) {
+                if (key === 'payments') this.navigate('payments', { confirmed: '0', status: 'active' }, 'business');
+                if (key === 'refunds') this.navigate('orders', { balance: 'refund' }, 'business');
+                if (key === 'purchases') this.navigate('orders', { kind: 'procurement', status: 'draft' }, 'business');
+                if (key === 'reimbursements') this.navigate('reimbursement', { status: 'submitted' });
+                if (key.startsWith('payroll_')) this.navigate('payroll', { status: key === 'payroll_drafts' ? 'draft' : 'approved', all_months: '1' }, 'earnings');
+            },
+            showBusinessOrder(row) { this.navigate('orders', { order: row.id }, 'business'); },
+            showSalesperson(row) { this.navigate('earnings', { ...this.dashboardFilter(), owner_uid: row.owner_uid }, 'earnings'); },
             timestamp(value) { return Number(value) ? new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }) : '-'; },
             statusLabel(r) {
                 if (['receivable', 'payable'].includes(r.kind) && r.status === 'active') {
@@ -99,6 +139,7 @@
                 return this.permissions.staff && (['receivable', 'payable'].includes(r.kind) && r.status === 'active' && Number(r.remaining) > 0 || r.kind === 'reimbursement' && r.status === 'approved');
             },
             canVoid(r) {
+                if (r.payroll) return false;
                 if (['paid', 'void'].includes(r.status) || Number(r.settled_cents) > 0) return false;
                 return this.permissions.staff || r.kind === 'reimbursement' && this.ownDraft;
             },
@@ -120,6 +161,10 @@
                 } catch (e) { this.notifyError(e); } finally { this.busy = false; }
             },
             switchView(view) {
+                if (['business', 'earnings', 'payroll'].includes(view)) {
+                    window.location.href = 'index.php?mod=finance&area=' + (view === 'business' ? 'business' : 'earnings') + '&tab=' + view;
+                    return;
+                }
                 if (!this.availableViews.some(v => v.id === view)) return;
                 this.view = view;
                 this.filters = { q: '', status: '', kind: '', owner_uid: '' };
@@ -137,11 +182,19 @@
                 this.loading = true;
                 this.error = '';
                 try {
-                    if (this.permissions.staff && this.view !== 'roles') {
+                    if (this.view === 'overview') {
+                        const dashboard = await request('dashboard', this.dashboardFilter());
+                        if (sequence === this.loadSequence) this.dashboard = dashboard;
+                    } else if (['cashflow', 'balances'].includes(this.view)) {
+                        const data = await request(this.view, { ...this.filters, start: this.dateRange?.[0] || boot.today.slice(0, 8) + '01', end: this.dateRange?.[1] || boot.today, page: this.page });
+                        if (sequence === this.loadSequence) { this.rows = data.rows; this.total = data.total; }
+                    } else if (this.permissions.staff && this.view !== 'roles') {
                         const owners = await request('owners');
                         if (sequence === this.loadSequence) this.owners = owners;
                     }
-                    if (this.view === 'roles') {
+                    if (['overview', 'cashflow', 'balances'].includes(this.view)) {
+                        return;
+                    } else if (this.view === 'roles') {
                         const roles = await request('roles');
                         if (sequence === this.loadSequence) this.roles = roles;
                     } else if (this.view === 'reports') {
@@ -315,9 +368,10 @@
                 if (this.exporting) return;
                 this.exporting = true;
                 try {
-                    const url = new URL('index.php?mod=finance&action=export', document.baseURI);
+                    const workbench = ['cashflow', 'balances'].includes(this.view);
+                    const url = new URL('index.php?mod=finance&action=' + (workbench ? 'workbenchExport' : 'export'), document.baseURI);
                     const response = await fetch(url.toString(), { method: 'POST', credentials: 'same-origin', cache: 'no-store',
-                        body: new URLSearchParams(Object.assign(this.filterData(), { csrf: boot.csrf })) });
+                        body: new URLSearchParams(Object.assign(workbench ? { ...this.filters, entity: this.view, start: this.dateRange?.[0] || boot.today.slice(0,8)+'01', end: this.dateRange?.[1] || boot.today } : this.filterData(), { csrf: boot.csrf })) });
                     if (!response.ok || !String(response.headers.get('content-type')).includes('text/csv')) {
                         const data = await response.json().catch(() => ({}));
                         throw new Error(data.msg || '导出失败');
@@ -337,9 +391,19 @@
                 ElementPlus.ElMessage.error(error && error.message || '操作失败');
             }
         },
-        mounted() { this.refresh(); }
+        mounted() {
+            const query = new URL(window.location.href).searchParams;
+            const view = query.get('tab');
+            if (this.permissions.staff && this.availableViews.some(row => row.id === view)) this.view = view;
+            if (query.has('start') && query.has('end')) {
+                this.dashboardRange = [query.get('start'), query.get('end')];
+                this.dateRange = this.dashboardRange.slice();
+            }
+            this.refresh();
+        }
     });
     app.use(ElementPlus, { locale: ElementPlusLocaleZhCn });
     Object.entries(ElementPlusIconsVue).forEach(([name, icon]) => app.component(name, icon));
+    if (window.FilePressWorkbench) app.component('filepress-trend', window.FilePressWorkbench.trend);
     app.mount('#finance-app');
 })();

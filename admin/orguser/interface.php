@@ -72,16 +72,16 @@ if (!defined('IN_OAOOA') || !defined('IN_ADMIN') || !filepress_multiuser_enabled
             exit(json_encode(array('error' =>true,'msg' => lang('rechristen_error'))));
         }
     } elseif ($do == 'deleteorg') {
-        $orgid = ($_GET['orgid']);
+        $orgid = intval($_GET['orgid']);
         $forgid = intval($_GET['forgid']);
         if (!$ismoderator = C::t('organization_admin')->ismoderator_by_uid_orgid($forgid, $_G['uid'])) {
-            exit(json_encode(array('error' =>true,'msg' => loang('privilege'))));
+            exit(json_encode(array('error' =>true,'msg' => lang('privilege'))));
         }
         if ($return = C::t('organization')->delete_by_orgid($orgid)) {//删除部门，部门的用户移动到上级部门去;
-            if ($return['error']) {
+            if (!empty($return['error'])) {
                 exit(json_encode($return));
             }
-            exit(json_encode(array('error' =>true,'msg' => 'success')));
+            exit(json_encode(array('error' =>false,'msg' => 'success')));
         } else {
             exit(json_encode(array('error' =>true,'msg' => lang('delete_error'))));
         }

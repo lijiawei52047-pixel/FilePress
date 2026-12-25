@@ -68,6 +68,18 @@ final class CrmRules
         return $value;
     }
 
+    public static function period($filter)
+    {
+        $month = isset($filter['month']) ? $filter['month'] : date('Y-m');
+        if (!is_string($month) || !preg_match('/^20[0-9]{2}-(0[1-9]|1[0-2])$/D', $month)) {
+            throw new InvalidArgumentException('统计月份不正确');
+        }
+        $start = self::date($filter['start'] ?? ($month . '-01'));
+        $end = self::date($filter['end'] ?? min(date('Y-m-d'), date('Y-m-t', strtotime($month . '-01'))));
+        if ($start > $end) throw new InvalidArgumentException('开始日期不能晚于结束日期');
+        return array('start'=>$start, 'end'=>$end);
+    }
+
     public static function key($value)
     {
         if (!is_string($value) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/D', $value)) {

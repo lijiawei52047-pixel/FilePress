@@ -4,6 +4,11 @@ if (!defined('IN_OAOOA')) {
 }
 require_once __DIR__ . '/service.php';
 global $_G;
+if (isset($_GET['area']) && is_string($_GET['area']) && in_array($_GET['area'],array('business','earnings'),true)) {
+    $crmFinanceContext = true;
+    require dirname(__DIR__) . '/crm/index.php';
+    return;
+}
 
 function finance_json($data, $status = 200)
 {
@@ -34,7 +39,7 @@ $admin = (int) $_G['adminid'] === 1;
 
 try {
     if ($action !== '') {
-        $readActions = array('list','detail','summary','roles','users','owners','download');
+        $readActions = array('list','detail','summary','dashboard','cashflow','balances','roles','users','owners','download');
         if (!in_array($action, $readActions, true)) {
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 finance_json(array('success' => false,'msg' => '此操作只接受 POST 请求'), 405);
@@ -69,6 +74,26 @@ try {
             case 'summary':
                 $data = $service->summary($_GET);
                 break;
+            case 'dashboard':
+                $data = $service->dashboard($_GET);
+                break;
+            case 'cashflow':
+            case 'balances':
+                $data = $service->workbenchList($action,$_GET);
+                break;
+            case 'workbenchExport':
+                $data = $service->workbenchList($_POST['entity'] ?? '',$_POST,true);
+                while (ob_get_level()) ob_end_clean();
+                header('Content-Type: text/csv; charset=utf-8');
+                header('Content-Disposition: attachment; filename="finance-workbench-' . date('Ymd-His') . '.csv"');
+                $output = fopen('php://output','wb');
+                fwrite($output,"\xEF\xBB\xBF");
+                fputcsv($output,array('来源','编号','名称/单号','往来单位','类型','金额（元）','业务日期','约定日期'));
+                $labels = array('income'=>'收入','expense'=>'支出','receivable'=>'待收款','payable'=>'待付款','customer_refund'=>'待退客户款','supplier_refund'=>'待收供应商退款');
+                foreach ($data['rows'] as $row) fputcsv($output,array_map(array('FinanceRules','csv'),array(
+                    $row['source'] === 'business' ? '业务单据' : '财务账簿',$row['id'],$row['title'],$row['party'],$labels[$row['kind']],$row['amount'],$row['entry_date'],$row['due_date'])));
+                fclose($output);
+                exit;
             case 'save':
                 $data = array('id' => $service->save($_POST));
                 break;

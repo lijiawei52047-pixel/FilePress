@@ -48,11 +48,12 @@ function paymentInput($service,$id,$amount,$direction='normal') {
 function runTests() {
     verify(CrmSchema::version() === 0, 'initially not installed');
     CrmSchema::install(); CrmSchema::install();
-    verify(CrmSchema::version() === 1, 'idempotent installation');
+    verify(CrmSchema::version() === CrmSchema::VERSION, 'idempotent installation');
     DB::query('CREATE TABLE ' . DB::table('user') . ' (uid int unsigned PRIMARY KEY,username varchar(100) NOT NULL,adminid tinyint unsigned NOT NULL DEFAULT 0) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     DB::query('CREATE TABLE ' . DB::table('user_setting') . ' (uid int unsigned NOT NULL,skey varchar(255) NOT NULL,svalue text NOT NULL,UNIQUE KEY user_key(uid,skey)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     foreach (array(1=>'Admin',2=>'Sales',3=>'Other') as $uid=>$name) DB::insert('user',array('uid'=>$uid,'username'=>$name));
     $admin = new CrmService(1,true);
+    $finance = new CrmService(1,true,true);
     $other = new CrmService(3,false);
     foreach (array('parties','products','orders','stock','payments') as $entity) {
         blocked(function () use ($other,$entity) { $other->listing($entity,array()); }, 'unauthorized list ' . $entity);
@@ -70,12 +71,14 @@ function runTests() {
     $customer = $staff->partySave($partyInput);
     verify($staff->partySave($partyInput) === $customer, 'party retry idempotent');
     blocked(function () use ($staff,$partyInput) { $staff->partySave(array_merge($partyInput,array('name'=>'Changed'))); }, 'changed retry rejected');
-    $supplier = $staff->partySave(keyInput(array('kind'=>'supplier','name'=>'Supplier')));
+    $supplier = $finance->partySave(keyInput(array('kind'=>'supplier','name'=>'Supplier')));
     $follow = keyInput(array('id'=>$customer,'content'=>'报价沟通','next_date'=>'2026-12-08'));
     $followId = $staff->followup($follow);
     verify($staff->followup($follow) === $followId, 'followup idempotent');
     verify(count($staff->detail('party',$customer)['followups']) === 1, 'followup preserved');
     verify($staff->detail('party',$customer)['record']['next_date'] === '2026-12-08', 'next followup date');
+    $sales = $staff;
+    $staff = $finance;
     $productInput = keyInput(array('sku'=>'SKU-100%_','name'=>'Widget','unit'=>'件','buy_price'=>'1.23','sell_price'=>'2.34','low_stock'=>2,'stock'=>999));
     $product = $staff->productSave($productInput);
     $second = $staff->productSave(keyInput(array('sku'=>'SKU-2','name'=>'Second','unit'=>'件','buy_price'=>'5','sell_price'=>'7')));
@@ -97,17 +100,18 @@ function runTests() {
     blocked(function () use ($staff,$edit) { $staff->productSave($edit); }, 'historical stock prevents unit change');
     blocked(function () use ($staff,$supplier,$product) { newOrder($staff,'sale',$supplier,array(array('product_id'=>$product,'quantity'=>1,'price'=>'2'))); }, 'party kind enforced');
     blocked(function () use ($staff,$customer,$product) { newOrder($staff,'sale',$customer,array(array('product_id'=>$product,'quantity'=>1,'price'=>'2'),array('product_id'=>$product,'quantity'=>1,'price'=>'2'))); }, 'duplicate product prevented');
-    blocked(function () use ($staff,$product) { newOrder($staff,'adjust_in',0,array(array('product_id'=>$product,'quantity'=>1,'price'=>'0'))); }, 'staff adjustment blocked');
-    $adjust = newOrder($admin,'adjust_in',0,array(array('product_id'=>$product,'quantity'=>2,'price'=>'0')));
-    blocked(function () use ($staff,$adjust) { postOrder($staff,$adjust); }, 'staff cannot post admin adjustment');
-    postOrder($admin,$adjust);
+    blocked(function () use ($sales,$product) { newOrder($sales,'adjust_in',0,array(array('product_id'=>$product,'quantity'=>1,'price'=>'0'))); }, 'sales adjustment blocked');
+    $adjust = newOrder($finance,'adjust_in',0,array(array('product_id'=>$product,'quantity'=>2,'price'=>'0')));
+    blocked(function () use ($sales,$adjust) { postOrder($sales,$adjust); }, 'sales cannot post admin adjustment');
+    postOrder($finance,$adjust);
     verify(qty($product) === 12, 'admin adjustment posts');
+    $staff = $admin;
     $sale = newOrder($staff,'sale',$customer,array(array('product_id'=>$product,'quantity'=>5,'price'=>'2.34')));
     postOrder($staff,$sale);
     verify(qty($product) === 7 && currentOrder($staff,$sale)['total'] === '11.70', 'sale and exact amounts');
     $payInput = paymentInput($staff,$sale,'11.70');
-    $paidId = $staff->payment($payInput);
-    verify($staff->payment($payInput) === $paidId, 'payment idempotent');
+    $paidId = $finance->payment($payInput);
+    verify($finance->payment($payInput) === $paidId, 'payment idempotent');
     blocked(function () use ($staff,$sale) { $staff->payment(paymentInput($staff,$sale,'0.01')); }, 'overcollection blocked');
     $saleLine = $staff->detail('order',$sale)['lines'][0];
     $return = newOrder($staff,'sale_return',0,array(array('source_line_id'=>$saleLine['id'],'quantity'=>2,'price'=>'99999')), $sale);
@@ -118,19 +122,20 @@ function runTests() {
     verify(currentOrder($staff,$return)['remaining'] === '0.00', 'return does not create independent debt');
     $summary = $staff->summary();
     verify($summary['sales'] === '7.02' && $summary['customer_refund'] === '4.68', 'summary subtracts returns once');
-    $refund = $staff->payment(paymentInput($staff,$sale,'4.68','refund'));
+    $refund = $finance->payment(paymentInput($finance,$sale,'4.68','refund'));
     verify(currentOrder($staff,$sale)['refund_due'] === '0.00', 'refund settles overpayment');
     blocked(function () use ($staff,$sale) { $staff->payment(paymentInput($staff,$sale,'0.01','refund')); }, 'overrefund blocked');
-    blocked(function () use ($staff,$refund) { $staff->voidPayment(keyInput(array('id'=>$refund,'reason'=>'No'))); }, 'staff cannot void payment');
+    blocked(function () use ($sales,$refund) { $sales->voidPayment(keyInput(array('id'=>$refund,'reason'=>'No'))); }, 'sales cannot void payment');
     blocked(function () use ($staff,$saleLine,$sale) { newOrder($staff,'sale_return',0,array(array('source_line_id'=>$saleLine['id'],'quantity'=>4)),$sale); }, 'overreturn blocked');
     blocked(function () use ($staff,$saleLine,$buy) { newOrder($staff,'purchase_return',0,array(array('source_line_id'=>$saleLine['id'],'quantity'=>1)),$buy); }, 'foreign source line blocked');
-    $admin->voidPayment(keyInput(array('id'=>$refund,'reason'=>'Reverse refund')));
+    $finance->voidPayment(keyInput(array('id'=>$refund,'reason'=>'Reverse refund')));
     verify(currentOrder($staff,$sale)['refund_due'] === '4.68', 'void refund restores refund balance');
-    $admin->voidPayment(keyInput(array('id'=>$paidId,'reason'=>'Reverse receipt')));
+    $finance->voidPayment(keyInput(array('id'=>$paidId,'reason'=>'Reverse receipt')));
     verify(currentOrder($staff,$sale)['remaining'] === '7.02', 'void receipt restores correct net debt');
     $unpaid = newOrder($staff,'sale_return',0,array(array('source_line_id'=>$saleLine['id'],'quantity'=>1)),$sale);
     postOrder($staff,$unpaid);
     verify(currentOrder($staff,$sale)['remaining'] === '4.68' && currentOrder($staff,$sale)['refund_due'] === '0.00', 'unpaid return reduces receivable');
+    $staff = $finance;
     $buyLine = $staff->detail('order',$buy)['lines'][0];
     $purchaseReturn = newOrder($staff,'purchase_return',0,array(array('source_line_id'=>$buyLine['id'],'quantity'=>2)),$buy);
     postOrder($staff,$purchaseReturn);
@@ -141,6 +146,7 @@ function runTests() {
     verify(currentOrder($staff,$buy)['refund_due'] === '1.23', 'purchase refund due');
     $staff->payment(paymentInput($staff,$buy,'1.23','refund'));
     verify(currentOrder($staff,$buy)['paid'] === '8.61', 'supplier refund settled');
+    $staff = $admin;
     $oversale = newOrder($staff,'sale',$customer,array(array('product_id'=>$product,'quantity'=>20,'price'=>'1')));
     blocked(function () use ($staff,$oversale) { postOrder($staff,$oversale); }, 'negative stock blocked');
     verify(qty($product) === 7 && currentOrder($staff,$oversale)['status'] === 'draft', 'failed stock operation rolls back');
@@ -151,6 +157,7 @@ function runTests() {
     $staff->cancel($cancelInput);
     verify(currentOrder($staff,$multi)['status'] === 'cancelled', 'draft cancellation');
     blocked(function () use ($staff,$multi) { postOrder($staff,$multi); }, 'cancelled order cannot post');
+    $staff = $finance;
     $atomic = newOrder($staff,'purchase',$supplier,array(array('product_id'=>$product,'quantity'=>1,'price'=>'1')));
     $beforeLedger = $staff->listing('stock',array())['total'];
     $trigger = DB::table('crm_audit') . '_fail';
@@ -184,7 +191,7 @@ function runTests() {
     DB::insert('crm_role',array('uid'=>3,'created_by'=>1,'created_at'=>time()),false,true);
     blocked(function () { (new CrmService(3,false))->summary(); }, 'stale legacy grant cannot override new role');
 }
-$tables = array('crm_stock','crm_payment','crm_order_line','crm_order','crm_followup','crm_party','crm_product','crm_audit','crm_request','crm_role','crm_meta','user','user_setting');
+$tables = array('crm_payroll_event','crm_payroll','crm_salary','crm_commission_event','crm_stock','crm_payment','crm_order_line','crm_order','crm_followup','crm_party','crm_product','crm_audit','crm_request','crm_role','crm_meta','user','user_setting');
 try {
     runTests();
     echo "PASS: $checks isolated CRM MySQL checks\n";

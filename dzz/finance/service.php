@@ -82,7 +82,8 @@ final class FinanceService
         $row['settled_cents'] = isset($row['settled_cents']) ? (int) $row['settled_cents'] : $this->paid($row['id']);
         $row['settled'] = FinanceRules::decimal($row['settled_cents']);
         $row['remaining'] = FinanceRules::decimal(max(0, (int) $row['amount_cents'] - $row['settled_cents']));
-        $row['editable'] = FinanceRules::canEdit($row, $this->uid, $this->staff) && !$row['settled_cents'];
+        $row['payroll'] = strpos($row['request_key'],'filepress-payroll-') === 0;
+        $row['editable'] = !$row['payroll'] && FinanceRules::canEdit($row, $this->uid, $this->staff) && !$row['settled_cents'];
         $row['reviewable'] = $this->staff && ($this->admin || (int) $row['owner_uid'] !== $this->uid);
         unset($row['request_key']);
         return $row;
@@ -203,6 +204,7 @@ final class FinanceService
         return $this->transaction(function () use ($id, $input, $data) {
             if ($id) {
                 $old = $this->record($id, true);
+                if (strpos((string) $old['request_key'],'filepress-payroll-') === 0) throw new RuntimeException('工资支出由工资结算管理，不可单独修改',403);
                 $this->checkVersion($old, isset($input['version']) ? $input['version'] : 0);
                 if ($old['kind'] !== $data['kind'] || !FinanceRules::canEdit($old, $this->uid, $this->staff) || $this->paid($id) > 0) {
                     throw new RuntimeException('该记录不可编辑，已结算记录请先作废对应收支', 403);
@@ -211,6 +213,7 @@ final class FinanceService
                 DB::update('finance_record', $data, array('id' => $id));
             } else {
                 $key = FinanceRules::key(isset($input['request_key']) ? $input['request_key'] : '');
+                if (strpos($key,'filepress-payroll-') === 0) throw new InvalidArgumentException('此提交标识保留给工资结算');
                 $existing = DB::fetch_first('SELECT * FROM %t WHERE request_key=%s', array('finance_record', $key));
                 if ($existing) {
                     if ((int) $existing['owner_uid'] !== $this->uid || $existing['kind'] !== $data['kind']) {
@@ -244,6 +247,7 @@ final class FinanceService
             $preview = $this->record($id);
             $parent = (int) $preview['source_id'] ? $this->record($preview['source_id'], true) : null;
             $old = $this->record($id, true);
+            if (strpos((string) $old['request_key'],'filepress-payroll-') === 0) throw new RuntimeException('工资支出关联已发放工资，不可单独作废',403);
             $this->checkVersion($old, $version);
             if ($action === 'void') {
                 $allowed = $this->staff || ($old['kind'] === 'reimbursement' && (int) $old['owner_uid'] === $this->uid && in_array($old['status'], array('draft','rejected'), true));
@@ -277,6 +281,7 @@ final class FinanceService
         $date = FinanceRules::date(isset($input['entry_date']) ? $input['entry_date'] : '');
         $key = FinanceRules::key(isset($input['request_key']) ? $input['request_key'] : '');
         $note = FinanceRules::text(isset($input['note']) ? $input['note'] : '', '付款备注', 2000);
+        if (strpos($key,'filepress-payroll-') === 0) throw new InvalidArgumentException('此提交标识保留给工资结算');
         return $this->transaction(function () use ($id, $input, $amount, $date, $key, $note) {
             $source = $this->record($id, true);
             $existing = DB::fetch_first('SELECT * FROM %t WHERE request_key=%s', array('finance_record', $key));
@@ -340,6 +345,22 @@ final class FinanceService
             $total = FinanceRules::decimal($total);
         }
         return array('totals' => $totals, 'categories' => $rows);
+    }
+
+    public function dashboard($filter)
+    {
+        $this->requireStaff();
+        require_once dirname(__DIR__) . '/crm/dashboard.php';
+        return (new CrmDashboard($this->uid,$this->admin,true))->finance($filter);
+    }
+
+    public function workbenchList($entity, $filter, $export = false)
+    {
+        $this->requireStaff();
+        require_once dirname(__DIR__) . '/crm/dashboard.php';
+        $data = (new CrmDashboard($this->uid,$this->admin,true))->financeList($entity,$filter,$export);
+        if ($export) $this->audit(0,'export',array(),array('entity'=>$entity,'filter'=>$filter,'count'=>$data['total']));
+        return $data;
     }
 
     public function roles()

@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:51:"D:\code\FilePress\/./dzz/finance/template/index.htm";i:1796259921;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:51:"D:\code\FilePress\/./dzz/finance/template/index.htm";i:1798164684;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -60,7 +60,8 @@ return response
 </script>
 
 
-<link rel="stylesheet" href="<?php echo MOD_PATH;?>/template/finance.css?v=1"></head>
+<link rel="stylesheet" href="<?php echo MOD_PATH;?>/template/finance.css?v=3">
+<link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3"></head>
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="finance-app" v-cloak>
     <header class="finance-header">
         <div class="finance-brand">
@@ -84,14 +85,19 @@ return response
         <aside class="finance-sidebar">
             <el-menu :default-active="view" @select="switchView">
                 <template v-if="permissions.staff">
+                    <el-menu-item index="overview"><el-icon><data-analysis></data-analysis></el-icon><span>财务工作台</span></el-menu-item>
+                    <el-menu-item index="cashflow"><el-icon><coin></coin></el-icon><span>收付款总台账</span></el-menu-item>
+                    <el-menu-item index="balances"><el-icon><tickets></tickets></el-icon><span>往来款明细</span></el-menu-item>
                     <el-menu-item index="income"><el-icon><top-right></top-right></el-icon><span>收入登记</span></el-menu-item>
                     <el-menu-item index="expense"><el-icon><bottom-left></bottom-left></el-icon><span>支出登记</span></el-menu-item>
                     <el-menu-item index="obligations"><el-icon><switch></switch></el-icon><span>应收应付</span></el-menu-item>
                     <el-menu-item index="reimbursement"><el-icon><tickets></tickets></el-icon><span>报销审核</span></el-menu-item>
                     <el-menu-item index="reports"><el-icon><data-analysis></data-analysis></el-icon><span>统计与导出</span></el-menu-item>
+                    <el-menu-item index="business"><el-icon><office-building></office-building></el-icon><span>供应商与采购</span></el-menu-item>
+                    <el-menu-item index="earnings"><el-icon><trend-charts></trend-charts></el-icon><span>销售业绩与提成</span></el-menu-item>
+                    <el-menu-item index="payroll"><el-icon><wallet></wallet></el-icon><span>工资结算</span></el-menu-item>
                 </template>
                 <el-menu-item index="my"><el-icon><document></document></el-icon><span>我的报销</span></el-menu-item>
-                <el-menu-item v-if="permissions.admin" index="roles"><el-icon><user-filled></user-filled></el-icon><span>财务人员</span></el-menu-item>
             </el-menu>
         </aside>
         <main class="finance-content">
@@ -104,13 +110,56 @@ return response
                 <h2>{{ viewTitle }}</h2>
                 <div class="finance-command-bar">
                     <el-tooltip content="刷新" placement="bottom"><el-button circle :loading="loading" @click="refresh" aria-label="刷新"><el-icon><refresh></refresh></el-icon></el-button></el-tooltip>
-                    <el-button v-if="view !== 'roles'" :loading="exporting" @click="exportCsv"><el-icon><download></download></el-icon>导出 CSV</el-button>
+                    <el-button v-if="!['roles','overview'].includes(view)" :loading="exporting" @click="exportCsv"><el-icon><download></download></el-icon>导出 CSV</el-button>
                     <el-button v-if="isList" type="primary" @click="openCreate"><el-icon><plus></plus></el-icon>{{ isReimbursement ? '新建报销' : '新增记录' }}</el-button>
                 </div>
             </div>
             <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="finance-error"></el-alert>
 
-            <template v-if="view === 'roles'">
+            <template v-if="view === 'overview'">
+                <div class="workbench-filters">
+                    <el-radio-group v-model="dashboardPreset" @change="presetChanged" aria-label="财务工作台期间"><el-radio-button label="month">本月</el-radio-button><el-radio-button label="last">上月</el-radio-button><el-radio-button label="custom">自定义</el-radio-button></el-radio-group>
+                    <el-date-picker v-model="dashboardRange" type="daterange" value-format="YYYY-MM-DD" :clearable="false" start-placeholder="开始日期" end-placeholder="结束日期" aria-label="财务工作台日期范围" @change="dashboardPreset='custom';refresh()"></el-date-picker>
+                </div>
+                <el-alert v-if="!dashboard.crm_ready" title="销售业务需要初始化或升级，当前仅展示独立财务账簿数据" type="warning" :closable="false"></el-alert>
+                <div class="workbench-section-title"><h3>资金概览</h3><el-tooltip content="汇总已确认业务收付款和有效财务账簿收支；累计收支结余不含未录入的期初资金，也不代表银行余额"><el-icon tabindex="0" aria-label="资金统计口径"><info-filled></info-filled></el-icon></el-tooltip></div>
+                <div class="workbench-metrics" v-loading="loading"><button v-for="item in cashMetrics" :key="item.key" class="workbench-metric" @click="openCash(item.key)"><span>{{ item.label }}</span><strong>{{ dashboard.cash[item.key] || '0.00' }}</strong><small>元</small></button></div>
+                <section class="workbench-section"><h3>当前应收、应付与退款</h3><div class="workbench-metrics"><button v-for="item in openMetrics" :key="item.key" class="workbench-metric" @click="openBalance(item.key)"><span>{{ item.label }}</span><strong>{{ dashboard.open[item.key] || '0.00' }}</strong><small>元</small></button></div></section>
+                <section class="workbench-section"><h3>财务待办</h3><div class="workbench-tasks"><button v-for="(count,key) in dashboard.todos" :key="key" class="workbench-task" @click="openTask(key)"><span>{{ taskLabel(key) }}</span><strong>{{ count }}</strong></button></div></section>
+                <div class="workbench-shortcuts"><el-button @click="switchView('business')"><el-icon><office-building></office-building></el-icon>供应商与采购</el-button><el-button @click="navigate('payments',{},'business')"><el-icon><coin></coin></el-icon>业务收付款</el-button><el-button @click="switchView('obligations')"><el-icon><tickets></tickets></el-icon>其他应收应付</el-button><el-button @click="switchView('payroll')"><el-icon><wallet></wallet></el-icon>工资结算</el-button></div>
+                <div class="workbench-grid">
+                    <section class="workbench-section"><h3>近六个月收支趋势</h3><filepress-trend :rows="dashboard.trend" :measures="trendMeasures"></filepress-trend></section>
+                    <section class="workbench-section"><div class="workbench-section-title"><h3>当前应收账龄</h3><strong>{{ dashboard.open.overdue || '0.00' }} 元逾期</strong></div><el-table :data="dashboard.ageing" empty-text="暂无应收"><el-table-column label="账龄" min-width="145"><template #default="scope"><el-button link type="primary" @click="openAgeing(scope.row)">{{ scope.row.label }}</el-button></template></el-table-column><el-table-column prop="count" label="笔数" width="70" align="right"></el-table-column><el-table-column prop="amount" label="待收金额（元）" min-width="140" align="right"></el-table-column></el-table></section>
+                </div>
+                <section class="workbench-section"><div class="workbench-section-title"><h3>销售人员业绩与提成</h3><el-button link type="primary" @click="navigate('earnings',dashboardFilter(),'earnings')">查看全部明细</el-button></div>
+                    <el-table :data="dashboard.team" empty-text="暂无销售业绩" @row-click="showSalesperson"><el-table-column prop="owner_name" label="销售人员" min-width="130"></el-table-column><el-table-column prop="sales" label="销售净额（元）" min-width="150" align="right"></el-table-column><el-table-column prop="receipts" label="确认净回款（元）" min-width="160" align="right"></el-table-column><el-table-column prop="expected" label="预计总提成（元）" min-width="160" align="right"></el-table-column><el-table-column prop="eligible" label="本期提成增加（元）" min-width="165" align="right"></el-table-column><el-table-column prop="adjustment" label="本期提成冲回（元）" min-width="165" align="right"></el-table-column></el-table>
+                </section>
+                <div class="workbench-grid">
+                    <section class="workbench-section"><h3>工资结算</h3><div class="workbench-tasks"><button class="workbench-task" @click="openTask('payroll_drafts')"><span>待审核工资</span><strong>{{ dashboard.payroll.draft || '0.00' }}</strong></button><button class="workbench-task" @click="openTask('payroll_approved')"><span>已审核待发放</span><strong>{{ dashboard.payroll.approved || '0.00' }}</strong></button><button class="workbench-task" @click="navigate('payroll',{...dashboardFilter(),status:'paid'},'earnings')"><span>本期已发工资</span><strong>{{ dashboard.payroll.paid || '0.00' }}</strong></button></div></section>
+                    <section class="workbench-section"><div class="workbench-section-title"><h3>待处理采购订单</h3><el-button link type="primary" @click="navigate('suppliers',{},'business')">供应商 {{ dashboard.suppliers || 0 }}</el-button></div><el-table :data="dashboard.recent" empty-text="暂无待处理采购单" @row-click="showBusinessOrder"><el-table-column prop="number" label="单号" min-width="135"></el-table-column><el-table-column prop="party_name" label="供应商" min-width="130"></el-table-column><el-table-column prop="total" label="金额（元）" min-width="115" align="right"></el-table-column></el-table></section>
+                </div>
+            </template>
+            <template v-else-if="['cashflow','balances'].includes(view)">
+                <el-form inline class="finance-filters" @submit.prevent="applyFilters">
+                    <el-form-item><el-select v-model="filters.kind" clearable placeholder="全部款项类型" aria-label="款项类型" @change="applyFilters"><el-option v-for="(label,key) in workbenchKinds" :key="key" :value="key" :label="label"></el-option></el-select></el-form-item>
+                    <el-form-item><el-input v-model="filters.q" clearable placeholder="名称 / 往来单位" aria-label="款项关键词"></el-input></el-form-item>
+                    <el-form-item v-if="view === 'balances'"><el-select v-model="filters.age_bucket" clearable placeholder="全部账龄" aria-label="应收账龄" @change="applyFilters">
+                        <el-option label="未约定到期日" value="undated"></el-option><el-option label="未逾期" value="current"></el-option>
+                        <el-option label="逾期 1-30 天" value="30"></el-option><el-option label="逾期 31-60 天" value="60"></el-option>
+                        <el-option label="逾期 61-90 天" value="90"></el-option><el-option label="逾期 90 天以上" value="older"></el-option>
+                    </el-select></el-form-item>
+                    <el-form-item v-if="view === 'cashflow'"><el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" :clearable="false" @change="filters.all_time='';applyFilters()" aria-label="收付款日期"></el-date-picker></el-form-item>
+                    <el-form-item v-if="view === 'cashflow'"><el-checkbox v-model="filters.all_time" true-label="1" false-label="" @change="applyFilters">全部日期</el-checkbox></el-form-item>
+                    <el-form-item><el-button native-type="submit"><el-icon><search></search></el-icon>查询</el-button></el-form-item>
+                </el-form>
+                <el-table :data="rows" v-loading="loading" empty-text="暂无款项"><el-table-column label="来源" width="110"><template #default="scope">{{ scope.row.source === 'business' ? '业务单据' : '财务账簿' }}</template></el-table-column>
+                    <el-table-column label="名称 / 单号" min-width="180"><template #default="scope"><el-button link type="primary" @click="showSource(scope.row)">{{ scope.row.title }}</el-button></template></el-table-column>
+                    <el-table-column prop="party" label="往来单位" min-width="160"></el-table-column><el-table-column label="类型" min-width="135"><template #default="scope">{{ workbenchKinds[scope.row.kind] }}</template></el-table-column>
+                    <el-table-column prop="amount" label="金额（元）" min-width="140" align="right"></el-table-column><el-table-column prop="entry_date" label="业务日期" width="120"></el-table-column><el-table-column v-if="view === 'balances'" label="约定日期" width="120"><template #default="scope">{{ scope.row.due_date || '未约定' }}</template></el-table-column>
+                </el-table>
+                <el-pagination class="finance-pagination" layout="prev,pager,next,total" :total="total" :page-size="30" v-model:current-page="page" @current-change="refresh"></el-pagination>
+            </template>
+            <template v-else-if="view === 'roles'">
                 <div class="finance-role-form">
                     <el-select v-model="roleUid" filterable remote :remote-method="searchUsers" :loading="userLoading" placeholder="搜索站内用户名" aria-label="搜索财务人员">
                         <el-option v-for="user in userOptions" :key="user.uid" :value="user.uid" :label="user.username + '（' + user.uid + '）'"></el-option>
@@ -272,7 +321,8 @@ return response
     </el-drawer>
 </div>
 <script>window.FilePressFinance = <?php echo $finance_bootstrap;?>;</script>
-<script src="<?php echo MOD_PATH;?>/template/finance.js?v=1" ></script><?php output();?><?php if(debuginfo()) { ?>
+<script src="dzz/crm/template/workbench.js?v=3" ></script>
+<script src="<?php echo MOD_PATH;?>/template/finance.js?v=3" ></script><?php output();?><?php if(debuginfo()) { ?>
 <script type="text/javascript">
 try{
 if(console && console.log){

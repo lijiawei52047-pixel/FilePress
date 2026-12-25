@@ -23,6 +23,10 @@
             return {
                 boot, permissions: boot.permissions, view: 'overview', busy: false, loading: false, exporting: false,
                 error: '', rows: [], total: 0, page: 1, summary: {}, recent: [], loadSerial: 0, detailSerial: 0,
+                dashboard: { metrics: {}, commissions: {}, counts: {}, recent: [], followups: [], activities: [], stock: [], trend: [] },
+                dashboardRange: [boot.today.slice(0, 8) + '01', boot.today], dashboardPreset: 'month', dashboardOwner: '',
+                trendMeasures: [{ key: 'sales', label: '销售净额' }, { key: 'receipts', label: '净回款' }, { key: 'commission', label: '可结提成变动' }],
+                commissionMetrics: [{ key: 'expected', name: '预计提成（未达结算）' }, { key: 'available', name: '可结算提成' }, { key: 'approved', name: '已结算待发放' }, { key: 'paid', name: '已发放提成' }],
                 filters: {}, warningOnly: false, overdueOnly: false, keys: {},
                 kinds: { purchase: '采购入库', sale: '销售出库', purchase_return: '采购退货', sale_return: '销售退货', adjust_in: '其他入库', adjust_out: '其他出库' },
                 stages: { lead: '潜在客户', contacted: '已联系', quoted: '已报价', won: '已成交', lost: '已流失' },
@@ -30,28 +34,34 @@
                 paymentStatuses: { active: '有效', void: '已作废' },
                 statuses: { draft: '草稿', posted: '已过账', cancelled: '已取消', active: '有效', void: '已作废' },
                 actionLabels: { create: '新建', edit: '编辑', followup: '客户跟进', post: '确认过账', cancel: '取消单据', return: '退货过账', payment: '登记款项', voidPayment: '作废款项' },
-                metrics: [{ key: 'sales', name: '销售净额' }, { key: 'purchases', name: '采购净额' }, { key: 'receivable', name: '待收客户款' }, { key: 'payable', name: '待付供应商款' }, { key: 'customer_refund', name: '待退客户款' }, { key: 'supplier_refund', name: '待收供应商退款' }],
+                allMetrics: [{ key: 'sales', name: '销售净额' }, { key: 'purchases', name: '采购净额' }, { key: 'receivable', name: '待收客户款' }, { key: 'payable', name: '待付供应商款' }, { key: 'customer_refund', name: '待退客户款' }, { key: 'supplier_refund', name: '待收供应商退款' }],
                 drawer: false, detailEntity: '', detail: {}, partyDialog: false, productDialog: false,
                 orderDialog: false, paymentDialog: false, partyForm: {}, productForm: {}, orderForm: { lines: [], kind: 'sale' },
-                paymentForm: {}, followForm: {}, partyOptions: [], productOptions: [], userOptions: [], roleUid: '',
+                paymentForm: {}, followForm: {}, partyOptions: [], productOptions: [], userOptions: [], peopleOptions: [], roleUid: '',
                 lookupLoading: false, lookupSerial: { parties: 0, products: 0, users: 0 },
                 screenWidth: window.innerWidth, resizeHandler: null
             };
         },
         computed: {
             views() {
-                const items = [{ id: 'overview', name: '销售工作台', icon: 'DataAnalysis' }, { id: 'customers', name: '客户与跟进', icon: 'User' },
-                    { id: 'suppliers', name: '供应商', icon: 'OfficeBuilding' }, { id: 'products', name: '商品资料', icon: 'Goods' },
-                    { id: 'orders', name: '采购与销售', icon: 'Tickets' }, { id: 'inventory', name: '库存与预警', icon: 'Box' },
-                    { id: 'stock', name: '库存流水', icon: 'Sort' }, { id: 'payments', name: '收付款台账', icon: 'Coin' }];
-                if (this.permissions.admin) items.push({ id: 'roles', name: '销售人员', icon: 'UserFilled' });
+                const items = [{ id: 'overview', name: boot.finance ? '财务工作台' : '销售工作台', icon: 'DataAnalysis' }];
+                if (!boot.finance) items.push({ id: 'customers', name: '客户与跟进', icon: 'User' });
+                if (boot.finance) items.push({ id: 'suppliers', name: '供应商', icon: 'OfficeBuilding' });
+                items.push({ id: 'products', name: '商品资料', icon: 'Goods' },
+                    { id: 'orders', name: boot.finance ? '采购与业务单据' : '销售订单', icon: 'Tickets' }, { id: 'inventory', name: '库存与预警', icon: 'Box' });
+                if (boot.finance) items.push({ id: 'stock', name: '库存流水', icon: 'Sort' }, { id: 'payments', name: '收付款台账', icon: 'Coin' });
+                items.push({ id: 'earnings', name: this.permissions.manager ? '销售业绩与提成' : '我的业绩与提成', icon: 'TrendCharts' },
+                    ...(boot.finance ? [{ id: 'payroll', name: '工资结算', icon: 'Wallet' }, { id: 'finance', name: '财务账簿', icon: 'OfficeBuilding' }] : []));
                 return items;
             },
+            metrics() { return [{ key: 'sales', name: '销售净额' }, { key: 'orders', name: '有效销售订单', unit: '单' }, { key: 'receipts', name: '本期确认净回款' }, { key: 'receivable', name: '当前待回款' }]; },
+            filterKinds() { return { ...(boot.finance ? { procurement: '采购及退货' } : {}), ...Object.fromEntries(Object.entries(this.kinds).filter(([key]) => boot.finance || ['sale', 'sale_return'].includes(key))) }; },
             viewTitle() { return this.views.find(item => item.id === this.view)?.name || ''; },
             entity() { return { customers: 'parties', suppliers: 'parties', products: 'products', inventory: 'products', orders: 'orders', stock: 'stock', payments: 'payments' }[this.view] || ''; },
-            canCreate() { return ['customers', 'suppliers', 'products', 'orders'].includes(this.view); },
+            canCreate() { return ['customers', 'suppliers', 'orders'].includes(this.view) || this.view === 'products' && boot.finance; },
             isReturn() { return ['sale_return', 'purchase_return'].includes(this.orderForm.kind); },
-            newOrderKinds() { return this.permissions.admin ? ['sale', 'purchase', 'adjust_in', 'adjust_out'] : ['sale', 'purchase']; },
+            newOrderKinds() { return [...(boot.finance ? ['purchase'] : ['sale']), ...(boot.finance && this.permissions.admin ? ['adjust_in', 'adjust_out'] : [])]; },
+            canEditOrder() { return this.canWriteKind(this.detail.record?.kind); },
             detailTitle() { return this.detail.record ? (this.detailEntity === 'order' ? this.detail.record.number : this.detail.record.name) : '详情'; },
             detailColumns() { return this.screenWidth < 600 ? 1 : 2; },
             paymentTitle() {
@@ -66,15 +76,28 @@
         mounted() {
             this.resizeHandler = () => { this.screenWidth = window.innerWidth; };
             window.addEventListener('resize', this.resizeHandler);
-            if (boot.ready && this.permissions.staff) this.refresh();
+            if (boot.ready && this.permissions.staff) {
+                const query = new URL(window.location.href).searchParams;
+                if (boot.finance) {
+                    this.view = ['suppliers', 'products', 'orders', 'inventory', 'stock', 'payments'].includes(query.get('tab')) ? query.get('tab') : 'suppliers';
+                    for (const key of ['kind', 'status', 'balance', 'confirmed', 'start', 'end', 'owner_uid', 'order_id']) if (query.has(key)) this.filters[key] = query.get(key);
+                }
+                this.refresh();
+                if (this.permissions.admin) this.api('people').then(rows => { this.peopleOptions = rows; }).catch(error => { this.error = error.message; });
+                const id = new URL(window.location.href).searchParams.get('order');
+                if (id) this.showDetail('order', id);
+            }
         },
         beforeUnmount() { window.removeEventListener('resize', this.resizeHandler); },
         methods: {
             number(id) { return 'CRM-' + String(id).padStart(6, '0'); },
             timestamp(value) { return Number(value) ? new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }) : '-'; },
+            canWriteKind(kind) { return boot.finance ? ['supplier', 'purchase', 'purchase_return'].includes(kind) || Boolean(this.permissions.admin) && ['adjust_in', 'adjust_out'].includes(kind) : ['customer', 'sale', 'sale_return'].includes(kind); },
+            paymentStatus(row) { return row.status === 'void' ? '已作废' : Number(row.confirmed) ? '已确认' : '待财务确认'; },
             async api(action, data = {}, write = false) {
                 const url = new URL('index.php', window.location.href);
-                url.searchParams.set('mod', 'crm');
+                url.searchParams.set('mod', boot.module || 'crm');
+                if (boot.area) url.searchParams.set('area', boot.area);
                 url.searchParams.set('action', action);
                 const body = new URLSearchParams();
                 for (const [key, value] of Object.entries(data)) {
@@ -107,9 +130,9 @@
                 this.error = '';
                 try {
                     if (this.view === 'overview') {
-                        const [summary, recent] = await Promise.all([this.api('summary'), this.api('list', { entity: 'orders' })]);
+                        const dashboard = await this.api('dashboard', this.dashboardFilter());
                         if (serial !== this.loadSerial) return;
-                        this.summary = summary; this.recent = recent.rows.slice(0, 10);
+                        this.dashboard = dashboard;
                     } else if (this.view === 'roles') {
                         const rows = await this.api('roles');
                         if (serial !== this.loadSerial) return;
@@ -123,9 +146,32 @@
                 finally { if (serial === this.loadSerial) this.loading = false; }
             },
             switchView(value) {
+                if (boot.finance && ['overview', 'finance'].includes(value)) { window.location.href = 'index.php?mod=finance'; return; }
+                if (['earnings', 'payroll'].includes(value)) { this.openCommission('', value); return; }
+                if (!this.views.some(row => row.id === value)) return;
                 this.view = value; this.filters = {}; this.page = 1; this.rows = []; this.warningOnly = false; this.overdueOnly = false;
                 this.refresh();
             },
+            dashboardFilter() { return { start: this.dashboardRange?.[0] || boot.today.slice(0, 8) + '01', end: this.dashboardRange?.[1] || boot.today, owner_uid: this.dashboardOwner || '0' }; },
+            presetChanged(value) {
+                if (value === 'custom') return;
+                this.dashboardRange = window.FilePressWorkbench.period(boot.today, value);
+                this.refresh();
+            },
+            openCommission(bucket = '', tab = 'earnings') {
+                const query = new URLSearchParams({ mod: boot.module || 'crm', area: 'earnings', tab, ...this.dashboardFilter(), bucket });
+                window.location.href = 'index.php?' + query;
+            },
+            openTask(type) {
+                const period = { start: this.dashboardRange[0], end: this.dashboardRange[1] };
+                const map = { sales: ['orders', { ...period, status: 'posted' }], orders: ['orders', { ...period, kind: 'sale', status: 'posted' }], receipts: ['orders', { ...period, receipts: '1' }], today: ['customers', { followup: 'today' }], followups: ['customers', { followup: 'overdue' }], drafts: ['orders', { kind: 'sale', status: 'draft' }], overdue: ['orders', { kind: 'sale', balance: 'overdue' }], receivable: ['orders', { kind: 'sale', balance: 'remaining' }], customers: ['customers', { active: '1' }] };
+                if (type === 'low_stock') { this.openWarning(); return; }
+                const [view, filters] = map[type] || ['orders', { start: this.dashboardRange[0], end: this.dashboardRange[1] }];
+                this.view = view; this.filters = { ...filters, owner_uid: this.dashboardOwner }; this.page = 1; this.rows = [];
+                this.refresh();
+            },
+            createCustomer() { this.view = 'customers'; this.filters = {}; this.editParty(); },
+            taskLabel(key) { return { customers: '客户总数', today: '今日待跟进', followups: '逾期未跟进', drafts: '待处理订单', overdue: '逾期待回款', low_stock: '库存预警' }[key]; },
             applyFilters() { this.page = 1; this.refresh(); },
             changePage(page) { this.page = page; this.refresh(); },
             openOverdue() { this.view = 'customers'; this.filters = {}; this.page = 1; this.overdueOnly = true; this.refresh(); },
@@ -138,7 +184,8 @@
                 else this.editParty();
             },
             editParty(row) {
-                this.partyForm = { id: 0, kind: this.view === 'suppliers' ? 'supplier' : 'customer', name: '', contact: '', phone: '', address: '', note: '', stage: 'lead', next_date: '', active: '1', ...clone(row || {}), request_key: newKey() };
+                this.partyForm = { id: 0, owner_uid: String(this.permissions.uid), kind: this.view === 'suppliers' ? 'supplier' : 'customer', name: '', contact: '', phone: '', address: '', note: '', stage: 'lead', next_date: '', active: '1', ...clone(row || {}), request_key: newKey() };
+                this.partyForm.owner_uid = String(this.partyForm.owner_uid);
                 this.partyForm.active = String(this.partyForm.active);
                 this.partyDialog = true;
             },
@@ -151,7 +198,7 @@
                 });
             },
             editProduct(row) {
-                this.productForm = { id: 0, sku: '', name: '', unit: '件', buy_price: '0.00', sell_price: '0.00', low_stock: 0, active: '1', note: '', ...clone(row || {}), request_key: newKey() };
+                this.productForm = { id: 0, sku: '', name: '', unit: '件', buy_price: '0.00', sell_price: '0.00', low_stock: 0, active: '1', note: '', commission_mode: 'default', commission_percent: '0.00', ...clone(row || {}), request_key: newKey() };
                 this.productForm.low_stock = Number(this.productForm.low_stock);
                 this.productForm.active = String(this.productForm.active);
                 this.productDialog = true;
@@ -181,7 +228,7 @@
                 });
             },
             newOrder() {
-                this.orderForm = { id: 0, kind: 'sale', party_id: '', source_id: 0, entry_date: boot.today, note: '', lines: [], request_key: newKey() };
+                this.orderForm = { id: 0, owner_uid: String(this.permissions.uid), kind: boot.finance ? 'purchase' : 'sale', party_id: '', source_id: 0, entry_date: boot.today, due_date: '', note: '', lines: [], request_key: newKey() };
                 this.partyOptions = []; this.productOptions = []; this.addLine(); this.orderDialog = true;
             },
             addLine() { this.orderForm.lines.push({ key: newKey(), product_id: '', quantity: 1, price: '0.00' }); },
@@ -224,7 +271,7 @@
             lineAmount(line) { try { return money(cents(line.price) * BigInt(line.quantity || 0)); } catch { return '--'; } },
             editOrder() {
                 const record = this.detail.record;
-                this.orderForm = { ...clone(record), party_id: String(record.party_id), request_key: newKey(),
+                this.orderForm = { ...clone(record), owner_uid: String(record.owner_uid), party_id: String(record.party_id), request_key: newKey(),
                     lines: this.detail.lines.map(line => ({ ...clone(line), product_id: String(line.product_id), quantity: Number(line.quantity), key: newKey(),
                         product: { id: line.product_id, name: line.name, sku: line.sku, buy_price: line.price, sell_price: line.price } })) };
                 this.partyOptions = record.party_id ? [{ id: record.party_id, name: record.party_name }] : [];
@@ -304,6 +351,14 @@
                     await this.showDetail('order', this.detail.record.id); await this.refresh();
                 });
             },
+            confirmPayment(payment) {
+                this.run(async () => {
+                    await this.confirm('确认已实际收到该笔款项？确认后计入回款及提成。', '确认收款');
+                    await this.api('confirmPayment', { id: payment.id, request_key: this.actionKey('confirmPayment', payment) }, true);
+                    if (this.drawer) await this.showDetail('order', this.detail.record.id);
+                    await this.refresh();
+                });
+            },
             grantRole() {
                 this.run(async () => {
                     await this.api('role', { uid: this.roleUid, grant: '1', request_key: newKey() }, true);
@@ -321,7 +376,7 @@
                 this.exporting = true;
                 try {
                     const body = new URLSearchParams({ ...this.params(), csrf: boot.csrf });
-                    const response = await fetch('index.php?mod=crm&action=export', { method: 'POST', credentials: 'same-origin', body });
+                    const response = await fetch('index.php?mod=' + (boot.module || 'crm') + '&area=' + encodeURIComponent(boot.area || '') + '&action=export', { method: 'POST', credentials: 'same-origin', body });
                     if (!response.ok) {
                         const result = await response.json(); throw new Error(result.msg || '导出失败');
                     }
@@ -337,6 +392,7 @@
         }
     });
     Object.entries(ElementPlusIconsVue).forEach(([name, component]) => app.component(name, component));
+    if (window.FilePressWorkbench) app.component('filepress-trend', window.FilePressWorkbench.trend);
     app.use(ElementPlus, { locale: ElementPlusLocaleZhCn });
     app.mount('#crm-app');
 })();

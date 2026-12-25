@@ -179,9 +179,6 @@ class table_organization extends dzz_table
 					C::t('folder')->delete_by_fid($org['fid'],true);	
 				}
 			}*/
-			//清空对应的回收站
-			C::t('resources_recyle')->delete_by_gid($orgid);
-			
             if (intval($org['aid']) >0) {
                 C::t('attachment')->addcopy_by_aid($org['aid'], -1);
             }
