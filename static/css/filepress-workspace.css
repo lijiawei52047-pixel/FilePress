@@ -602,12 +602,37 @@ body.filepress-ui.filepress-legacy {
     font-weight: 500;
 }
 
+.filepress-ui.filepress-legacy .el-table {
+    --el-table-bg-color: var(--fp-surface);
+    --el-table-tr-bg-color: var(--fp-surface);
+    --el-table-expanded-cell-bg-color: var(--fp-surface);
+    --el-table-text-color: var(--fp-text);
+}
+
+.filepress-ui.filepress-legacy .el-table .el-table__body tr > td.el-table__cell {
+    background-color: var(--fp-surface) !important;
+    color: var(--fp-text);
+}
+
+.filepress-ui.filepress-legacy .el-table--striped .el-table__body tr.el-table__row--striped > td.el-table__cell {
+    background-color: var(--fp-canvas) !important;
+}
+
 .filepress-ui.filepress-legacy .el-table :is(th, td) {
     border-bottom-color: var(--fp-line);
 }
 
 .filepress-ui.filepress-legacy .el-table--enable-row-hover .el-table__body tr:hover > td {
-    background: var(--fp-hover);
+    background: var(--fp-hover) !important;
+}
+
+.filepress-ui.filepress-legacy .el-table .el-table__body tr.current-row > td.el-table__cell {
+    background-color: var(--fp-accent-soft) !important;
+}
+
+.filepress-ui.filepress-legacy .el-table--enable-row-hover .el-table__body tr.current-row:hover > td.el-table__cell,
+.filepress-ui.filepress-legacy .el-table--striped .el-table__body tr.el-table__row--striped.current-row > td.el-table__cell {
+    background-color: var(--fp-accent-soft) !important;
 }
 
 .filepress-ui.filepress-legacy .el-pagination.is-background .el-pager li:not(.disabled).active {
