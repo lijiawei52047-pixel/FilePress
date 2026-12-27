@@ -1,3 +1,4 @@
+<!--{eval $filepressWorkspaceUi = true;}-->
 <!--{template common/container/pc/header_start}-->
 <link rel="stylesheet" href="{MOD_PATH}/template/finance.css?v=4">
 <link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3">
@@ -34,7 +35,7 @@
                 </div>
                 <el-alert v-if="!dashboard.crm_ready" title="销售业务需要初始化或升级，当前仅展示独立财务账簿数据" type="warning" :closable="false"></el-alert>
                 <div class="workbench-section-title"><h3>资金概览</h3><el-tooltip content="汇总已确认业务收付款和有效财务账簿收支；累计收支结余不含未录入的期初资金，也不代表银行余额"><el-icon tabindex="0" aria-label="资金统计口径"><info-filled></info-filled></el-icon></el-tooltip></div>
-                <div class="workbench-metrics" v-loading="loading"><button v-for="item in cashMetrics" :key="item.key" class="workbench-metric" @click="openCash(item.key)"><span>{{ item.label }}</span><strong>{{ dashboard.cash[item.key] || '0.00' }}</strong><small>元</small></button></div>
+                <div class="workbench-metrics" v-loading="loading"><button v-for="item in cashMetrics" :key="item.key" class="workbench-metric" :data-metric="item.key" @click="openCash(item.key)"><span>{{ item.label }}</span><strong>{{ dashboard.cash[item.key] || '0.00' }}</strong><small>元</small></button></div>
                 <section class="workbench-section"><h3>当前应收、应付与退款</h3><div class="workbench-metrics"><button v-for="item in openMetrics" :key="item.key" class="workbench-metric" @click="openBalance(item.key)"><span>{{ item.label }}</span><strong>{{ dashboard.open[item.key] || '0.00' }}</strong><small>元</small></button></div></section>
                 <section class="workbench-section"><h3>财务待办</h3><div class="workbench-tasks"><button v-for="(count,key) in dashboard.todos" :key="key" class="workbench-task" @click="openTask(key)"><span>{{ taskLabel(key) }}</span><strong>{{ count }}</strong></button></div></section>
                 <div class="workbench-shortcuts"><el-button @click="switchView('business')"><el-icon><office-building></office-building></el-icon>供应商与采购</el-button><el-button @click="navigate('payments',{},'business')"><el-icon><coin></coin></el-icon>业务收付款</el-button><el-button @click="switchView('obligations')"><el-icon><tickets></tickets></el-icon>其他应收应付</el-button><el-button @click="switchView('payroll')"><el-icon><wallet></wallet></el-icon>工资结算</el-button></div>

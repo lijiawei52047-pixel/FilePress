@@ -1,5 +1,5 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:59:"D:\code\FilePress\/./dzz/details/template/pc/page/index.htm";i:1795747101;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:66:"D:\code\FilePress\/./dzz/details/template/pc/components/header.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/image.htm";i:1797516221;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/right.htm";i:1798372419;}*/?>
-<!DOCTYPE html>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:59:"D:\code\FilePress\/./dzz/details/template/pc/page/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798385992;s:66:"D:\code\FilePress\/./dzz/details/template/pc/components/header.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/image.htm";i:1797516221;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/right.htm";i:1798372419;}*/?>
+<?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=<?php echo CHARSET;?>" />
@@ -86,8 +86,12 @@ document.getElementById('copyInput').remove();
 body{
 background: var(--el-bg-color);
 }
-</style></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
+</style><?php if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=2">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="dzzoffice" class="filepress-detail">
 <el-container>
 <el-header class="page-header" height="70px" style="padding: 0;z-index: 10;"><div id="top_header">
 <div class="header-content" style="padding: 0 16px;">

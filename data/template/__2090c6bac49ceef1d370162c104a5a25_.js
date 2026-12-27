@@ -1,0 +1,1 @@
+if(!__lang){var __lang={};}__lang.please_choose='please_choose';__lang.anyone='anyone';

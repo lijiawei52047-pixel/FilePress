@@ -1,0 +1,1 @@
+if(!__lang){var __lang={};}__lang.filter_range_day='filter_range_day';__lang.filter_range_yesterday='filter_range_yesterday';__lang.filter_range_week='filter_range_week';__lang.filter_range_month='filter_range_month';__lang.filter_range_month3='filter_range_month3';__lang.filter_range_year='filter_range_year';__lang.copy_clipboard='copy_clipboard';

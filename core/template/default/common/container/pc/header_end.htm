@@ -1,2 +1,5 @@
+<!--{if !empty($filepressWorkspaceUi)}-->
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=3">
+<!--{/if}-->
 </head>
-<body class="{eval echo !empty($ismobile)?('mobile '.$ismobile):''}">
+<body class="{eval echo !empty($ismobile)?('mobile '.$ismobile):''}<!--{if !empty($filepressWorkspaceUi)}--> filepress-ui<!--{/if}-->">

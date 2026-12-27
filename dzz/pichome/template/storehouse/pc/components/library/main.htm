@@ -147,7 +147,7 @@
 	</ul>
 </template>
 <template v-else>
-	<div style="padding: 0px 20px 16px;background: var(--el-bg-color);border: var(--el-border);border-radius: 12px;" v-loading="Table.loading">
+	<div class="filepress-library-table" style="padding: 0px 20px 16px;background: var(--el-bg-color);border: var(--el-border);border-radius: 12px;" v-loading="Table.loading">
 		<el-table :data="Table.data" style="width: 100%">
 			<el-table-column prop="appname" label="{lang name}">
 				<template #default="scope">

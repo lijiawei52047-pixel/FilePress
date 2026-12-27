@@ -1,5 +1,5 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:47:"D:\code\FilePress\/./dzz/crm/template/index.htm";i:1798212954;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
-<!DOCTYPE html>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:47:"D:\code\FilePress\/./dzz/crm/template/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798385992;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=<?php echo CHARSET;?>" />
@@ -62,8 +62,12 @@ return response
 
 <link rel="stylesheet" href="dzz/crm/template/crm.css?v=3">
 <link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3">
-<?php if($crmFinanceContext) { ?><link rel="stylesheet" href="dzz/finance/template/finance.css?v=4"><?php } ?></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="crm-app" class="<?php if($crmFinanceContext) { ?>finance-shell<?php } ?>" v-cloak>
+<?php if($crmFinanceContext) { ?><link rel="stylesheet" href="dzz/finance/template/finance.css?v=4"><?php } if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=2">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="crm-app" class="<?php if($crmFinanceContext) { ?>finance-shell<?php } ?>" v-cloak>
     <finance-shell-header v-if="boot.finance" :home="boot.home" :permissions="permissions"></finance-shell-header>
     <header v-else class="crm-header">
         <div class="crm-brand"><el-tooltip content="返回站点"><a :href="boot.home" aria-label="返回站点" class="crm-back"><el-icon><arrow-left></arrow-left></el-icon></a></el-tooltip><img src="dzz/images/app/library.png" alt="" width="28" height="28"><h1>销售 CRM</h1></div>

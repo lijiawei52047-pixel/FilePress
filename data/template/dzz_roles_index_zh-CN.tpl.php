@@ -1,5 +1,5 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:3:{s:49:"D:\code\FilePress\/./dzz/roles/template/index.htm";i:1797991412;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;}*/?>
-<!DOCTYPE html>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:3:{s:49:"D:\code\FilePress\/./dzz/roles/template/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798387040;}*/?>
+<?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=<?php echo CHARSET;?>" />
@@ -60,8 +60,12 @@ return response
 </script>
 
 
-<link rel="stylesheet" href="dzz/roles/template/roles.css?v=1"></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="roles-app" v-cloak>
+<link rel="stylesheet" href="dzz/roles/template/roles.css?v=1"><?php if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=3">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="roles-app" v-cloak>
     <header class="roles-header">
         <div class="roles-brand"><img src="dzz/images/app/user.png" width="28" height="28" alt=""><h1>角色管理</h1></div>
         <nav><el-link href="admin.php?mod=orguser" :underline="false">用户管理</el-link><el-link href="index.php?mod=manage" :underline="false">管理工具</el-link></nav>

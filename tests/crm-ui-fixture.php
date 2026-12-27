@@ -85,5 +85,8 @@ $compiler->parse_template($html);
 ob_start(); eval('?>' . $html); $rendered = ob_get_clean();
 echo '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRM UI fixture</title>
 <link rel="stylesheet" href="/static/element/Element-Plus/ElementPlus.css">
+<link rel="stylesheet" href="/static/scss/common.css">
 <script src="/static/vue/vue@3/vue.prod.js"></script><script src="/static/element/Element-Plus/ElementPlus.min.js"></script>
-<script src="/static/element/Element-Plus/zhCn.js"></script><script src="/static/element/Element-Plus/index.iife.min.js"></script></head><body>' . $rendered . '</body></html>';
+<script src="/static/element/Element-Plus/zhCn.js"></script><script src="/static/element/Element-Plus/index.iife.min.js"></script>'
+    . (!empty($filepressWorkspaceUi) ? '<link rel="stylesheet" href="/static/css/filepress-workspace.css?v=2">' : '')
+    . '</head><body class="' . (!empty($filepressWorkspaceUi) ? 'filepress-ui' : '') . '">' . $rendered . '</body></html>';

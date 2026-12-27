@@ -1,5 +1,5 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:55:"D:\code\FilePress\/./dzz/manage/template/page/index.htm";i:1796823756;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/header.htm";i:1795747102;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/footer.htm";i:1796803368;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
-<!DOCTYPE html>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:55:"D:\code\FilePress\/./dzz/manage/template/page/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798387040;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/header.htm";i:1795747102;s:61:"D:\code\FilePress\/./dzz/manage/template/componets/footer.htm";i:1796803368;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=<?php echo CHARSET;?>" />
@@ -65,8 +65,12 @@ return response
 <style>
 
 
-</style></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
+</style><?php if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=3">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="dzzoffice" class="filepress-manage">
 <el-container class="page-main">
         <el-header class="page-header"  height="60px">
 <a  href="<?php echo $_G['siteurl'];?>" class="h-left" style="text-decoration: none;margin-right: 20px;">

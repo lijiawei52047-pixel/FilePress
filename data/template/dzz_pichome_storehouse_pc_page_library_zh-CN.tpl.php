@@ -1,5 +1,5 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/page/library.htm";i:1795747102;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:83:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/main.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/created.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/grade.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/right.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
-<!DOCTYPE html>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/page/library.htm";i:1798384553;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798387040;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:83:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/main.htm";i:1798387040;s:86:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/created.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/grade.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/right.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=<?php echo CHARSET;?>" />
@@ -77,8 +77,12 @@ fun.call(that, _args)
 }, delay)
 }
 };
-</script></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
+</script><?php if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=3">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="dzzoffice">
 <el-container class="page-main"><el-header class="page-header"  height="60px">
     <div class="h-left">
         <el-link :underline="false" href="<?php echo FilepressRoles::home();?>" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
@@ -323,7 +327,7 @@ style="margin-left: 12px;"
 </ul>
 </template>
 <template v-else>
-<div style="padding: 0px 20px 16px;background: var(--el-bg-color);border: var(--el-border);border-radius: 12px;" v-loading="Table.loading">
+<div class="filepress-library-table" style="padding: 0px 20px 16px;background: var(--el-bg-color);border: var(--el-border);border-radius: 12px;" v-loading="Table.loading">
 <el-table :data="Table.data" style="width: 100%">
 <el-table-column prop="appname" label="名称">
 <template #default="scope">
@@ -827,7 +831,8 @@ self.TableRefreshLoading();
 
         }
     }
-</script></div>
+</script>
+</div>
 <div class="pageContainer" v-if="pageset.total>pageset.perpage" style="padding:20px 0 10px 0;display:flex;justify-content: center">
 <el-pagination
 large

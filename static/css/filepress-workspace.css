@@ -1,0 +1,922 @@
+/* Opt-in workspace theme; layout dimensions remain owned by each module. */
+body.filepress-ui {
+    --fp-accent: #2864dc;
+    --fp-accent-hover: #4e80e8;
+    --fp-accent-soft: #edf3ff;
+    --fp-canvas: #f7f8fa;
+    --fp-surface: #ffffff;
+    --fp-text: #252c36;
+    --fp-muted: #667180;
+    --fp-line: #e3e7ed;
+    --fp-hover: #f1f4f8;
+    --el-bg-color: var(--fp-surface);
+    --el-bg-color-page: var(--fp-canvas);
+    --el-bg-color-overlay: var(--fp-surface);
+    --el-fill-color-blank: var(--fp-surface);
+    --el-fill-color-blank1: var(--fp-surface);
+    --el-fill-color-light: var(--fp-hover);
+    --el-fill-color-lighter: var(--fp-canvas);
+    --el-text-color-primary: var(--fp-text);
+    --el-text-color-regular: #4c5868;
+    --el-text-color-secondary: var(--fp-muted);
+    --el-text-color-placeholder: #788393;
+    --el-border-color: #d8dee7;
+    --el-border-color-light: var(--fp-line);
+    --el-border-color-lighter: #edf0f4;
+    --el-border-color-hover: #a9b7ca;
+    --el-color-success: #248368;
+    --el-color-warning: #b87817;
+    --el-color-danger: #ce4b57;
+    --el-box-shadow-light: 0 6px 24px rgb(25 38 58 / 10%);
+    --el-box-shadow: 0 12px 40px rgb(25 38 58 / 14%);
+    background: var(--fp-canvas);
+    color: var(--fp-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.filepress-ui,
+.filepress-ui #finance-app,
+.filepress-ui #crm-app,
+.filepress-ui #roles-app {
+    --el-color-primary: var(--fp-accent);
+    --el-color-primary-light-3: var(--fp-accent-hover);
+    --el-color-primary-light-5: #83a5ef;
+    --el-color-primary-light-7: #b7ccf7;
+    --el-color-primary-light-8: #d3e0fb;
+    --el-color-primary-light-9: var(--fp-accent-soft);
+    --el-color-primary-dark-2: #2051b3;
+    --el-border-radius-base: 6px;
+    --el-border-radius-small: 4px;
+    --el-font-size-base: 14px;
+}
+
+/* Body scoping also covers Element Plus overlays teleported outside the app. */
+.filepress-ui :where(button, input, textarea) {
+    font-family: inherit;
+    letter-spacing: 0;
+}
+
+.filepress-ui .el-button {
+    font-weight: 500;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.filepress-ui .el-button:focus-visible,
+.filepress-ui .el-link:focus-visible,
+.filepress-ui .workbench-task:focus-visible {
+    outline: 2px solid var(--fp-accent);
+    outline-offset: 3px;
+}
+
+.filepress-ui .el-input,
+.filepress-ui .el-select,
+.filepress-ui .el-textarea {
+    --el-input-border-radius: 6px;
+    --el-input-hover-border-color: var(--el-border-color-hover);
+    --el-input-focus-border-color: var(--fp-accent);
+}
+
+.filepress-ui .el-form-item__label {
+    color: var(--el-text-color-regular);
+    font-weight: 500;
+}
+
+.filepress-ui .el-table {
+    --el-table-border-color: var(--fp-line);
+    --el-table-header-text-color: var(--fp-muted);
+    --el-table-text-color: var(--fp-text);
+    --el-table-header-bg-color: var(--fp-canvas);
+    --el-table-row-hover-bg-color: var(--fp-hover);
+    --el-table-current-row-bg-color: var(--fp-accent-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.filepress-ui .el-table th.el-table__cell {
+    background: var(--el-table-header-bg-color) !important;
+    color: var(--fp-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.filepress-ui .el-table :is(th, td).el-table__cell {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.filepress-ui .el-table .cell {
+    line-height: 22px;
+}
+
+.filepress-ui .el-tag {
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+.filepress-ui .el-dialog,
+.filepress-ui .el-message-box,
+.filepress-ui .el-popper {
+    border-radius: 8px;
+}
+
+.filepress-ui .el-dialog,
+.filepress-ui .el-message-box {
+    max-width: calc(100vw - 32px);
+    box-shadow: var(--el-box-shadow);
+}
+
+.filepress-ui .el-dialog__title,
+.filepress-ui .el-drawer__title {
+    color: var(--fp-text);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.filepress-ui .el-dialog__header {
+    padding-bottom: 20px;
+}
+
+.filepress-ui .el-dialog__footer {
+    padding-top: 20px;
+}
+
+.filepress-ui .el-empty__description p {
+    color: var(--fp-muted);
+}
+
+/* Sales and finance share the same workspace hierarchy. */
+.filepress-ui :is(.finance-header, .crm-header, .roles-header) {
+    border-color: var(--fp-line);
+    background: var(--fp-surface);
+    padding-right: 28px;
+    padding-left: 20px;
+}
+
+.filepress-ui :is(.finance-brand, .crm-brand, .roles-brand) h1 {
+    color: var(--fp-text);
+    font-size: 18px;
+}
+
+.filepress-ui :is(.finance-back, .crm-back) {
+    color: var(--fp-muted);
+}
+
+.filepress-ui :is(.finance-layout, .crm-layout) {
+    grid-template-columns: 216px minmax(0, 1fr);
+}
+
+.filepress-ui :is(.finance-sidebar, .crm-sidebar) {
+    border-color: var(--fp-line);
+    padding: 20px 12px;
+    background: var(--fp-surface);
+}
+
+.filepress-ui :is(.finance-sidebar, .crm-sidebar) .el-menu-item {
+    height: 42px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    color: var(--fp-muted);
+}
+
+.filepress-ui :is(.finance-sidebar, .crm-sidebar) .el-menu-item:hover {
+    background: var(--fp-hover);
+    color: var(--fp-text);
+}
+
+.filepress-ui :is(.finance-sidebar, .crm-sidebar) .el-menu-item.is-active {
+    background: var(--fp-accent-soft);
+    color: var(--fp-accent);
+}
+
+.filepress-ui :is(.finance-sidebar, .crm-sidebar) .el-menu-item .el-icon {
+    font-size: 18px;
+}
+
+.filepress-ui :is(.finance-content, .crm-content) {
+    padding: 28px 32px 40px;
+    background: var(--fp-canvas);
+}
+
+.filepress-ui :is(.finance-title-row, .crm-title-row) {
+    margin-bottom: 24px;
+}
+
+.filepress-ui :is(.finance-title-row, .crm-title-row) h2 {
+    color: var(--fp-text);
+    font-size: 20px;
+    line-height: 28px;
+}
+
+.filepress-ui :is(.finance-filters, .crm-filters) {
+    border-color: var(--fp-line);
+}
+
+.filepress-ui .workbench-filters {
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.filepress-ui .workbench-filters .el-date-editor {
+    flex: 0 1 320px;
+    max-width: 100%;
+}
+
+.filepress-ui .workbench-section {
+    margin: 28px 0;
+}
+
+.filepress-ui :is(.workbench-section h3, .workbench-section-title h3) {
+    margin-top: 0;
+    color: var(--fp-text);
+    font-size: 15px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.filepress-ui .workbench-metrics {
+    gap: 12px;
+    border: 0;
+    background: transparent;
+}
+
+.filepress-ui .workbench-metric {
+    border: 1px solid var(--fp-line);
+    border-radius: 8px;
+    padding: 20px;
+    background: var(--fp-surface);
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.filepress-ui .workbench-metric:hover {
+    border-color: var(--el-color-primary-light-5);
+    background: var(--fp-accent-soft);
+}
+
+.filepress-ui .workbench-metric:focus-visible {
+    outline-color: var(--fp-accent);
+}
+
+.filepress-ui .workbench-metric > span {
+    margin-bottom: 12px;
+    color: var(--fp-muted);
+    line-height: 20px;
+}
+
+.filepress-ui .workbench-metric strong {
+    font-size: 26px;
+    line-height: 34px;
+}
+
+.filepress-ui .workbench-metric small {
+    color: var(--fp-muted);
+    font-size: 12px;
+}
+
+.filepress-ui .finance-shell .workbench-metric[data-metric="income"] strong {
+    color: var(--el-color-success);
+}
+
+.filepress-ui .finance-shell .workbench-metric[data-metric="expense"] strong {
+    color: var(--el-color-danger);
+}
+
+.filepress-ui .workbench-task {
+    min-height: 56px;
+    border-color: var(--fp-line);
+}
+
+.filepress-ui .workbench-task:hover span {
+    color: var(--fp-accent);
+}
+
+.filepress-ui .workbench-task strong {
+    color: var(--fp-accent);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.filepress-ui .workbench-shortcuts {
+    padding: 8px 0 24px;
+    border-bottom: 1px solid var(--fp-line);
+}
+
+.filepress-ui :is(.workbench-trend, .workbench-chart-track, .workbench-tasks) {
+    border-color: var(--fp-line);
+}
+
+.filepress-ui .workbench-trend {
+    background: transparent;
+}
+
+.filepress-ui .workbench-chart-track::after {
+    background: var(--fp-line);
+}
+
+.filepress-ui .workbench-grid {
+    gap: 28px;
+}
+
+.filepress-ui .workbench-commission .workbench-metric > span {
+    color: var(--fp-accent);
+}
+
+.filepress-ui :is(.workbench-activity, .crm-followup, .crm-log, .crm-line, .crm-line-editor) {
+    border-color: var(--fp-line);
+}
+
+.filepress-ui :is(.workbench-activity small, .crm-followup small, .crm-log small, .crm-line label, .workbench-chart-column > span) {
+    color: var(--fp-muted);
+}
+
+.filepress-ui .workbench-chart-bar {
+    background: var(--fp-accent);
+}
+
+.filepress-ui .workbench-chart-bar.negative {
+    background: var(--el-color-danger);
+}
+
+.filepress-ui .crm-warning {
+    color: var(--el-color-warning);
+}
+
+.filepress-ui .roles-main {
+    padding: 28px 32px 40px;
+}
+
+.filepress-ui .roles-search {
+    margin-bottom: 24px;
+}
+
+/* Page hooks keep settings and account styling out of media layouts. */
+.filepress-ui #dzzoffice:is(.filepress-manage, .filepress-personal, .filepress-settings) .container {
+    width: 100%;
+    max-width: 1280px;
+    padding: 28px;
+}
+
+.filepress-ui #dzzoffice:is(.filepress-manage, .filepress-personal, .filepress-settings) > .el-container > .el-main {
+    --el-main-padding: 0;
+}
+
+.filepress-ui #dzzoffice:is(.filepress-personal, .filepress-settings) .notification {
+    margin-top: 0;
+    padding: 28px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.filepress-ui #dzzoffice:is(.filepress-personal, .filepress-settings) .maxWidth {
+    width: 420px;
+    max-width: 100%;
+}
+
+.filepress-ui #dzzoffice:is(.filepress-personal, .filepress-settings) .el-form-item {
+    margin-bottom: 24px;
+}
+
+.filepress-ui #dzzoffice.filepress-personal .ucenter-header {
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--fp-line);
+    border-radius: 0;
+    background: transparent;
+}
+
+.filepress-ui #dzzoffice.filepress-personal .ucenter-header .uinfo {
+    padding-bottom: 24px;
+    border-color: var(--fp-line);
+}
+
+.filepress-ui #dzzoffice.filepress-personal .ucenter-header .el-menu {
+    background: transparent;
+}
+
+.filepress-ui #dzzoffice.filepress-personal .filepress-profile-form {
+    padding: 12px 0 28px;
+}
+
+.filepress-ui #dzzoffice.filepress-personal .tipTxt {
+    color: var(--fp-muted);
+    line-height: 22px;
+}
+
+.filepress-ui #dzzoffice.filepress-settings .page-left > .el-menu {
+    border: 0;
+    padding: 16px 12px;
+}
+
+.filepress-ui #dzzoffice.filepress-settings .page-left .el-menu-item {
+    height: 42px;
+}
+
+.filepress-ui #dzzoffice.filepress-settings .avatar-uploader .el-upload {
+    border-color: var(--el-border-color);
+    background: var(--fp-canvas);
+}
+
+.filepress-ui #dzzoffice.filepress-settings .avatar-uploader .el-upload:hover {
+    border-color: var(--fp-accent);
+}
+
+.filepress-ui #dzzoffice.filepress-manage .container-piece {
+    padding-bottom: 28px;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .container-piece > .title {
+    padding-bottom: 16px;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .container-piece > .title .el-text {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .content-li .el-card {
+    height: 168px;
+    border-color: var(--fp-line);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .content-li .el-card:hover {
+    border-color: var(--el-color-primary-light-5);
+    background: var(--fp-hover);
+}
+
+.filepress-ui #dzzoffice.filepress-manage .content-li .el-card .el-link {
+    padding: 18px 20px;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .content-li .el-card .item .el-image {
+    width: 44px;
+    height: 44px;
+    padding: 8px;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .content-li .el-card .item h3 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.filepress-ui #dzzoffice.filepress-manage .content-li .el-card .item .desc {
+    padding-top: 6px;
+    color: var(--fp-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+/* Only metadata surfaces change; preview positions, zoom and touch geometry stay local. */
+.filepress-ui #dzzoffice.filepress-detail .information-box {
+    border-left: 1px solid var(--fp-line);
+    background: var(--fp-surface);
+}
+
+.filepress-ui #dzzoffice.filepress-detail .information-box .title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+}
+
+.filepress-ui #dzzoffice.filepress-detail .information-box .tip-title {
+    color: var(--fp-muted) !important;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.filepress-ui #dzzoffice.filepress-detail .information-box :is(.notes, .link) {
+    overflow-wrap: anywhere;
+    line-height: 24px;
+}
+
+.filepress-ui #dzzoffice.filepress-detail-mobile .header-top,
+.filepress-ui .detail-popup-message-header {
+    border-bottom: 1px solid var(--fp-line);
+}
+
+.filepress-ui .detail-popup-message .DetailPopup-content .name {
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.filepress-ui .detail-popup-message .DetailPopup-content .block > .title {
+    color: var(--fp-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.filepress-ui .detail-popup-message .DetailPopup-content .block-item {
+    overflow-wrap: anywhere;
+    line-height: 24px;
+}
+
+/* Legacy admin bundles use Element UI 2 with literal colors rather than tokens. */
+body.filepress-ui.filepress-legacy {
+    margin: 0;
+}
+
+.filepress-ui.filepress-legacy #app {
+    color: var(--fp-text);
+    font-family: inherit;
+}
+
+.filepress-ui.filepress-legacy .filepress-user-toolbar {
+    border-color: var(--fp-line);
+    background: var(--fp-surface);
+    color: var(--fp-text);
+    font-family: inherit;
+}
+
+.filepress-ui.filepress-legacy .filepress-user-toolbar a {
+    color: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy :is(.el-button, .el-input__inner, .el-textarea__inner) {
+    border-radius: 6px;
+}
+
+.filepress-ui.filepress-legacy :is(.el-input__inner, .el-textarea__inner) {
+    border-color: var(--el-border-color);
+    background: var(--fp-surface);
+    color: var(--fp-text);
+}
+
+.filepress-ui.filepress-legacy :is(.el-input__inner, .el-textarea__inner):focus {
+    border-color: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy .el-button--default:not(.is-disabled):is(:hover, :focus) {
+    border-color: var(--el-color-primary-light-5);
+    background: var(--fp-accent-soft);
+    color: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy .el-button--primary {
+    border-color: var(--fp-accent);
+    background: var(--fp-accent);
+    color: #fff;
+}
+
+.filepress-ui.filepress-legacy .el-button--primary:not(.is-disabled):is(:hover, :focus) {
+    border-color: var(--fp-accent-hover);
+    background: var(--fp-accent-hover);
+}
+
+.filepress-ui.filepress-legacy .el-button--primary.is-plain {
+    border-color: var(--el-color-primary-light-7);
+    background: var(--fp-accent-soft);
+    color: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy .el-button--primary.is-plain:not(.is-disabled):is(:hover, :focus) {
+    color: #fff;
+}
+
+.filepress-ui.filepress-legacy .el-button--primary.is-disabled {
+    opacity: .5;
+}
+
+.filepress-ui.filepress-legacy :is(.el-button--text, .el-link--primary, .el-tabs__item.is-active, .el-tabs__item:hover) {
+    color: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy :is(.el-tabs__active-bar, .el-checkbox__input.is-checked .el-checkbox__inner, .el-radio__input.is-checked .el-radio__inner) {
+    border-color: var(--fp-accent);
+    background: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy .el-menu-item.is-active {
+    background: var(--fp-accent-soft);
+    color: var(--fp-accent);
+}
+
+.filepress-ui.filepress-legacy .el-table th {
+    background: var(--fp-canvas);
+    color: var(--fp-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.filepress-ui.filepress-legacy .el-table :is(th, td) {
+    border-bottom-color: var(--fp-line);
+}
+
+.filepress-ui.filepress-legacy .el-table--enable-row-hover .el-table__body tr:hover > td {
+    background: var(--fp-hover);
+}
+
+.filepress-ui.filepress-legacy .el-pagination.is-background .el-pager li:not(.disabled).active {
+    background: var(--fp-accent);
+    color: #fff;
+}
+
+/* Keep thumbnail geometry intact for virtualization, drag selection and zoom. */
+.filepress-ui #dzzoffice .page-header {
+    --el-header-padding: 0 20px;
+    border-bottom-color: var(--fp-line);
+    background: var(--fp-surface);
+}
+
+.filepress-ui #dzzoffice .page-header :is(.h-left, .h-center) {
+    min-width: 0;
+}
+
+.filepress-ui #dzzoffice .page-header .h-left .el-link {
+    min-width: 0;
+}
+
+.filepress-ui #dzzoffice .page-header .h-left .el-link__inner {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.filepress-ui #dzzoffice .headerkeyword {
+    max-width: 100%;
+}
+
+.filepress-ui #dzzoffice .headerkeyword .el-input__wrapper {
+    padding-left: 14px;
+    background: var(--fp-canvas);
+}
+
+.filepress-ui #dzzoffice .headerkeyword .el-input-group__append {
+    border-radius: 0 6px 6px 0;
+}
+
+.filepress-ui #dzzoffice :is(.page-left, .mainRight) {
+    border-color: var(--fp-line);
+    background: var(--fp-surface);
+}
+
+.filepress-ui #dzzoffice .page-left {
+    --el-tree-node-content-height: 32px;
+    --el-tree-node-hover-bg-color: var(--fp-hover);
+    --el-tree-text-color: var(--el-text-color-regular);
+}
+
+.filepress-ui #dzzoffice .page-left .left-main .el-menu {
+    --el-menu-item-height: 38px;
+    padding: 16px 12px 8px;
+}
+
+.filepress-ui #dzzoffice .page-left .el-menu-item {
+    margin-bottom: 4px;
+    border-radius: 6px;
+}
+
+.filepress-ui #dzzoffice .page-left .el-menu-item.is-active,
+.filepress-ui #dzzoffice .page-left .el-tree-node.is-current > .el-tree-node__content {
+    background: var(--fp-accent-soft);
+    color: var(--fp-accent);
+}
+
+.filepress-ui #dzzoffice .page-left .el-menu-item.is-active .icon {
+    color: inherit;
+}
+
+.filepress-ui #dzzoffice .dzz-container {
+    background: var(--fp-canvas);
+}
+
+.filepress-ui #dzzoffice .imagelayout .image-single,
+.filepress-ui #dzzoffice .imagelayout .image-single::before {
+    border-radius: 6px;
+}
+
+.filepress-ui #dzzoffice .imagelayout .image-single::before {
+    border-color: var(--fp-line);
+}
+
+.filepress-ui #dzzoffice .imagelayout .image-single:hover::before {
+    border-color: var(--el-color-primary-light-5);
+}
+
+.filepress-ui #dzzoffice .imagelayout .image-single.active::before {
+    border-color: var(--fp-accent);
+}
+
+.filepress-ui #dzzoffice .imagelayout .message .name {
+    color: var(--fp-text);
+    font-weight: 500;
+}
+
+.filepress-ui #dzzoffice .mainRight :is(.answer-box-top, .el-divider) {
+    border-color: var(--fp-line);
+}
+
+.filepress-ui #dzzoffice .mainRight .marginTop.title {
+    color: var(--fp-text);
+    font-weight: 600;
+}
+
+.filepress-ui #dzzoffice .mainRight .textarea-box {
+    letter-spacing: 0;
+}
+
+.filepress-ui #dzzoffice .wrap-content .piece .el-card {
+    border-color: var(--fp-line);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.filepress-ui #dzzoffice .wrap-content .piece:hover .el-card {
+    border-color: var(--el-color-primary-light-5);
+}
+
+.filepress-ui #dzzoffice .wrap-content .piece .layer .operation .el-button {
+    border-radius: 6px;
+}
+
+/* The inset library table shares its header background with the outer panel. */
+.filepress-ui .filepress-library-table .el-table {
+    --el-table-header-bg-color: var(--fp-surface);
+}
+
+/* Existing dark-mode switching replaces html classes; the body opt-in survives. */
+html.dark body.filepress-ui {
+    --fp-accent: #8baeff;
+    --fp-accent-hover: #a5c0ff;
+    --fp-accent-soft: #252e42;
+    --fp-canvas: #191b1f;
+    --fp-surface: #22252a;
+    --fp-text: #e9ecf1;
+    --fp-muted: #adb6c4;
+    --fp-line: #383d46;
+    --fp-hover: #2b3038;
+    --el-text-color-regular: #c4cbd5;
+    --el-text-color-placeholder: #9ca7b7;
+    --el-border-color: #454c58;
+    --el-border-color-lighter: #323740;
+    --el-border-color-hover: #78889f;
+    --el-color-success: #64c5a1;
+    --el-color-warning: #e1b363;
+    --el-color-danger: #f18b95;
+}
+
+html.dark .filepress-ui,
+html.dark .filepress-ui #finance-app,
+html.dark .filepress-ui #crm-app,
+html.dark .filepress-ui #roles-app {
+    --el-color-primary-light-3: #4566a0;
+    --el-color-primary-light-5: #394e75;
+    --el-color-primary-light-7: #303f5c;
+    --el-color-primary-light-8: #2b374f;
+    --el-color-primary-dark-2: #adc7ff;
+}
+
+@media (max-width: 1100px) {
+    .filepress-ui :is(.finance-layout, .crm-layout) {
+        grid-template-columns: 184px minmax(0, 1fr);
+    }
+
+    .filepress-ui :is(.finance-content, .crm-content) {
+        padding: 24px 20px 32px;
+    }
+}
+
+@media (max-width: 760px) {
+    .filepress-ui :is(.roles-main, #dzzoffice.filepress-manage .container, #dzzoffice.filepress-personal .container, #dzzoffice.filepress-settings .container) {
+        padding: 20px 16px;
+    }
+
+    .filepress-ui #dzzoffice:is(.filepress-personal, .filepress-settings) .el-form-item {
+        display: block;
+    }
+
+    .filepress-ui #dzzoffice:is(.filepress-personal, .filepress-settings) .el-form-item__label {
+        width: auto !important;
+        padding: 0 0 6px;
+        line-height: 24px;
+        justify-content: flex-start;
+    }
+
+    .filepress-ui #dzzoffice:is(.filepress-personal, .filepress-settings) .el-form-item__content {
+        margin-left: 0 !important;
+        min-width: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-personal .tipTxt {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 6px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-settings > .el-container > .el-container {
+        flex-direction: column;
+    }
+
+    .filepress-ui #dzzoffice.filepress-settings .page-left {
+        width: 100% !important;
+        flex-shrink: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--fp-line);
+    }
+
+    .filepress-ui #dzzoffice.filepress-settings .page-left > .el-menu {
+        display: flex;
+        padding: 8px 12px;
+        overflow-x: auto;
+    }
+
+    .filepress-ui #dzzoffice.filepress-settings .page-left .el-menu-item {
+        flex-shrink: 0;
+        margin-bottom: 0;
+    }
+
+    .filepress-ui :is(.finance-header, .crm-header, .roles-header) {
+        padding: 12px;
+    }
+
+    .filepress-ui :is(.finance-content, .crm-content) {
+        padding: 20px 12px 28px;
+    }
+
+    .filepress-ui :is(.finance-title-row, .crm-title-row) h2 {
+        font-size: 18px;
+    }
+
+    .filepress-ui .finance-title-row {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .filepress-ui .finance-command-bar {
+        width: auto;
+        max-width: 100%;
+    }
+
+    .filepress-ui .workbench-metrics {
+        gap: 8px;
+    }
+
+    .filepress-ui .workbench-filters .el-date-editor {
+        flex-basis: 100%;
+    }
+
+    .filepress-ui .workbench-metric {
+        padding: 16px 12px;
+    }
+
+    .filepress-ui .workbench-metric strong {
+        font-size: 22px;
+        line-height: 30px;
+    }
+
+    .filepress-ui .workbench-grid {
+        gap: 0;
+    }
+
+    .filepress-ui .workbench-task {
+        min-height: 52px;
+    }
+
+    .filepress-ui .el-dialog {
+        max-width: calc(100vw - 24px);
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-header {
+        --el-header-padding: 8px 12px;
+        height: auto;
+        min-height: 60px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-header .h-left {
+        flex: 1 1 120px;
+        max-width: 180px;
+        height: 40px;
+        padding-right: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-header .h-right {
+        flex-shrink: 0;
+        height: 40px;
+        margin-left: auto;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-header .h-center {
+        order: 1;
+        flex: 1 0 100%;
+        height: 40px;
+        padding: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-header .headerkeyword {
+        width: 100% !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filepress-ui .el-button,
+    .filepress-ui .workbench-metric {
+        transition: none;
+    }
+}

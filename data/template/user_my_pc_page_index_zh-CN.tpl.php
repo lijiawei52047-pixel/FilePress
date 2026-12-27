@@ -1,5 +1,5 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:8:{s:55:"D:\code\FilePress\/./user/my/template/pc/page/index.htm";i:1797481035;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/header_default.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/ucenter_header.htm";i:1795747101;s:54:"D:\code\FilePress\/./user/my/template/avatar_input.htm";i:1797482546;s:53:"D:\code\FilePress\/./user/my/template/avatar_form.htm";i:1797482546;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
-<!DOCTYPE html>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:8:{s:55:"D:\code\FilePress\/./user/my/template/pc/page/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798385992;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/header_default.htm";i:1795747101;s:81:"D:\code\FilePress\/./core/template/default/common/container/pc/ucenter_header.htm";i:1795747101;s:54:"D:\code\FilePress\/./user/my/template/avatar_input.htm";i:1797482546;s:53:"D:\code\FilePress\/./user/my/template/avatar_form.htm";i:1797482546;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=<?php echo CHARSET;?>" />
@@ -66,8 +66,12 @@ return response
 .tipTxt{
 margin-left: 10px;
 }
-</style></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
+</style><?php if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=2">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="dzzoffice" class="filepress-personal">
 <el-container class="page-main"><el-header class="page-header"  height="60px">
     <a  href="<?php echo $_G['siteurl'];?>" class="h-left" style="text-decoration: none;">
         <el-image class="logo" src="data/attachment/sitelogo/sitelogo.png?<?php echo VERHASH;?>" fit="contain">

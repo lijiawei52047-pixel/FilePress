@@ -1,0 +1,1 @@
+if(!__lang){var __lang={};}__lang.js_a_file='js_a_file';__lang.type_folder='type_folder';__lang.modification_error='modification_error';
