@@ -38,6 +38,7 @@
 				Rightallowcover:0,
 				RightNameaiload:false,
 				RightPostParam:null,
+				RightRequestId:0,
 				RightAikey:0
 			}
 		},
@@ -92,6 +93,12 @@
 			},
 			async RightGetData(){
 				let self = this;
+				this.RightFileFlushDrafts();
+				const requestId = ++this.RightRequestId;
+				if(this.RightPostParam){
+					this.RightPostParam();
+					this.RightPostParam = null;
+				}
 				let url = '';
 				let param = {
 					appid:this.DocumentAppid,
@@ -116,15 +123,18 @@
 				}
 				this.answerloading = false;
 
-				if(this.RightPostParam){
-					this.RightPostParam();
+				// A quick return to a material must wait for its pending metadata saves.
+				while(this.RightFileSaving){
+					await this.RightFileSaving;
+					if(requestId !== this.RightRequestId) return;
 				}
 				let CancelToken = axios.CancelToken;
-				axios.post(url, param,{
+				return axios.post(url, param,{
 					cancelToken: new CancelToken(function executor(c) {
 					    self.RightPostParam = c;
 					})
 				}).then(function ({data :res}) {
+					if(requestId !== self.RightRequestId) return;
                     console.log(res);
 					self.RightPostParam = '';
 					if(res.Aichat && res.Aichat.length>0){
@@ -383,6 +393,12 @@
 				}
 			},
 			RightParamClean(type){
+				this.RightFileFlushDrafts();
+				++this.RightRequestId;
+				if(this.RightPostParam){
+					this.RightPostParam();
+					this.RightPostParam = null;
+				}
 				this.answer = '';
                 this.answerBox = false;
                 this.answerData = [];

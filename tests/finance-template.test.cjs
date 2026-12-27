@@ -9,8 +9,9 @@ test('browser-parsed Vue templates do not use self-closing custom elements', () 
 });
 test('icons use browser-safe kebab-case names', () => {
     assert.doesNotMatch(html, /<[A-Z][A-Za-z]+(?:\s|\/|>)/);
-    assert.match(html, /<arrow-left>/);
-    assert.match(html, /<data-analysis>/);
+    assert.match(html, /<info-filled/);
+    const navigation = fs.readFileSync(path.join(root,'dzz/finance/template/navigation.js'),'utf8');
+    assert.match(navigation, /<arrow-left>/);
 });
 test('new navigation does not change administrator-only management access', () => {
     const manage = fs.readFileSync(path.join(root,'dzz/manage/index.php'),'utf8');

@@ -19,6 +19,7 @@
         return BigInt(match[1]) * 100n + BigInt((match[2] || '').padEnd(2, '0'));
     };
     const app = Vue.createApp({
+        mixins: boot.finance ? [window.FilePressFinanceNavigation.mixin] : [],
         data() {
             return {
                 boot, permissions: boot.permissions, view: 'overview', busy: false, loading: false, exporting: false,
@@ -43,6 +44,12 @@
             };
         },
         computed: {
+            businessTabs() { return [
+                { id: 'suppliers', name: '供应商' }, { id: 'orders', name: '采购与业务单据' },
+                { id: 'purchase_returns', name: '采购退货' }, { id: 'products', name: '商品资料' },
+                { id: 'inventory', name: '库存与预警' }, { id: 'stock', name: '库存流水' }
+            ]; },
+            businessTab() { return this.view === 'orders' && this.filters.kind === 'purchase_return' ? 'purchase_returns' : this.view; },
             views() {
                 const items = [{ id: 'overview', name: boot.finance ? '财务工作台' : '销售工作台', icon: 'DataAnalysis' }];
                 if (!boot.finance) items.push({ id: 'customers', name: '客户与跟进', icon: 'User' });
@@ -56,9 +63,9 @@
             },
             metrics() { return [{ key: 'sales', name: '销售净额' }, { key: 'orders', name: '有效销售订单', unit: '单' }, { key: 'receipts', name: '本期确认净回款' }, { key: 'receivable', name: '当前待回款' }]; },
             filterKinds() { return { ...(boot.finance ? { procurement: '采购及退货' } : {}), ...Object.fromEntries(Object.entries(this.kinds).filter(([key]) => boot.finance || ['sale', 'sale_return'].includes(key))) }; },
-            viewTitle() { return this.views.find(item => item.id === this.view)?.name || ''; },
+            viewTitle() { return boot.finance && this.view === 'payments' ? '业务收付款明细' : this.views.find(item => item.id === this.view)?.name || ''; },
             entity() { return { customers: 'parties', suppliers: 'parties', products: 'products', inventory: 'products', orders: 'orders', stock: 'stock', payments: 'payments' }[this.view] || ''; },
-            canCreate() { return ['customers', 'suppliers', 'orders'].includes(this.view) || this.view === 'products' && boot.finance; },
+            canCreate() { return this.businessTab !== 'purchase_returns' && (['customers', 'suppliers', 'orders'].includes(this.view) || this.view === 'products' && boot.finance); },
             isReturn() { return ['sale_return', 'purchase_return'].includes(this.orderForm.kind); },
             newOrderKinds() { return [...(boot.finance ? ['purchase'] : ['sale']), ...(boot.finance && this.permissions.admin ? ['adjust_in', 'adjust_out'] : [])]; },
             canEditOrder() { return this.canWriteKind(this.detail.record?.kind); },
@@ -81,6 +88,7 @@
                 if (boot.finance) {
                     this.view = ['suppliers', 'products', 'orders', 'inventory', 'stock', 'payments'].includes(query.get('tab')) ? query.get('tab') : 'suppliers';
                     for (const key of ['kind', 'status', 'balance', 'confirmed', 'start', 'end', 'owner_uid', 'order_id']) if (query.has(key)) this.filters[key] = query.get(key);
+                    if (query.get('tab') === 'purchase_returns') { this.view = 'orders'; this.filters.kind = 'purchase_return'; }
                 }
                 this.refresh();
                 if (this.permissions.admin) this.api('people').then(rows => { this.peopleOptions = rows; }).catch(error => { this.error = error.message; });
@@ -90,6 +98,16 @@
         },
         beforeUnmount() { window.removeEventListener('resize', this.resizeHandler); },
         methods: {
+            switchBusinessTab(value) {
+                if (!this.businessTabs.some(tab => tab.id === value)) return;
+                this.view = value === 'purchase_returns' ? 'orders' : value;
+                this.filters = value === 'purchase_returns' ? { kind: 'purchase_return' } : value === 'orders' ? { kind: 'procurement' } : {};
+                this.page = 1; this.rows = []; this.warningOnly = false; this.overdueOnly = false;
+                const url = new URL(window.location.href);
+                url.search = new URLSearchParams({ mod: 'finance', area: 'business', tab: value, ...this.filters });
+                window.history.replaceState(null, '', url);
+                this.refresh();
+            },
             number(id) { return 'CRM-' + String(id).padStart(6, '0'); },
             timestamp(value) { return Number(value) ? new Date(Number(value) * 1000).toLocaleString('zh-CN', { hour12: false }) : '-'; },
             canWriteKind(kind) { return boot.finance ? ['supplier', 'purchase', 'purchase_return'].includes(kind) || Boolean(this.permissions.admin) && ['adjust_in', 'adjust_out'].includes(kind) : ['customer', 'sale', 'sale_return'].includes(kind); },

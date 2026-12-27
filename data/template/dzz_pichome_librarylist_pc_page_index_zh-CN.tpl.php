@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:41:{s:71:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/page/index.htm";i:1797932632;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/index.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/right.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/rightBtn.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/index.htm";i:1795747102;s:80:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tag.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroup.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/file.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/image.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/upload.htm";i:1797932632;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/index.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/temp.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chat.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/temp.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/temp.htm";i:1795747102;s:94:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Aikeys.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/folder/temp.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/other/temp.htm";i:1797991541;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/Jsindex.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroupjs.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Jsindex.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/js.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/js.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/js.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/js.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chatJs.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/AikeysJs.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/screen/Jsindex.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/common.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/contextmenu.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploaddzz.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadQCOS.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadALIOSS.htm";i:1797932632;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:41:{s:71:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/page/index.htm";i:1797932632;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/index.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/right.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/rightBtn.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/index.htm";i:1795747102;s:80:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tag.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroup.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/file.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/image.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/upload.htm";i:1797932632;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/index.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/temp.htm";i:1798372015;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chat.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/temp.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/temp.htm";i:1795747102;s:94:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Aikeys.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/folder/temp.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/other/temp.htm";i:1797991541;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/Jsindex.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroupjs.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Jsindex.htm";i:1798370692;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/js.htm";i:1798371598;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/js.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/js.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/js.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/js.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chatJs.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/AikeysJs.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/screen/Jsindex.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/common.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/contextmenu.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploaddzz.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadQCOS.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadALIOSS.htm";i:1797932632;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -2861,7 +2861,7 @@ style="text-align: center;font-size: 12px;color: var(--el-text-color-regular);">
 
 <template v-for="(item,key) in RightData.filedsData">
 <p class="marginTop title">
-{{item.name}}
+{{item.flag == 'desc' ? '文案内容' : item.name}}
 <template v-if="RightActiveRid.length < 2 &&  RightData.Aikey.length>0 && RightData.Aikey[0].filedkey[item.flag]">
 <template v-if="RightData.Aikey.length > 1  || RightData.Aikey[0].filedkey[item.flag].tpls.length>1">
 <el-popover
@@ -3092,7 +3092,8 @@ clearable></el-rate>
 <el-input
 v-model="item.value"
 :disabled="!RightData.allowedit"
-@change="RightFileDescChange"
+@input="RightFileDescInput"
+@change="RightFileFlushDrafts"
 type="textarea"
 :autosize="{  maxRows: 8 }"
 :placeholder="item.name"></el-input>
@@ -3163,7 +3164,8 @@ v-for="fitem in item.data"
 <el-input
 :disabled="!RightData.allowedit"
 v-model="item.value"
-@change="RightFileLinkChange"
+@input="RightFileLinkInput"
+@change="RightFileFlushDrafts"
 :placeholder="item.name">
 <!-- <template #suffix>
 <el-icon style="cursor: pointer;" class="el-input__icon"><Connection /></el-icon>
@@ -5266,7 +5268,95 @@ self.$message.error(res.msg || '删除失败');
 </script><script type="text/javascript">
 let RightFileMixin = {
 mixins:[RightTagMixin,RightColorMixin,RightFolderMixin,RightTabMixin,RightPreviewMixin],
+data(){
+return {
+RightFileSaving:null,
+RightFileDrafts:[],
+RightFileDraftTimer:null,
+RightFileUnloadHandler:null
+};
+},
+mounted(){
+this.RightFileUnloadHandler = (event) => {
+this.RightFileFlushDrafts();
+if(this.RightFileSaving){
+event.preventDefault();
+event.returnValue = '';
+}
+};
+window.addEventListener('beforeunload',this.RightFileUnloadHandler);
+},
+beforeUnmount(){
+this.RightFileFlushDrafts();
+window.removeEventListener('beforeunload',this.RightFileUnloadHandler);
+},
 methods:{
+RightFileDescInput(val){
+this.RightFileMetadataInput('desc',val);
+},
+RightFileLinkInput(val){
+this.RightFileMetadataInput('link',val);
+},
+RightFileMetadataInput(flag,val){
+const param = {
+val:val,
+rid:this.RightActiveRid.join(','),
+appid:this.DocumentAppid
+};
+const key = flag+':'+param.appid+':'+param.rid;
+const draft = this.RightFileDrafts.find(item => item.key === key);
+if(draft){
+draft.param = param;
+}else{
+this.RightFileDrafts.push({key:key,flag:flag,param:param});
+}
+++this.RightRequestId;
+clearTimeout(this.RightFileDraftTimer);
+this.RightFileDraftTimer = setTimeout(() => this.RightFileFlushDrafts(),300);
+},
+RightFileFlushDrafts(){
+clearTimeout(this.RightFileDraftTimer);
+this.RightFileDraftTimer = null;
+const drafts = this.RightFileDrafts.splice(0);
+for(const draft of drafts){
+this.RightFileSave(draft.flag,draft.param);
+}
+return this.RightFileSaving;
+},
+RightFileSave(flag,param){
+const self = this;
+const previous = this.RightFileSaving || Promise.resolve();
+const saving = previous.then(async () => {
+try{
+const {data:res} = await axios.post('<?php echo MOD_URL;?>&op=library&do=lable&operation=save&flag='+flag,param);
+if(!res || !res.success){
+self.$message.error((res && res.msg) || '保存失败');
+return false;
+}
+if(param.rid){
+const rids = param.rid.split(',');
+const rows = this.ImageDataParam.data || [];
+for(const row of rows){
+if(rids.indexOf(row.rid)>-1) row[flag] = param.val;
+}
+if(flag == 'grade'){
+for(const rid of rids){
+self.$refs.RefImageLayout.UpdateData(rid,flag,param.val);
+}
+}
+}
+return true;
+}catch(error){
+self.$message.error('保存失败');
+return false;
+}
+});
+this.RightFileSaving = saving;
+saving.then(() => {
+if(this.RightFileSaving === saving) this.RightFileSaving = null;
+});
+return saving;
+},
 async RightCoverUploadChange(uploadFile){
 let self = this;
 let fileName = uploadFile.name;
@@ -5408,11 +5498,7 @@ rid:this.RightActiveRid.join(','),
 appid:this.DocumentAppid,
 }
 }
-var res = await axios.post('<?php echo MOD_URL;?>&op=library&do=lable&operation=save&flag=desc',param);
-if(res.data.success){
-}else{
-self.$message.error(res.data.msg || '保存失败');
-}
+return this.RightFileSave('desc',param);
 },
 RightDataDescChange(val){
 let self = this;
@@ -5437,17 +5523,11 @@ fcurr.value = val;
 
 },
 async RightFileLinkChange(val){//链接修改
-var self = this;
-var res = await axios.post('<?php echo MOD_URL;?>&op=library&do=lable&operation=save&flag=link',{
+return this.RightFileSave('link',{
 val:val,
 rid:this.RightActiveRid.join(','),
 appid:this.DocumentAppid
 });
-if(res.data.success){
-
-}else{
-self.$message.error(res.data.msg || '保存失败');
-}
 },
 async RightFileTagDelete(flag,data){//标签删除
 var self = this;
@@ -5530,20 +5610,11 @@ self.$message.error(res.data.msg || '删除失败');
 }
 },
 async RightFileGradeChange(val){//评分修改
-var self = this;
-var res = await axios.post('<?php echo MOD_URL;?>&op=library&do=lable&operation=save&flag=grade',{
+return this.RightFileSave('grade',{
 val:val,
 rid:this.RightActiveRid.join(','),
 appid:this.DocumentAppid
 });
-
-if(res.data.success){
-for(var r in self.RightActiveRid){
-self.$refs.RefImageLayout.UpdateData(self.RightActiveRid[r],'grade',val);
-}
-}else{
-self.$message.error(res.data.msg || '保存失败');
-}
 },
 async RightFileLevelChange(val){//密级修改
 var self = this;
@@ -5972,6 +6043,7 @@ username:'',
 Rightallowcover:0,
 RightNameaiload:false,
 RightPostParam:null,
+RightRequestId:0,
 RightAikey:0
 }
 },
@@ -6026,6 +6098,12 @@ type:'error'
 },
 async RightGetData(){
 let self = this;
+this.RightFileFlushDrafts();
+const requestId = ++this.RightRequestId;
+if(this.RightPostParam){
+this.RightPostParam();
+this.RightPostParam = null;
+}
 let url = '';
 let param = {
 appid:this.DocumentAppid,
@@ -6050,15 +6128,18 @@ param['isrecycle'] = 1;
 }
 this.answerloading = false;
 
-if(this.RightPostParam){
-this.RightPostParam();
+// A quick return to a material must wait for its pending metadata saves.
+while(this.RightFileSaving){
+await this.RightFileSaving;
+if(requestId !== this.RightRequestId) return;
 }
 let CancelToken = axios.CancelToken;
-axios.post(url, param,{
+return axios.post(url, param,{
 cancelToken: new CancelToken(function executor(c) {
     self.RightPostParam = c;
 })
 }).then(function ({data :res}) {
+if(requestId !== self.RightRequestId) return;
                     console.log(res);
 self.RightPostParam = '';
 if(res.Aichat && res.Aichat.length>0){
@@ -6317,6 +6398,12 @@ node.data.pfname = val;
 }
 },
 RightParamClean(type){
+this.RightFileFlushDrafts();
+++this.RightRequestId;
+if(this.RightPostParam){
+this.RightPostParam();
+this.RightPostParam = null;
+}
 this.answer = '';
                 this.answerBox = false;
                 this.answerData = [];

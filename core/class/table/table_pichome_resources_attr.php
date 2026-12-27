@@ -104,7 +104,7 @@
             foreach (DB::fetch_all("select tagname from %t where tid in(%n)",array('pichome_tag',$tids)) as $v){
                 $searchval .= $v['tagname'];
             }
-            foreach (DB::fetch_all("select annotation from %t where rid =%s",array('pichome_comments',$tids)) as $v){
+            foreach (DB::fetch_all("select annotation from %t where rid =%s",array('pichome_comments',$rid)) as $v){
                 $searchval .= $v['annotation'];
             }
             parent::update($rid,array('searchval'=>$searchval));

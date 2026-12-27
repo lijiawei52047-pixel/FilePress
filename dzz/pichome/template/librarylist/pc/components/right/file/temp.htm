@@ -102,7 +102,7 @@
 				
 			<template v-for="(item,key) in RightData.filedsData">
 				<p class="marginTop title">
-					{{item.name}}
+					{{item.flag == 'desc' ? '文案内容' : item.name}}
 					<template v-if="RightActiveRid.length < 2 &&  RightData.Aikey.length>0 && RightData.Aikey[0].filedkey[item.flag]">
 						<template v-if="RightData.Aikey.length > 1  || RightData.Aikey[0].filedkey[item.flag].tpls.length>1">
 							<el-popover
@@ -188,7 +188,8 @@
 						<el-input
 							v-model="item.value"
 							:disabled="!RightData.allowedit"
-							@change="RightFileDescChange"
+							@input="RightFileDescInput"
+							@change="RightFileFlushDrafts"
 							type="textarea"
 							:autosize="{  maxRows: 8 }"
 							:placeholder="item.name"></el-input>
@@ -221,7 +222,8 @@
 						<el-input
 							:disabled="!RightData.allowedit"
 							v-model="item.value"
-							@change="RightFileLinkChange"
+							@input="RightFileLinkInput"
+							@change="RightFileFlushDrafts"
 							:placeholder="item.name">
 								<!-- <template #suffix>
 									<el-icon style="cursor: pointer;" class="el-input__icon"><Connection /></el-icon>

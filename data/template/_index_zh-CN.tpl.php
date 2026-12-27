@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:47:"D:\code\FilePress\/./dzz/crm/template/index.htm";i:1798164592;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:47:"D:\code\FilePress\/./dzz/crm/template/index.htm";i:1798212954;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -61,10 +61,12 @@ return response
 
 
 <link rel="stylesheet" href="dzz/crm/template/crm.css?v=3">
-<link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3"></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="crm-app" v-cloak>
-    <header class="crm-header">
-        <div class="crm-brand"><el-tooltip content="返回站点"><a :href="boot.home" aria-label="返回站点" class="crm-back"><el-icon><arrow-left></arrow-left></el-icon></a></el-tooltip><img src="dzz/images/app/library.png" alt="" width="28" height="28"><h1>{{ boot.finance ? '财务业务管理' : '销售 CRM' }}</h1></div>
+<link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3">
+<?php if($crmFinanceContext) { ?><link rel="stylesheet" href="dzz/finance/template/finance.css?v=4"><?php } ?></head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="crm-app" class="<?php if($crmFinanceContext) { ?>finance-shell<?php } ?>" v-cloak>
+    <finance-shell-header v-if="boot.finance" :home="boot.home" :permissions="permissions"></finance-shell-header>
+    <header v-else class="crm-header">
+        <div class="crm-brand"><el-tooltip content="返回站点"><a :href="boot.home" aria-label="返回站点" class="crm-back"><el-icon><arrow-left></arrow-left></el-icon></a></el-tooltip><img src="dzz/images/app/library.png" alt="" width="28" height="28"><h1>销售 CRM</h1></div>
         <nav><el-link href="user.php?mod=my" :underline="false">个人中心</el-link><el-link v-if="permissions.admin" href="index.php?mod=manage" :underline="false">管理工具</el-link></nav>
     </header>
     <main v-if="!boot.ready || !permissions.staff" class="crm-setup">
@@ -73,15 +75,21 @@ return response
         <el-button v-if="!boot.ready && permissions.admin" type="primary" :loading="busy" @click="install">{{ boot.upgrade ? '升级业务数据结构' : '初始化销售 CRM' }}</el-button>
         <p v-else>请联系管理员{{ !boot.ready ? '初始化模块' : '授权' }}</p>
     </main>
-    <div v-else class="crm-layout">
-        <aside class="crm-sidebar"><el-menu :default-active="view" @select="switchView"><el-menu-item v-for="item in views" :key="item.id" :index="item.id"><el-icon><component :is="item.icon"></component></el-icon><span>{{ item.name }}</span></el-menu-item></el-menu></aside>
+    <div v-else :class="boot.finance ? 'finance-layout' : 'crm-layout'">
+        <finance-shell-sidebar v-if="boot.finance" :items="financeViews" :active="financeSection" @navigate="financeNavigate"></finance-shell-sidebar>
+        <aside v-else class="crm-sidebar"><el-menu :default-active="view" @select="switchView"><el-menu-item v-for="item in views" :key="item.id" :index="item.id"><el-icon><component :is="item.icon"></component></el-icon><span>{{ item.name }}</span></el-menu-item></el-menu></aside>
         <main class="crm-content">
-            <el-select class="crm-mobile-nav" :model-value="view" @change="switchView" aria-label="销售模块"><el-option v-for="item in views" :key="item.id" :value="item.id" :label="item.name"></el-option></el-select>
-            <div class="crm-title-row"><h2>{{ viewTitle }}</h2><div class="crm-commands">
+            <finance-shell-mobile v-if="boot.finance" :items="financeViews" :active="financeSection" @navigate="financeNavigate"></finance-shell-mobile>
+            <el-select v-else class="crm-mobile-nav" :model-value="view" @change="switchView" aria-label="销售模块"><el-option v-for="item in views" :key="item.id" :value="item.id" :label="item.name"></el-option></el-select>
+            <div class="crm-title-row"><h2>{{ boot.finance && view !== 'payments' ? '供应商与采购' : viewTitle }}</h2><div class="crm-commands">
                 <el-tooltip content="刷新"><el-button circle :loading="loading" @click="refresh" aria-label="刷新"><el-icon><refresh></refresh></el-icon></el-button></el-tooltip>
                 <el-button v-if="entity" :loading="exporting" @click="exportCsv"><el-icon><download></download></el-icon>导出</el-button>
                 <el-button v-if="canCreate" type="primary" @click="openCreate"><el-icon><plus></plus></el-icon>{{ view === 'orders' ? '新建单据' : '新增' }}</el-button>
+                <el-button v-if="boot.finance && view === 'payments'" @click="financeNavigate('cashflow')"><el-icon><back></back></el-icon>收付款总台账</el-button>
             </div></div>
+            <el-tabs v-if="boot.finance && view !== 'payments'" class="finance-business-tabs" :model-value="businessTab" @tab-change="switchBusinessTab" aria-label="供应商与采购">
+                <el-tab-pane v-for="tab in businessTabs" :key="tab.id" :name="tab.id" :label="tab.name"></el-tab-pane>
+            </el-tabs>
             <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon class="crm-error"></el-alert>
             <template v-if="view === 'overview'">
                 <div class="workbench-filters">
@@ -222,7 +230,8 @@ return response
 </div>
 <script>window.FilePressCrm = <?php echo $crm_bootstrap;?>;</script>
 <script src="dzz/crm/template/workbench.js?v=3" ></script>
-<script src="dzz/crm/template/crm.js?v=3" ></script><?php output();?><?php if(debuginfo()) { ?>
+<?php if($crmFinanceContext) { ?><script src="dzz/finance/template/navigation.js?v=4" ></script><?php } ?>
+<script src="dzz/crm/template/crm.js?v=4" ></script><?php output();?><?php if(debuginfo()) { ?>
 <script type="text/javascript">
 try{
 if(console && console.log){

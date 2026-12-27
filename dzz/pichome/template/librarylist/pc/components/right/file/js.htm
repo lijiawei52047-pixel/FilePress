@@ -6,7 +6,95 @@
 <script type="text/javascript">
 	let RightFileMixin = {
 		mixins:[RightTagMixin,RightColorMixin,RightFolderMixin,RightTabMixin,RightPreviewMixin],
+		data(){
+			return {
+				RightFileSaving:null,
+				RightFileDrafts:[],
+				RightFileDraftTimer:null,
+				RightFileUnloadHandler:null
+			};
+		},
+		mounted(){
+			this.RightFileUnloadHandler = (event) => {
+				this.RightFileFlushDrafts();
+				if(this.RightFileSaving){
+					event.preventDefault();
+					event.returnValue = '';
+				}
+			};
+			window.addEventListener('beforeunload',this.RightFileUnloadHandler);
+		},
+		beforeUnmount(){
+			this.RightFileFlushDrafts();
+			window.removeEventListener('beforeunload',this.RightFileUnloadHandler);
+		},
 		methods:{
+			RightFileDescInput(val){
+				this.RightFileMetadataInput('desc',val);
+			},
+			RightFileLinkInput(val){
+				this.RightFileMetadataInput('link',val);
+			},
+			RightFileMetadataInput(flag,val){
+				const param = {
+					val:val,
+					rid:this.RightActiveRid.join(','),
+					appid:this.DocumentAppid
+				};
+				const key = flag+':'+param.appid+':'+param.rid;
+				const draft = this.RightFileDrafts.find(item => item.key === key);
+				if(draft){
+					draft.param = param;
+				}else{
+					this.RightFileDrafts.push({key:key,flag:flag,param:param});
+				}
+				++this.RightRequestId;
+				clearTimeout(this.RightFileDraftTimer);
+				this.RightFileDraftTimer = setTimeout(() => this.RightFileFlushDrafts(),300);
+			},
+			RightFileFlushDrafts(){
+				clearTimeout(this.RightFileDraftTimer);
+				this.RightFileDraftTimer = null;
+				const drafts = this.RightFileDrafts.splice(0);
+				for(const draft of drafts){
+					this.RightFileSave(draft.flag,draft.param);
+				}
+				return this.RightFileSaving;
+			},
+			RightFileSave(flag,param){
+				const self = this;
+				const previous = this.RightFileSaving || Promise.resolve();
+				const saving = previous.then(async () => {
+					try{
+						const {data:res} = await axios.post('{MOD_URL}&op=library&do=lable&operation=save&flag='+flag,param);
+						if(!res || !res.success){
+							self.$message.error((res && res.msg) || '{lang save_unsuccess}');
+							return false;
+						}
+						if(param.rid){
+							const rids = param.rid.split(',');
+							const rows = this.ImageDataParam.data || [];
+							for(const row of rows){
+								if(rids.indexOf(row.rid)>-1) row[flag] = param.val;
+							}
+							if(flag == 'grade'){
+								for(const rid of rids){
+									self.$refs.RefImageLayout.UpdateData(rid,flag,param.val);
+								}
+							}
+						}
+						return true;
+					}catch(error){
+						self.$message.error('{lang save_unsuccess}');
+						return false;
+					}
+				});
+				this.RightFileSaving = saving;
+				saving.then(() => {
+					if(this.RightFileSaving === saving) this.RightFileSaving = null;
+				});
+				return saving;
+			},
 			async RightCoverUploadChange(uploadFile){
 				let self = this;
 				let fileName = uploadFile.name;
@@ -148,11 +236,7 @@
 						appid:this.DocumentAppid,
 					}
 				}
-				var res = await axios.post('{MOD_URL}&op=library&do=lable&operation=save&flag=desc',param);
-				if(res.data.success){
-				}else{
-					self.$message.error(res.data.msg || '{lang save_unsuccess}');
-				}
+				return this.RightFileSave('desc',param);
 			},
 			RightDataDescChange(val){
 				let self = this;
@@ -177,17 +261,11 @@
 				
 			},
 			async RightFileLinkChange(val){//链接修改
-				var self = this;
-				var res = await axios.post('{MOD_URL}&op=library&do=lable&operation=save&flag=link',{
+				return this.RightFileSave('link',{
 					val:val,
 					rid:this.RightActiveRid.join(','),
 					appid:this.DocumentAppid
 				});
-				if(res.data.success){
-					
-				}else{
-					self.$message.error(res.data.msg || '{lang save_unsuccess}');
-				}
 			},
 			async RightFileTagDelete(flag,data){//标签删除
 				var self = this;
@@ -270,20 +348,11 @@
 				}
 			},
 			async RightFileGradeChange(val){//评分修改
-				var self = this;
-				var res = await axios.post('{MOD_URL}&op=library&do=lable&operation=save&flag=grade',{
+				return this.RightFileSave('grade',{
 					val:val,
 					rid:this.RightActiveRid.join(','),
 					appid:this.DocumentAppid
 				});
-				
-				if(res.data.success){
-					for(var r in self.RightActiveRid){
-						self.$refs.RefImageLayout.UpdateData(self.RightActiveRid[r],'grade',val);
-					}
-				}else{
-					self.$message.error(res.data.msg || '{lang save_unsuccess}');
-				}
 			},
 			async RightFileLevelChange(val){//密级修改
 				var self = this;

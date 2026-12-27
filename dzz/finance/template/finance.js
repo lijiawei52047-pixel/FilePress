@@ -42,6 +42,7 @@
         return result.data;
     }
     const app = Vue.createApp({
+        mixins: [window.FilePressFinanceNavigation.mixin],
         data() {
             return {
                 boot, kinds, statuses, actions, permissions: boot.permissions,
@@ -162,7 +163,7 @@
             },
             switchView(view) {
                 if (['business', 'earnings', 'payroll'].includes(view)) {
-                    window.location.href = 'index.php?mod=finance&area=' + (view === 'business' ? 'business' : 'earnings') + '&tab=' + view;
+                    window.location.href = window.FilePressFinanceNavigation.url(view);
                     return;
                 }
                 if (!this.availableViews.some(v => v.id === view)) return;

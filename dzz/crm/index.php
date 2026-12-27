@@ -134,7 +134,7 @@ try {
         }
         crm_json(array('success'=>true, 'data'=>$data));
     }
-    $navtitle = '销售 CRM';
+    $navtitle = $crmFinanceContext ? '财务管理' : '销售 CRM';
     $initial = array('ready'=>$ready, 'upgrade'=>CrmSchema::version()>0, 'csrf'=>crm_csrf(), 'today'=>date('Y-m-d'), 'home'=>$_G['siteurl'],
         'module'=>$crmFinanceContext ? 'finance' : 'crm','area'=>$crmArea,'finance'=>$crmFinanceContext,
         'permissions'=>$service ? $service->permissions() : array('uid'=>(int) $_G['uid'], 'admin'=>$admin, 'staff'=>$admin));

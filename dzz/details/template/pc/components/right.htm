@@ -109,7 +109,7 @@
 				</div>
 				<div class="thesis-wrap" v-if="imagesData.desc || parseInt(imagesData.edit)">
 					<el-text v-cloak truncated tag="b" class="tip-title" size="large" style="color: var(--el-text-color-primary);">
-                        {lang desc}</el-text>
+                        文案内容</el-text>
 					<template v-if="parseInt(imagesData.edit)">
 						<el-input v-model="imagesData.desc" @change="handleRightFieldChange('desc')" type="textarea" rows="4" placeholder="{lang desc}" :autosize="{ minRows: 2, maxRows: 20 }" style="width: 100%;"></el-input>
 					</template>

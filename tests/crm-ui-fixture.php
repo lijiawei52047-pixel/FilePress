@@ -69,6 +69,7 @@ if ($action) {
 }
 $finance = ($_GET['mod'] ?? '') === 'finance';
 $area = $_GET['area'] ?? '';
+$crmFinanceContext = $finance;
 $boot = array('ready'=>true,'upgrade'=>false,'csrf'=>'test-only','today'=>$today,'home'=>'/','module'=>$finance ? 'finance' : 'crm','area'=>$area,'finance'=>$finance,
     'permissions'=>array('uid'=>$role === 'admin' ? 1 : 2,'admin'=>$role === 'admin','staff'=>true,'finance'=>$finance,'manager'=>$manager));
 $crm_bootstrap = json_encode($boot,JSON_UNESCAPED_UNICODE);

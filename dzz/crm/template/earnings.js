@@ -9,10 +9,12 @@
         return (n < 0n ? '-' : '') + (magnitude / 100n) + '.' + String(magnitude % 100n).padStart(2, '0');
     };
     const app = Vue.createApp({
+        mixins: boot.finance ? [window.FilePressFinanceNavigation.mixin] : [],
         data() {
             return {
                 boot, permissions: boot.permissions,
-                view: new URL(window.location.href).searchParams.get('tab') === 'payroll' ? 'payroll' : 'earnings',
+                view: boot.finance && boot.permissions.admin && new URL(window.location.href).searchParams.get('tab') === 'history' ? 'history'
+                    : new URL(window.location.href).searchParams.get('tab') === 'payroll' ? 'payroll' : 'earnings',
                 month: boot.today.slice(0, 7), owner: new URL(window.location.href).searchParams.get('owner_uid') || '', people: [], report: { team: [], rows: [] }, payrolls: [],
                 dateRange: [new URL(window.location.href).searchParams.get('start') || boot.today.slice(0, 8) + '01', new URL(window.location.href).searchParams.get('end') || boot.today],
                 commission: { rows: [], totals: {}, total: 0 }, commissionPage: 1, bucket: new URL(window.location.href).searchParams.get('bucket') || '',
@@ -85,6 +87,14 @@
             },
             switchView(view) {
                 if (view === 'workspace') { window.location.href = boot.finance ? 'index.php?mod=finance' : this.workspace; return; }
+                if (!this.views.some(row => row.id === view)) return;
+                if (boot.finance) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('mod', 'finance');
+                    url.searchParams.set('area', 'earnings');
+                    url.searchParams.set('tab', view);
+                    window.history.replaceState(null, '', url);
+                }
                 this.view = view; this.refresh();
             },
             selectBucket(value) { this.bucket = value; this.commissionPage = 1; this.refresh(); },

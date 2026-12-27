@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:55:"D:\code\FilePress\/./dzz/banner/template/page/index.htm";i:1795747101;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1795747101;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/banner/template/components/index/top.htm";i:1795747101;s:68:"D:\code\FilePress\/./dzz/banner/template/components/index/bottom.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/banner/template/components/index/tip.htm";i:1795747101;s:71:"D:\code\FilePress\/./dzz/banner/template/components/index/operation.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:55:"D:\code\FilePress\/./dzz/banner/template/page/index.htm";i:1795747101;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:65:"D:\code\FilePress\/./dzz/banner/template/components/index/top.htm";i:1795747101;s:68:"D:\code\FilePress\/./dzz/banner/template/components/index/bottom.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/banner/template/components/index/tip.htm";i:1795747101;s:71:"D:\code\FilePress\/./dzz/banner/template/components/index/operation.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,7 +10,7 @@
 <meta name="description" content="<?php if(!empty($_G['setting']['metadescription'])) { echo htmlspecialchars($_G['setting']['metadescription']); ?> <?php } ?>" />
 <meta name="generator" content="oaooa" />
 <meta name="author" content="oaooa" />
-<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> www.oaooa.com" />
+<meta name="copyright" content="2012-<?php echo dgmdate(TIMESTAMP,'Y-m-d');?> 未来世界" />
 <meta name="MSSmartTagsPreventParsing" content="True" />
 <meta http-equiv="MSThemeCompatible" content="Yes" />
 <meta name="renderer" content="webkit">
@@ -68,8 +68,8 @@ return response
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
 <el-container class="page-main"><el-header class="page-header"  height="60px">
     <div class="h-left">
-        <el-link :underline="false" href="index.php?mod=manage" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
-        <el-link :underline="false" href="index.php?mod=manage"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)"><?php echo $appname?$appname:lang('appname')?></el-link>
+        <el-link :underline="false" href="<?php echo FilepressRoles::home();?>" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
+        <el-link :underline="false" href="<?php echo FilepressRoles::home();?>"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)"><?php echo $appname?$appname:lang('appname')?></el-link>
     </div>
     <div class="h-right"> 
         <el-tooltip content="切换页面配色" placement="bottom">
@@ -97,7 +97,8 @@ return response
                 <?php echo avatar_block($_G['uid']);?>            </el-avatar>
         </comavatar>
     </div>
-</el-header>        <el-main style="padding: 0px;overflow: hidden;position: relative;" v-loading="treeLoading">
+</el-header>
+        <el-main style="padding: 0px;overflow: hidden;position: relative;" v-loading="treeLoading">
             <el-scrollbar>
                 <div class="page-container">
                     <div style="padding: 16px 20px;background: var(--el-bg-color);padding-top: 0;border: var(--el-border);border-radius: 12px;">

@@ -548,17 +548,19 @@ class table_pichome_resources extends dzz_table
     public function fetch_by_rid($rid, $nolevel = 0, $contaiondel = 0,$perm=0)
     {
         global $_G;
-        $cachekey='fetch_by_rid_'.implode('_',[$rid,$nolevel,$contaiondel,$perm]);
+        if (!$resourcesdata = parent::fetch($rid)) return array();
+        if ($resourcesdata['isdelete'] > 0 && !$contaiondel) return array();
+        $attrdata = C::t('pichome_resources_attr')->fetch($rid);
+        // Detail caches depend on both rows, whose caches are updated on every save.
+        $revision = md5(serialize([$resourcesdata, $attrdata]));
+        $cachekey='fetch_by_rid_'.implode('_',[$rid,$nolevel,$contaiondel,$perm,$revision]);
 
         if($cachedata=$this->fetch_cache($cachekey)) {
             $resourcesdata = $cachedata;
             $resourcesdata['tag'] = C::t('pichome_resourcestag')->fetch_tag_by_rid($rid);
         }else{
-            if (!$resourcesdata = parent::fetch($rid)) return array();
-            if ($resourcesdata['isdelete'] > 0 && !$contaiondel) return array();
             //获取所有库分享和下载权限
             $appdata = C::t('pichome_vapp')->fetch_all_sharedownlod($resourcesdata['appid']);
-            $attrdata = C::t('pichome_resources_attr')->fetch($rid);
             if ($attrdata['desc']) $attrdata['desc'] = strip_tags($attrdata['desc']);
             $resourcesdata = array_merge($resourcesdata, $attrdata);
             if (is_numeric($resourcesdata['path'])) {

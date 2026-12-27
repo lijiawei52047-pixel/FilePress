@@ -1,18 +1,9 @@
 <!--{template common/container/pc/header_start}-->
-<link rel="stylesheet" href="{MOD_PATH}/template/finance.css?v=3">
+<link rel="stylesheet" href="{MOD_PATH}/template/finance.css?v=4">
 <link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3">
 <!--{template common/container/pc/header_end}-->
-<div id="finance-app" v-cloak>
-    <header class="finance-header">
-        <div class="finance-brand">
-            <el-tooltip content="返回站点" placement="bottom"><a :href="boot.home" class="finance-back" aria-label="返回站点"><el-icon><arrow-left></arrow-left></el-icon></a></el-tooltip>
-            <h1>{{ permissions.staff ? '财务管理' : '我的报销' }}</h1>
-        </div>
-        <div class="finance-header-actions">
-            <el-link href="user.php?mod=my" :underline="false"><el-icon><user></user></el-icon><span>个人中心</span></el-link>
-            <el-link v-if="permissions.admin" href="index.php?mod=manage" :underline="false">管理工具</el-link>
-        </div>
-    </header>
+<div id="finance-app" class="finance-shell" v-cloak>
+    <finance-shell-header :home="boot.home" :permissions="permissions"></finance-shell-header>
 
     <main v-if="!boot.ready" class="finance-setup">
         <el-icon :size="40"><coin></coin></el-icon>
@@ -22,36 +13,16 @@
     </main>
 
     <div v-else class="finance-layout">
-        <aside class="finance-sidebar">
-            <el-menu :default-active="view" @select="switchView">
-                <template v-if="permissions.staff">
-                    <el-menu-item index="overview"><el-icon><data-analysis></data-analysis></el-icon><span>财务工作台</span></el-menu-item>
-                    <el-menu-item index="cashflow"><el-icon><coin></coin></el-icon><span>收付款总台账</span></el-menu-item>
-                    <el-menu-item index="balances"><el-icon><tickets></tickets></el-icon><span>往来款明细</span></el-menu-item>
-                    <el-menu-item index="income"><el-icon><top-right></top-right></el-icon><span>收入登记</span></el-menu-item>
-                    <el-menu-item index="expense"><el-icon><bottom-left></bottom-left></el-icon><span>支出登记</span></el-menu-item>
-                    <el-menu-item index="obligations"><el-icon><switch></switch></el-icon><span>应收应付</span></el-menu-item>
-                    <el-menu-item index="reimbursement"><el-icon><tickets></tickets></el-icon><span>报销审核</span></el-menu-item>
-                    <el-menu-item index="reports"><el-icon><data-analysis></data-analysis></el-icon><span>统计与导出</span></el-menu-item>
-                    <el-menu-item index="business"><el-icon><office-building></office-building></el-icon><span>供应商与采购</span></el-menu-item>
-                    <el-menu-item index="earnings"><el-icon><trend-charts></trend-charts></el-icon><span>销售业绩与提成</span></el-menu-item>
-                    <el-menu-item index="payroll"><el-icon><wallet></wallet></el-icon><span>工资结算</span></el-menu-item>
-                </template>
-                <el-menu-item index="my"><el-icon><document></document></el-icon><span>我的报销</span></el-menu-item>
-            </el-menu>
-        </aside>
+        <finance-shell-sidebar :items="financeViews" :active="financeSection" @navigate="financeNavigate"></finance-shell-sidebar>
         <main class="finance-content">
-            <div class="finance-mobile-nav">
-                <el-select :model-value="view" @change="switchView" aria-label="财务模块">
-                    <el-option v-for="item in availableViews" :key="item.id" :label="item.name" :value="item.id"></el-option>
-                </el-select>
-            </div>
+            <finance-shell-mobile :items="financeViews" :active="financeSection" @navigate="financeNavigate"></finance-shell-mobile>
             <div class="finance-title-row">
                 <h2>{{ viewTitle }}</h2>
                 <div class="finance-command-bar">
                     <el-tooltip content="刷新" placement="bottom"><el-button circle :loading="loading" @click="refresh" aria-label="刷新"><el-icon><refresh></refresh></el-icon></el-button></el-tooltip>
                     <el-button v-if="!['roles','overview'].includes(view)" :loading="exporting" @click="exportCsv"><el-icon><download></download></el-icon>导出 CSV</el-button>
                     <el-button v-if="isList" type="primary" @click="openCreate"><el-icon><plus></plus></el-icon>{{ isReimbursement ? '新建报销' : '新增记录' }}</el-button>
+                    <el-button v-if="view === 'cashflow'" @click="navigate('payments',{},'business')"><el-icon><coin></coin></el-icon>业务收付款</el-button>
                 </div>
             </div>
             <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="finance-error"></el-alert>
@@ -261,6 +232,7 @@
     </el-drawer>
 </div>
 <script>window.FilePressFinance = $finance_bootstrap;</script>
+<script src="dzz/finance/template/navigation.js?v=4"></script>
 <script src="dzz/crm/template/workbench.js?v=3"></script>
-<script src="{MOD_PATH}/template/finance.js?v=3"></script>
+<script src="{MOD_PATH}/template/finance.js?v=4"></script>
 <!--{template common/container/pc/footer}-->
