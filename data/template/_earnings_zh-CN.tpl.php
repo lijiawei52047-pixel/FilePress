@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:50:"D:\code\FilePress\/./dzz/crm/template/earnings.htm";i:1798164684;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:4:{s:50:"D:\code\FilePress\/./dzz/crm/template/earnings.htm";i:1798212954;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -61,9 +61,11 @@ return response
 
 
 <link rel="stylesheet" href="dzz/crm/template/crm.css?v=3">
-<link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3"></head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="crm-app" v-cloak>
-    <header class="crm-header">
+<link rel="stylesheet" href="dzz/crm/template/workbench.css?v=3">
+<?php if($crmFinanceContext) { ?><link rel="stylesheet" href="dzz/finance/template/finance.css?v=4"><?php } ?></head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="crm-app" class="<?php if($crmFinanceContext) { ?>finance-shell<?php } ?>" v-cloak>
+    <finance-shell-header v-if="boot.finance" :home="boot.home" :permissions="permissions"></finance-shell-header>
+    <header v-else class="crm-header">
         <div class="crm-brand"><a :href="workspace" class="crm-back" aria-label="返回业务模块"><el-icon><arrow-left></arrow-left></el-icon></a><img src="dzz/images/app/library.png" alt="" width="28" height="28"><h1>{{ permissions.manager ? '业绩与工资' : '我的业绩与工资' }}</h1></div>
         <nav><el-link :href="workspace" :underline="false">{{ boot.finance ? '供应商与采购' : '销售 CRM' }}</el-link><el-link v-if="boot.finance" href="index.php?mod=finance" :underline="false">财务工作台</el-link><el-link href="user.php?mod=my" :underline="false">个人中心</el-link></nav>
     </header>
@@ -72,10 +74,12 @@ return response
         <el-button v-if="permissions.admin" type="primary" :loading="busy" @click="install">{{ boot.upgrade ? '升级业务数据结构' : '初始化销售业务' }}</el-button>
         <p v-else>请联系管理员升级销售业务</p>
     </main>
-    <div v-else class="crm-layout">
-        <aside class="crm-sidebar"><el-menu :default-active="view" @select="switchView"><el-menu-item v-for="item in views" :key="item.id" :index="item.id"><span>{{ item.name }}</span></el-menu-item></el-menu></aside>
+    <div v-else :class="boot.finance ? 'finance-layout' : 'crm-layout'">
+        <finance-shell-sidebar v-if="boot.finance" :items="financeViews" :active="financeSection" @navigate="financeNavigate"></finance-shell-sidebar>
+        <aside v-else class="crm-sidebar"><el-menu :default-active="view" @select="switchView"><el-menu-item v-for="item in views" :key="item.id" :index="item.id"><span>{{ item.name }}</span></el-menu-item></el-menu></aside>
         <main class="crm-content">
-            <el-select class="crm-mobile-nav" :model-value="view" @change="switchView" aria-label="业绩与工资模块"><el-option v-for="item in views" :key="item.id" :value="item.id" :label="item.name"></el-option></el-select>
+            <finance-shell-mobile v-if="boot.finance" :items="financeViews" :active="financeSection" @navigate="financeNavigate"></finance-shell-mobile>
+            <el-select v-else class="crm-mobile-nav" :model-value="view" @change="switchView" aria-label="业绩与工资模块"><el-option v-for="item in views" :key="item.id" :value="item.id" :label="item.name"></el-option></el-select>
             <div class="crm-title-row"><h2>{{ title }}</h2><div class="crm-commands">
                 <el-tooltip content="刷新"><el-button circle :loading="loading" @click="refresh" aria-label="刷新"><el-icon><refresh></refresh></el-icon></el-button></el-tooltip>
                 <el-button v-if="view !== 'history'" :loading="busy" @click="exportCsv()"><el-icon><download></download></el-icon>导出</el-button>
@@ -83,6 +87,8 @@ return response
                 <el-button v-if="boot.finance && permissions.admin && view === 'earnings'" @click="editRule"><el-icon><setting></setting></el-icon>提成规则</el-button>
                 <el-button v-if="boot.finance && view === 'payroll'" @click="editSalary"><el-icon><setting></setting></el-icon>底薪设置</el-button>
                 <el-button v-if="boot.finance && view === 'payroll'" type="primary" @click="editPayroll()"><el-icon><plus></plus></el-icon>生成工资草稿</el-button>
+                <el-button v-if="boot.finance && permissions.admin && view === 'earnings'" @click="switchView('history')">历史订单核定</el-button>
+                <el-button v-if="boot.finance && view === 'history'" @click="switchView('earnings')">返回销售业绩</el-button>
             </div></div>
             <el-alert v-if="error" :title="error" type="error" show-icon :closable="false" class="crm-error"></el-alert>
             <el-form v-if="view !== 'history'" inline class="crm-filters" @submit.prevent="refresh">
@@ -190,7 +196,8 @@ return response
     </el-dialog>
 </div>
 <script>window.FilePressCrm = <?php echo $crm_bootstrap;?>;</script>
-<script src="dzz/crm/template/earnings.js?v=3" ></script><?php output();?><?php if(debuginfo()) { ?>
+<?php if($crmFinanceContext) { ?><script src="dzz/finance/template/navigation.js?v=4" ></script><?php } ?>
+<script src="dzz/crm/template/earnings.js?v=4" ></script><?php output();?><?php if(debuginfo()) { ?>
 <script type="text/javascript">
 try{
 if(console && console.log){
