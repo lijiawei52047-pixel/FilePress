@@ -2,3 +2,5 @@ data/log/dzz_cplog.php
 data/log/dzz_loginlog.php
 data/log/dzz_ollama.php
 data/log/index.htm
+data/template/_earnings_zh-CN.tpl.php
+data/template/dzz_finance_index_zh-CN.tpl.php
