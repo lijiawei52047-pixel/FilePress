@@ -59,17 +59,20 @@ class template {
 			return false;
 		}
 	   //读取编译文件第一行
-		preg_match('/\/\*(.+?)\*\//', fgets($handle), $matches);
+		$header = fgets($handle);
+		fclose($handle);
+		preg_match('/\/\*(.+?)\*\//', $header, $matches);
 		if (!isset($matches[1])) {
             return false;
         }
 		$includeFile = unserialize($matches[1]);
-        if (!is_array($includeFile)) {
+        if (!is_array($includeFile) || !$includeFile) {
             return false;
         }
 		// 检查模板文件是否有更新
         foreach ($includeFile as $path => $time) {
-            if (is_file($path) && filemtime($path) > $time) {
+            // Copied caches may reference a different deployment's absolute paths.
+            if (!is_file($path) || filemtime($path) !== (int) $time) {
                 // 模板文件如果有更新则缓存需要更新
                 return false;
             }
