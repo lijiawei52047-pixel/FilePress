@@ -335,6 +335,12 @@
     font-weight: 700;
     margin-bottom: 0.625rem;
 }
+.detail-popup-message .block .block-item.description{
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	line-height: 1.6;
+	user-select: text;
+}
 .detail-popup-message .block .block-item.colors{
     display: -webkit-box;
     display: -webkit-flex;
