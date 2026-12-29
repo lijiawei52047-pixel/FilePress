@@ -131,8 +131,14 @@ async function swipe(page, forward) {
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(`http://127.0.0.1:${server.address().port}/index.php?mod=details#path=image-0`);
             await waitForMaterial(page, 0);
-            const openDetails = () => page.locator('.header-top > div').last().click();
-            const closeDetails = () => page.locator('.detail-popup-message .el-drawer__close-btn').click();
+            const openDetails = async () => {
+                await page.locator('.header-top > div').last().click();
+                await page.locator('.detail-popup-message').waitFor({ state: 'visible' });
+            };
+            const closeDetails = async () => {
+                await page.locator('.detail-popup-message .el-drawer__close-btn').click();
+                await page.locator('.detail-popup-message').waitFor({ state: 'hidden' });
+            };
             const description = page.locator('.detail-popup-message .description');
             await openDetails();
             await description.waitFor();
