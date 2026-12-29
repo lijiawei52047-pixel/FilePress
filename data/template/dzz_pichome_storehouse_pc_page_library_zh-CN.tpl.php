@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/page/library.htm";i:1798384553;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798387040;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:83:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/main.htm";i:1798387040;s:86:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/created.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/grade.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/right.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:9:{s:72:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/page/library.htm";i:1798517689;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798516771;s:80:"D:\code\FilePress\/./core/template/default/common/container/pc/header_return.htm";i:1797991412;s:83:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/main.htm";i:1798517689;s:86:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/created.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/grade.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/storehouse/pc/components/library/right.htm";i:1795747102;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
@@ -62,6 +62,8 @@ return response
 
 <link rel="stylesheet" href="dzz/pichome//template/storehouse/pc/assets/css/library.css?<?php echo VERHASH;?>">
 <link rel="stylesheet" href="static/scss/default/index.css?<?php echo VERHASH;?>">
+<link rel="stylesheet" href="static/css/filepress-media-mobile.css?v=1">
+<script src="static/js/filepress-media-responsive.js?v=1" ></script>
 <script type="text/javascript" src="static/js/sortable.min.js?<?php echo VERHASH;?>" ></script>
 <script type="text/javascript" src="./data/template/dzz_pichome_storehouse_pc_page_library_1a1273d25d084cc166ae2fdd8f86212e_zh-CN.js" ></script><script type="text/javascript" src="static/vue_components/OrguserSelect/index.js?<?php echo VERHASH;?>" ></script>
 <script type="text/javascript" src="./data/template/dzz_pichome_storehouse_pc_page_library_381ccb7e0f87b60d9a9218b7d36b99e8_zh-CN.js" ></script><script type="text/javascript" src="static/vue_components/locale/index.js?<?php echo VERHASH;?>" ></script>
@@ -78,11 +80,11 @@ fun.call(that, _args)
 }
 };
 </script><?php if(!empty($filepressWorkspaceUi)) { ?>
-<link rel="stylesheet" href="static/css/filepress-workspace.css?v=3">
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=4">
 <?php } ?>
 </head>
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
-<div id="dzzoffice">
+<div id="dzzoffice" class="filepress-libraries">
 <el-container class="page-main"><el-header class="page-header"  height="60px">
     <div class="h-left">
         <el-link :underline="false" href="<?php echo FilepressRoles::home();?>" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
@@ -122,6 +124,7 @@ fun.call(that, _args)
 <el-menu
 :default-active="activeName"
 mode="horizontal"
+:ellipsis="ispc"
 class="admin-tabs"
 @select="handleTabsClick">
 <el-menu-item index="list" style="width: 100px;font-size: 16px;">
@@ -146,7 +149,7 @@ v-model="keyword"
 @change="handleSearch"
 >
 </el-input>
-<div class="admin-tabs-icon">
+<div class="admin-tabs-icon" v-if="ispc">
 <el-icon :class="{'active':style=='icon'}" @click="changeStyle('icon')">
 <svg width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 6H8C6.89543 6 6 6.89543 6 8V18C6 19.1046 6.89543 20 8 20H18C19.1046 20 20 19.1046 20 18V8C20 6.89543 19.1046 6 18 6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 28H8C6.89543 28 6 28.8954 6 30V40C6 41.1046 6.89543 42 8 42H18C19.1046 42 20 41.1046 20 40V30C20 28.8954 19.1046 28 18 28Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 6H30C28.8954 6 28 6.89543 28 8V18C28 19.1046 28.8954 20 30 20H40C41.1046 20 42 19.1046 42 18V8C42 6.89543 41.1046 6 40 6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 28H30C28.8954 28 28 28.8954 28 30V40C28 41.1046 28.8954 42 30 42H40C41.1046 42 42 41.1046 42 40V30C42 28.8954 41.1046 28 40 28Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
 </el-icon>
@@ -178,7 +181,46 @@ v-if="activeName == 'list'"
 </el-dropdown>
 </div>
 </div>
-<div ><template v-if="style=='icon'">
+<div ><template v-if="!ispc">
+<div class="library-mobile-list" v-loading="Table.loading">
+<el-empty v-if="!Table.loading && !Table.data.length"></el-empty>
+<article v-for="item in Table.data" :key="item.appid" class="library-mobile-item">
+<a
+class="library-mobile-entry"
+:href="parseInt(item.isdelete)>0 ? null : '<?php echo MOD_URL;?>&op=library&do=filelist#appid='+item.appid">
+<img :src="'dzz/pichome/image/library/'+({1:'file',2:'billfish',3:'pichome'}[parseInt(item.type)] || 'eagle')+'.png'" alt="">
+<span class="library-mobile-copy">
+<strong>{{item.appname}}</strong>
+<small>文件数：{{item.filenum}}</small>
+<el-text v-if="parseInt(item.state)==-1" size="small" type="warning">更新失败</el-text>
+<el-text v-else-if="parseInt(item.state)==1" size="small" type="info">准备中</el-text>
+<el-text v-else-if="parseInt(item.state)==2" size="small" type="info">导入中 {{item.donum}} / {{item.filenum}}</el-text>
+<el-text v-else-if="parseInt(item.state)==3" size="small" type="info">校验中</el-text>
+</span>
+</a>
+<el-dropdown v-if="parseInt(item.isdelete)==0" @command="TableMoreOpertion" trigger="click">
+<el-button text circle icon="MoreFilled" title="操作" aria-label="操作"></el-button>
+<template #dropdown>
+<el-dropdown-menu>
+<el-dropdown-item icon="Setting" :command="{item:item,type:'set'}">设置</el-dropdown-item>
+<el-dropdown-item icon="Share" :command="{item:item,type:'share'}">分享</el-dropdown-item>
+<el-dropdown-item icon="Position" :command="{item:item,type:'publish'}">发布</el-dropdown-item>
+<template v-if="parseInt(item.connect)==1">
+<el-dropdown-item icon="Refresh" :command="{item:item,type:'renew'}">更新</el-dropdown-item>
+<el-dropdown-item icon="Refresh" :command="{item:item,type:'reload'}">校验更新</el-dropdown-item>
+</template>
+<el-dropdown-item icon="Delete" :command="{item:item,type:'delete'}">删除</el-dropdown-item>
+</el-dropdown-menu>
+</template>
+</el-dropdown>
+<template v-else>
+<el-button text circle icon="RefreshRight" title="恢复" aria-label="恢复" @click="RecycleOperation('recovery',item.appid)"></el-button>
+<el-button text circle type="danger" icon="Delete" title="彻底删除" aria-label="彻底删除" @click="RecycleOperation('delete',item.appid)"></el-button>
+</template>
+</article>
+</div>
+</template>
+<template v-else-if="style=='icon'">
 <ul class="wrap-content" v-loading="Table.loading">
 <li 
 v-for="item in Table.data"
@@ -511,6 +553,12 @@ this.SettingDialog.Visible = true;
 this.SettingForm.appname = data.item.appname;
 this.SettingForm.appid = data.item.appid;
                     break;
+case 'share':
+this.RightCopyUrl(data.item.url);
+break;
+case 'publish':
+this.handlePosition(data.item);
+break;
 case 'edit'://编辑
 window.location.href = MOD_URL+'&op=library&do=filelist#appid='+data.item.appid;
                     break;
@@ -839,10 +887,11 @@ large
 background
 @size-change="handleSizeChange"
 @current-change="handleCurrentChange"
-:current-page="currentPage"
+:current-page="pageset.page"
 :page-sizes="pageset.pagesizes"
 :page-size="pageset.perpage"
-layout="total, sizes, prev, pager, next"
+:layout="ispc ? 'total, sizes, prev, pager, next' : 'prev, pager, next'"
+:pager-count="ispc ? 7 : 5"
 :total="pageset.total">
 </el-pagination>
 </div>
@@ -2971,7 +3020,7 @@ this.DocumentThemeColor = 'light'
 }
 this.TableGetData();
 },
-mixins:[CreatedMixin,MainMixin,GradeMixin,RightMixin],
+mixins:[FilepressMediaResponsive,CreatedMixin,MainMixin,GradeMixin,RightMixin],
 watch:{
 DocumentThemeColor:{
 handler(newval){

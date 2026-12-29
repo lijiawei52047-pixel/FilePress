@@ -1,0 +1,266 @@
+.filepress-ui #dzzoffice.filepress-gallery .filepress-gallery-body,
+.filepress-ui #dzzoffice.filepress-gallery .filepress-gallery-content {
+    min-width: 0;
+    min-height: 0;
+}
+
+@media (max-width: 768px) {
+    .filepress-ui #dzzoffice:is(.filepress-libraries, .filepress-gallery) {
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    .filepress-ui #dzzoffice:is(.filepress-libraries, .filepress-gallery) > .el-container {
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .page-container {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: 12px !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .admin-tabs-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .admin-tabs {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        flex: none;
+        --el-menu-horizontal-height: 44px;
+        background: transparent;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .admin-tabs-action {
+        min-width: 0;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .admin-tabs-action > .el-input {
+        width: 0 !important;
+        margin: 0 !important;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-list {
+        min-height: 100px;
+        background: var(--fp-surface);
+        border-top: 1px solid var(--fp-line);
+        border-bottom: 1px solid var(--fp-line);
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-item {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 12px;
+        border-bottom: 1px solid var(--fp-line);
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-item:last-child {
+        border-bottom: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-entry {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        color: var(--fp-text);
+        text-decoration: none;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-entry > img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        flex: none;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-copy {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-copy strong {
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 22px;
+        overflow-wrap: anywhere;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-copy small {
+        color: var(--fp-muted);
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-item > .el-dropdown,
+    .filepress-ui #dzzoffice.filepress-libraries .library-mobile-item > .el-button {
+        flex: none;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header {
+        height: auto !important;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex: none;
+        isolation: isolate;
+        z-index: 10;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .h-left {
+        width: 100% !important;
+        max-width: none;
+        height: 36px;
+        padding: 0 !important;
+        flex: 1 0 100%;
+        gap: 4px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .h-left > .el-link:nth-child(2) {
+        flex: 1;
+        justify-content: flex-start;
+        font-size: 16px !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .h-center {
+        width: 0;
+        min-width: 112px;
+        flex: 1 1 120px;
+        height: 36px;
+        order: 1;
+        padding: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .headerkeyword {
+        width: 100% !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .headerkeyword .el-input__wrapper {
+        padding-left: 10px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .headerkeyword .el-input-group__append {
+        padding: 0 12px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .h-right {
+        padding: 0;
+        flex: none;
+        height: 36px;
+        order: 2;
+        gap: 0;
+        margin-left: auto;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .h-right > div {
+        margin-left: 0 !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .h-right .el-button {
+        width: 32px;
+        height: 36px;
+        margin: 0;
+        padding: 0;
+        font-size: 18px !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery #top_header .el-avatar {
+        width: 32px !important;
+        height: 32px !important;
+        --el-avatar-size: 32px;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .mobile-panel-toggle {
+        width: 36px;
+        height: 36px;
+        margin: 0;
+        flex: none;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .filepress-gallery-body {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .filepress-gallery-content {
+        width: 100%;
+        flex: 1;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery :is(.page-left, .mainRight) {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        box-sizing: border-box;
+        width: min(360px, calc(100vw - 40px)) !important;
+        max-width: calc(100vw - 40px);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        z-index: 1100;
+        box-shadow: var(--el-box-shadow);
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-left {
+        left: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .mainRight {
+        right: 0;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .page-left .left-main {
+        flex: 1;
+        min-height: 0;
+        height: auto !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .mobile-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 48px;
+        padding: 0 12px;
+        flex: none;
+        border-bottom: 1px solid var(--fp-line);
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .mobile-panel-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+        background: rgb(0 0 0 / 38%);
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .panel-resize-handle {
+        display: none !important;
+    }
+
+    .filepress-ui #dzzoffice.filepress-gallery .filepress-gallery-content > .el-header {
+        min-width: 0;
+        flex: none;
+    }
+}

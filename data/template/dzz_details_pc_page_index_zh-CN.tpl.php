@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:59:"D:\code\FilePress\/./dzz/details/template/pc/page/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798385992;s:66:"D:\code\FilePress\/./dzz/details/template/pc/components/header.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/image.htm";i:1797516221;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/right.htm";i:1798372419;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:6:{s:59:"D:\code\FilePress\/./dzz/details/template/pc/page/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798516771;s:66:"D:\code\FilePress\/./dzz/details/template/pc/components/header.htm";i:1795747101;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/image.htm";i:1797516221;s:65:"D:\code\FilePress\/./dzz/details/template/pc/components/right.htm";i:1798372419;}*/?>
 <?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
@@ -87,7 +87,7 @@ body{
 background: var(--el-bg-color);
 }
 </style><?php if(!empty($filepressWorkspaceUi)) { ?>
-<link rel="stylesheet" href="static/css/filepress-workspace.css?v=2">
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=4">
 <?php } ?>
 </head>
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">

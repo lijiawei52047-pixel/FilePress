@@ -8,6 +8,7 @@
 		methods:{
 			async CommonGetImageData(type){
 				var self = this;
+				if (!this.ispc && this.MobileClosePanel) this.MobileClosePanel();
 				self.CommonSetHash();//设置hash
 				self.ImageProps.urlparam = self.CommonSetParam();//获取提交参数
 				self.$nextTick(function(){

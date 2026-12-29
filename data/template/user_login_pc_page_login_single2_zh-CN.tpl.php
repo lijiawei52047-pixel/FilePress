@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:5:{s:66:"D:\code\FilePress\/./user/login/template/pc/page/login_single2.htm";i:1797517843;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1795747101;s:68:"D:\code\FilePress\/./user/login/template/pc/page/login_copyright.htm";i:1797483314;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:5:{s:66:"D:\code\FilePress\/./user/login/template/pc/page/login_single2.htm";i:1797517843;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798516771;s:68:"D:\code\FilePress\/./user/login/template/pc/page/login_copyright.htm";i:1797483314;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -63,8 +63,12 @@ return response
 <link rel="stylesheet" href="<?php echo MOD_PATH;?>/template/pc/assets/login_single2.css?<?php echo VERHASH;?>">
 <?php if($_G['setting']['pwdsafety']) { ?> 
 <script type="text/javascript" src="user/scripts/md5.js?<?php echo VERHASH;?>"  reload="1"></script> 
-<?php } ?> </head>
-<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?>"><div id="dzzoffice">
+<?php } ?> <?php if(!empty($filepressWorkspaceUi)) { ?>
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=4">
+<?php } ?>
+</head>
+<body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
+<div id="dzzoffice">
 <div id="wrapper_div" style="width: 100%;height:100%;  position: absolute; top: 0px; left: 0px; margin: 0px; padding: 0px; overflow: hidden;z-index:0;  font-size: 0px; background:<?php echo $_G['setting']['loginset']['bcolor']?$_G['setting']['loginset']['bcolor']:'#76838f';?>;"> 
 
 <img src="<?php echo $_G['setting']['loginset']['img']?$_G['setting']['loginset']['img']:MOD_PATH.'/template/pc/assets/login.jpg';?>" name="imgbg" id="imgbg" style="right: 0px; bottom: 0px; top: 0px; left: 0px; z-index:1;margin:0;padding:0;overflow:hidden; position: absolute;" @load="handleImgLoad(this)">

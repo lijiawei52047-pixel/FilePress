@@ -26,6 +26,12 @@ foreach (array('sales'=>'crm','finance'=>'finance','photographer'=>'pichome','no
         verify(FilepressRoles::allows($role,'dzz',$target) === ($target === $module), "$role module $target");
     }
     verify(FilepressRoles::allows($role,'user','my'),'personal account retained');
+    foreach (array('createthumb','getthumb') as $operation) {
+        verify(FilepressRoles::allows($role,'misc',$operation), "$role thumbnail operation $operation");
+    }
+    foreach (array('getinfo','convert','movespce','thumbconvertrecord','addfileafter') as $operation) {
+        verify(!FilepressRoles::allows($role,'misc',$operation), "$role unrelated worker denied $operation");
+    }
     verify(!FilepressRoles::allows($role,'admin','orguser'),'user administration denied');
     verify(!FilepressRoles::allows($role,'dzz','finance:service'),'nested route denied');
 }

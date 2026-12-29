@@ -11,6 +11,7 @@ if (!defined('IN_OAOOA')) {
 ini_set('memory_limit', -1);
 @ini_set('max_execution_time', 0);
 global $_G;
+$rid = isset($_GET['rid']) && is_string($_GET['rid']) ? trim($_GET['rid']) : '';
 $locked = true;
 $processnum = getglobal('config/thumbprocessnum') ? getglobal('config/thumbprocessnum') : 1;
 for ($i = 0; $i < $processnum; $i++) {
@@ -23,7 +24,7 @@ for ($i = 0; $i < $processnum; $i++) {
 $limit = 100;
 $start = $i * $limit;
 //dzz_process::unlock($processname);
-if ($locked && empty($_GET['rid'])) {
+if ($locked && $rid === '') {
     exit(json_encode(array('error' => '进程已被锁定请稍后再试')));
 }
 $imageCacheName = 'PICHOMETHUMBSTATUS';
@@ -81,10 +82,9 @@ if (empty($appids)) {
     exit('success');
 }
 $sql='';
-if($_GET['rid']){
+if($rid !== ''){
     dzz_process::unlock($processname);
-    $sql=" r.rid='".$_GET['rid']."'";
-    $datas = DB::fetch_all("select r.rid,r.appid,t.rid,t.sstatus,t.lstatus,t.ltimes,t.stimes,t.ltimes+t.stimes as mintimes from %t t left join %t r on t.rid = r.rid  where  $sql order by mintimes asc,r.dateline asc limit $start,$limit", array('thumb_record', 'pichome_resources'));
+    $datas = DB::fetch_all("select r.rid,r.appid,t.rid,t.sstatus,t.lstatus,t.ltimes,t.stimes,t.ltimes+t.stimes as mintimes from %t t left join %t r on t.rid = r.rid  where r.rid = %s order by mintimes asc,r.dateline asc limit $start,$limit", array('thumb_record', 'pichome_resources', $rid));
 }else {
     $datas = DB::fetch_all("select r.rid,r.appid,t.rid,t.sstatus,t.lstatus,t.ltimes,t.stimes,t.ltimes+t.stimes as mintimes
 from %t t left join %t r on t.rid = r.rid   
@@ -119,7 +119,7 @@ if ($datas) {
         } else {
             $type = getQcosExt($ext);
 
-            if (empty($type) || !isset($status[$type]) || !isset($status[$type][$metadata['bz']]) || !$status[$dzztype]['dzz::']) {
+            if (empty($thumbStatus[$type][$metadata['bz']]) && empty($thumbStatus[$dzztype]['dzz::'])) {
                 dzz_process::unlock($processname1);
                 continue;
             }

@@ -1,7 +1,9 @@
 	<div  class="h-left" style="justify-content: start;width: 240px;
     padding-right: 20px;">
 		<el-link :underline="false" href="index.php?mod=pichome&op=library" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
-		<el-link :underline="false" href="index.php?mod=pichome&op=library"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)">{{ DocumentVapp.appname }}</el-link>
+		<el-link :underline="false" href="index.php?mod=pichome&op=library" :title="DocumentVapp.appname" style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)">{{ DocumentVapp.appname }}</el-link>
+		<el-button v-if="!ispc" class="mobile-panel-toggle" text circle icon="FolderOpened" title="{lang classify}" aria-label="{lang classify}" :aria-expanded="MobilePanel==='left'" @click="MobileTogglePanel('left')"></el-button>
+		<el-button v-if="!ispc" class="mobile-panel-toggle" text circle icon="InfoFilled" title="{lang basic_information}" aria-label="{lang basic_information}" :aria-expanded="MobilePanel==='right'" @click="MobileTogglePanel('right')"></el-button>
 	</div>
 
 	<div class="h-center" style="padding-left: 0px;">

@@ -8,10 +8,10 @@
 	:hassub="hassub"
 	:filedata="filedata"
 	@dblclick="ImageDetails"
-	@click="ImageClick"
+	@click="MobileImageClick"
 	@dragselect="Imagedragselect"
 	@contextmenu="ImageContextmenu"
-	@returnparam="Imagereturnparam"
+	@returnparam="MediaImageLoaded"
 	:isborder="false"
 	:isdownbtn="false"
 	:scrollref="scrollref"
@@ -749,7 +749,8 @@
 					}
 					
 					if(!self.ImageIcon.data.length){
-						clearInterval(self.ImageIcon.time)
+						clearInterval(self.ImageIcon.time);
+						self.ImageIcon.time = '';
 					}
 				}, 12000);
 			},

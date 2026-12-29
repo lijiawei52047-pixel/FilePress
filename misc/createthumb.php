@@ -84,8 +84,6 @@ foreach ($needcreate as $v) {
     if (dzz_process::islocked($processname1, 60 * 5)) {
         continue;
     }
-    //更新当前数据获取缩略图执行次数和时间
-    C::t('thumb_record')->update($v, array('stimes' => ($thumbrecorddata[$v]['stimes'] ? $thumbrecorddata[$v]['stimes'] : 0) + 1, 'sdateline' => TIMESTAMP));
     $thumbsign = 'small';
     $metadata = IO::getMeta($v);
     $ext = $metadata['ext'];
@@ -98,18 +96,20 @@ foreach ($needcreate as $v) {
         }
     } elseif ($metadata['bz'] == 'dzz::') {
         //判断是否符合本地存储生成规则后缀
-        if (!isset($status[$dzztype][$metadata['bz']]) || !$status[$dzztype][$metadata['bz']]) {
+        if (empty($thumbStatus[$dzztype][$metadata['bz']])) {
             dzz_process::unlock($processname1);
             continue;
         }
     } else {
         $type = getQcosExt($ext);
-        if (!(isset($status[$dzztype][$metadata['bz']]) && $status[$type][$metadata['bz']]) && !$status[$dzztype]['dzz::']) {
+        if (empty($thumbStatus[$type][$metadata['bz']]) && empty($thumbStatus[$dzztype]['dzz::'])) {
             dzz_process::unlock($processname1);
             continue;
         }
     }
-    //调用系统获取缩略图,暂时改为不直接触发生成
+    //更新当前数据获取缩略图执行次数和时间
+    C::t('thumb_record')->update($v, array('stimes' => (isset($thumbrecorddata[$v]['stimes']) ? intval($thumbrecorddata[$v]['stimes']) : 0) + 1, 'sdateline' => TIMESTAMP));
+    //调用系统获取缩略图
     $returnurl = IO::getThumb($v, $thumbsign, 0, 1, 1);
     dzz_process::unlock($processname1);
 
@@ -118,8 +118,8 @@ function getDzzExt($ext){
     global $_G;
     $type = '';
     $app = C::t('app_market')->fetch_by_identifier('onlyoffice_view', 'dzz');
-    $onlyofficedata = unserialize($app['extra']);
-    $docext = explode(',', $onlyofficedata['exts']);
+    $onlyofficedata = !empty($app['extra']) ? unserialize($app['extra']) : array();
+    $docext = !empty($onlyofficedata['exts']) ? explode(',', $onlyofficedata['exts']) : array();
     $gdlimitext = explode(',',$_G['config']['gdgetcolorextlimit']);
     $imgicklimitext = explode(',',$_G['config']['imageickallowextlimit']);
     if(getglobal('setting/imagelib')){

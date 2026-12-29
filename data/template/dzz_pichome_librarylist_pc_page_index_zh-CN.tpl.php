@@ -1,4 +1,4 @@
-<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:41:{s:71:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/page/index.htm";i:1798385992;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798385992;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/index.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/right.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/rightBtn.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/index.htm";i:1795747102;s:80:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tag.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroup.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/file.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/image.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/upload.htm";i:1797932632;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/index.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/temp.htm";i:1798372015;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chat.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/temp.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/temp.htm";i:1795747102;s:94:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Aikeys.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/folder/temp.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/other/temp.htm";i:1797991541;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/Jsindex.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroupjs.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Jsindex.htm";i:1798370692;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/js.htm";i:1798371598;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/js.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/js.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/js.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/js.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chatJs.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/AikeysJs.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/screen/Jsindex.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/common.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/contextmenu.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploaddzz.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadQCOS.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadALIOSS.htm";i:1797932632;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
+<?php if(!defined('IN_OAOOA')) exit('Access Denied'); /*a:41:{s:71:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/page/index.htm";i:1798517689;s:79:"D:\code\FilePress\/./core/template/default/common/container/pc/header_start.htm";i:1797483383;s:77:"D:\code\FilePress\/./core/template/default/common/container/pc/header_end.htm";i:1798516771;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/index.htm";i:1798517689;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/right.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/header/rightBtn.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/index.htm";i:1798517689;s:80:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tag.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroup.htm";i:1795747102;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/file.htm";i:1795747102;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/image.htm";i:1798517689;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/upload.htm";i:1797932632;s:83:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/index.htm";i:1798517689;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/temp.htm";i:1798372015;s:82:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chat.htm";i:1795747102;s:93:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/temp.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/temp.htm";i:1795747102;s:94:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/temp.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/temp.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Aikeys.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/folder/temp.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/other/temp.htm";i:1797991541;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/Jsindex.htm";i:1798518127;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/left/tabgroupjs.htm";i:1795747102;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/Jsindex.htm";i:1798370692;s:85:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/js.htm";i:1798371598;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tag/js.htm";i:1795747102;s:91:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/color/js.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/folder/js.htm";i:1795747102;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/tab/js.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/file/view/js.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/chatJs.htm";i:1795747102;s:86:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/right/AikeysJs.htm";i:1795747102;s:92:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/screen/Jsindex.htm";i:1795747102;s:84:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/common.htm";i:1798517689;s:89:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/contextmenu.htm";i:1795747102;s:87:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploaddzz.htm";i:1795747102;s:88:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadQCOS.htm";i:1795747102;s:90:"D:\code\FilePress\/./dzz/pichome/template/librarylist/pc/components/index/uploadALIOSS.htm";i:1797932632;s:73:"D:\code\FilePress\/./core/template/default/common/container/pc/footer.htm";i:1795747101;}*/?>
 <?php $filepressWorkspaceUi = true;?><!DOCTYPE html>
 <html>
 <head>
@@ -72,6 +72,8 @@ return response
 <link rel="stylesheet" type="text/css" href="dzz/pichome/template/librarylist/pc/assets/css/index.css?<?php echo VERHASH;?>"/>
 <link rel="stylesheet" type="text/css" href="dzz/pichome/template/librarylist/pc/assets/css/files.css?<?php echo VERHASH;?>"/>
 <link rel="stylesheet" type="text/css" href="static/scss/layout.css?<?php echo VERHASH;?>"/>
+<link rel="stylesheet" href="static/css/filepress-media-mobile.css?v=1">
+<script src="static/js/filepress-media-responsive.js?v=1" ></script>
 <script type="text/javascript" src="./data/template/dzz_pichome_librarylist_pc_page_index_381ccb7e0f87b60d9a9218b7d36b99e8_zh-CN.js" ></script><script type="text/javascript" src="static/vue_components/locale/index.js?<?php echo VERHASH;?>" ></script>
 <script type="text/javascript" src="dzz/pichome/template/librarylist/pc/assets/js/marked.min.js?<?php echo VERHASH;?>" ></script>
 <script type="text/javascript" src="dzz/pichome/template/librarylist/pc/assets/js/marked.min.js?<?php echo VERHASH;?>" ></script>
@@ -83,7 +85,7 @@ return response
 z-index: 9000 !important;
 }
 </style><?php if(!empty($filepressWorkspaceUi)) { ?>
-<link rel="stylesheet" href="static/css/filepress-workspace.css?v=2">
+<link rel="stylesheet" href="static/css/filepress-workspace.css?v=4">
 <?php } ?>
 </head>
 <body class="<?php echo !empty($ismobile)?('mobile '.$ismobile):''?><?php if(!empty($filepressWorkspaceUi)) { ?> filepress-ui<?php } ?>">
@@ -93,6 +95,8 @@ z-index: 9000 !important;
     padding-right: 20px;">
 <el-link :underline="false" href="index.php?mod=pichome&amp;op=library" style="margin-right: 8px;"><el-icon style="color: var(--el-text-color-primary);"><Arrow-Left-Bold /></el-icon></el-link>
 <el-link :underline="false" href="index.php?mod=pichome&amp;op=library"  style="color:var(--el-text-color-primary);font-size:var(--el-font-size-large)">{{ DocumentVapp.appname }}</el-link>
+<el-button v-if="!ispc" class="mobile-panel-toggle" text circle icon="FolderOpened" title="分类" aria-label="分类" :aria-expanded="MobilePanel==='left'" @click="MobileTogglePanel('left')"></el-button>
+<el-button v-if="!ispc" class="mobile-panel-toggle" text circle icon="InfoFilled" title="基本资料" aria-label="基本资料" :aria-expanded="MobilePanel==='right'" @click="MobileTogglePanel('right')"></el-button>
 </div>
 
 <div class="h-center" style="padding-left: 0px;">
@@ -529,9 +533,15 @@ self.CommonGetImageData();
 },
 }
 };
-</script></el-header>
-<el-container>
-<el-aside class="page-left" :width="LeftWidth+'px'" v-show="HeaderRightBtnShow.column.indexOf('left')>-1"><div class="left-main" style="height: calc(100% - 40px);">
+</script>
+</el-header>
+<el-container class="filepress-gallery-body">
+<div v-if="!ispc && MobilePanel" class="mobile-panel-backdrop" @click="MobileClosePanel"></div>
+<el-aside class="page-left" :width="LeftWidth+'px'" v-show="ispc ? HeaderRightBtnShow.column.indexOf('left')>-1 : MobilePanel==='left'">
+<div v-if="!ispc" class="mobile-panel-header">
+<span>分类</span>
+<el-button text circle icon="Close" aria-label="关闭" @click="MobileClosePanel"></el-button>
+</div><div class="left-main" style="height: calc(100% - 40px);">
 <el-scrollbar @scroll="DocumentHideAllPop">
 <ul class="el-menu el-menu--vertical">
 <li 
@@ -910,12 +920,14 @@ v-if="LeftTreeDialogAdd.langkey"
 </el-dialog>
 
 <div 
+class="panel-resize-handle"
 @mousedown.prevent="LeftdragControllerDiv"
 :style="{position: 'absolute',height: '100%',width: '4px',top: '0',left: LeftWidth-2+'px',cursor: 'col-resize','z-index': 100}" 
 ref="leftResize" 
 id="leftResize"></div>
-<div v-if="DocumentOverlay.left" class="el-overlay dzz-overlay" style="z-index: 1001;background: transparent;"></div></el-aside>
-<el-container>
+<div v-if="DocumentOverlay.left" class="el-overlay dzz-overlay" style="z-index: 1001;background: transparent;"></div>
+</el-aside>
+<el-container class="filepress-gallery-content">
 <el-header v-show="Screenshow" height="50px" style="padding: 0px 8px;padding-bottom: 4px;position: relative;">
 <dzz-screen
 ref="ScreenBoxRef"
@@ -1184,7 +1196,7 @@ url="<?php echo MOD_URL;?>&op=library&do=filelist&operation=filelist"
 :hassub="hassub"
 :filedata="filedata"
 @dblclick="ImageDetails"
-@click="ImageClick"
+@click="MobileImageClick"
 @dragselect="Imagedragselect"
 @contextmenu="ImageContextmenu"
 @returnparam="Imagereturnparam"
@@ -1925,7 +1937,8 @@ self.$refs.RefImageLayout.UpdateData(key,'icondata',element);
 }
 
 if(!self.ImageIcon.data.length){
-clearInterval(self.ImageIcon.time)
+clearInterval(self.ImageIcon.time);
+self.ImageIcon.time = '';
 }
 }, 12000);
 },
@@ -1934,7 +1947,8 @@ mounted(){
 var self = this;
 }
 };
-</script><div class="right-toolbar">
+</script>
+<div class="right-toolbar">
 <template v-if="DocumentVapp.type == 3 && LeftCurrenType!='recycle'">
 
 <el-popover
@@ -2713,7 +2727,11 @@ break;
 <div v-if="DocumentOverlay.main" class="el-overlay dzz-overlay" style="z-index: 1001;background: transparent;"></div>
 </el-main>
 </el-container>
-<el-aside class="mainRight" style="overflow: hidden;" :width="RightWidth+'px'"  v-show="HeaderRightBtnShow.column.indexOf('right')>-1"><template v-if="RightType == 'file'"><div class="answer-box-top" v-if="answerBox">
+<el-aside class="mainRight" style="overflow: hidden;" :width="RightWidth+'px'" v-show="ispc ? HeaderRightBtnShow.column.indexOf('right')>-1 : MobilePanel==='right'">
+<div v-if="!ispc" class="mobile-panel-header">
+<span>基本资料</span>
+<el-button text circle icon="Close" aria-label="关闭" @click="MobileClosePanel"></el-button>
+</div><template v-if="RightType == 'file'"><div class="answer-box-top" v-if="answerBox">
 <el-popconfirm title="该操作无法恢复，确定清空聊天记录？"  @confirm="answersdeleteMessage" width="200">
 <template #reference>
 <el-text>
@@ -3749,11 +3767,13 @@ model-value="全部"></el-input>
 </template>
 
 <div 
+class="panel-resize-handle"
 v-show="HeaderRightBtnShow.column.indexOf('right')>-1" 
 @mousedown.prevent="RightdragControllerDiv"
 :style="{position: 'absolute',height: '100%',width: '4px',top: '0',right: RightWidth-2+'px',cursor: 'col-resize','z-index': 100}"></div>
 
-<div v-if="DocumentOverlay.right" class="el-overlay dzz-overlay" style="z-index: 1001;background: transparent;"></div></el-aside>
+<div v-if="DocumentOverlay.right" class="el-overlay dzz-overlay" style="z-index: 1001;background: transparent;"></div>
+</el-aside>
 
 </el-container>
 
@@ -4132,6 +4152,7 @@ value:val
 },
 LeftClick(type){
 var self = this;
+if (!this.ispc && this.MobileClosePanel) this.MobileClosePanel();
 if(this.LeftCurrenType == type) return false;
 <?php if($_GET['do'] == 'tags' ||  $_GET['do'] == 'member') { ?>
 if(type == 'tags' || type == 'member'){
@@ -4189,6 +4210,7 @@ self.$refs.LeftTreeRef.setCurrentKey(this.LeftTree.Currentkey)
 if(node.isRename){
 return false;
 }
+if (!this.ispc && this.MobileClosePanel) this.MobileClosePanel();
 <?php if($_GET['do'] == 'tags' ||  $_GET['do'] == 'member') { ?>
 window.location.href = MOD_URL+`&op=library&do=filelist#appid=${this.DocumentAppid}&fid=${node.fid}`;
 <?php } else { ?>
@@ -6538,6 +6560,7 @@ PostParam:'',
 methods:{
 async CommonGetImageData(type){
 var self = this;
+if (!this.ispc && this.MobileClosePanel) this.MobileClosePanel();
 self.CommonSetHash();//设置hash
 self.ImageProps.urlparam = self.CommonSetParam();//获取提交参数
 self.$nextTick(function(){
@@ -7298,7 +7321,6 @@ OpenDetailType:'new',
 scrollref:null,
 DocumentThemeColor:'',//dark
 DocumentVapp:{appname:'',type:0},
-ispc:true,
 main_scrollbar_loading:false
 }
 },
@@ -7335,7 +7357,7 @@ this.Screenshow = false;
 <?php } ?>
 },
 
-mixins:[leftMixins,HeaderMixins,ScreenMixin,CommonMixin,MixinImage,UploaderMinxins,RightMixin,MainMixins,FileMixins,Upload<?php echo $_G['setting']['defaultspacesetting']['bz'];?>Minxins,ShareAddDialogMixin],
+mixins:[FilepressMediaResponsive,leftMixins,HeaderMixins,ScreenMixin,CommonMixin,MixinImage,UploaderMinxins,RightMixin,MainMixins,FileMixins,Upload<?php echo $_G['setting']['defaultspacesetting']['bz'];?>Minxins,ShareAddDialogMixin],
 
 methods:{
 DocumentPageContentNotChecked(){
@@ -7458,14 +7480,6 @@ self.$refs.cameraPopover.hide();
 
 
 },
-handleIsPc(){
-                let innerWidth = window.innerWidth;
-                if(innerWidth > 768){
-                    this.ispc = true;
-                }else{
-                    this.ispc = false;
-                }
-            },
 handleDocumentOverlay(status,type){
 for (const key in this.DocumentOverlay) {
 this.DocumentOverlay[key] = status;
@@ -7488,9 +7502,6 @@ this.CommonInit();
 <?php } ?>
 // 
 this.scrollref = self.$refs.MainscrollbarRef;
-window.onresize = function(){
-self.DocumentResize += 1;
-};
 
 const dropArea = document.querySelector('.dzz-container');
 dropArea.addEventListener("drop", self.ImageUploadDropEvent, false);

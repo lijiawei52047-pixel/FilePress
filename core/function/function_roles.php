@@ -97,6 +97,7 @@ final class FilepressRoles
                 'lostpasswd','getpasswd','clearcookies','switchstatus','activate','regverify'), true);
         }
         if ($script === 'misc') {
+            if (in_array($mod, array('createthumb','getthumb'), true)) return true;
             return $role === 'photographer' && in_array($mod, array('seccode','seluser','download'), true);
         }
         if ($script !== 'dzz') return false;

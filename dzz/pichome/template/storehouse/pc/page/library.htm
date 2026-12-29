@@ -2,6 +2,8 @@
 <!--{template common/container/pc/header_start}-->
 <link rel="stylesheet" href="dzz/pichome//template/storehouse/pc/assets/css/library.css?{VERHASH}">
 <link rel="stylesheet" href="static/scss/default/index.css?{VERHASH}">
+<link rel="stylesheet" href="static/css/filepress-media-mobile.css?v=1">
+<script src="static/js/filepress-media-responsive.js?v=1"></script>
 <script type="text/javascript" src="static/js/sortable.min.js?{VERHASH}"></script>
 <script type="text/javascript" src="static/vue_components/OrguserSelect/index.js?{VERHASH}"></script>
 <script type="text/javascript" src="static/vue_components/locale/index.js?{VERHASH}"></script>
@@ -20,7 +22,7 @@
 </script>
 
 <!--{template common/container/pc/header_end}-->
-<div id="dzzoffice">
+<div id="dzzoffice" class="filepress-libraries">
 	<el-container class="page-main">
 		<!--{template common/container/pc/header_return}-->
 		<el-main style="overflow: hidden;position: relative;padding: 0;">
@@ -30,6 +32,7 @@
 						<el-menu
 							:default-active="activeName"
 							mode="horizontal"
+							:ellipsis="ispc"
 							class="admin-tabs"
 							@select="handleTabsClick">
 							<el-menu-item index="list" style="width: 100px;font-size: 16px;">
@@ -54,7 +57,7 @@
 									@change="handleSearch"
 							>
 							</el-input>
-							<div class="admin-tabs-icon">
+							<div class="admin-tabs-icon" v-if="ispc">
 								<el-icon :class="{'active':style=='icon'}" @click="changeStyle('icon')">
 									<svg width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 6H8C6.89543 6 6 6.89543 6 8V18C6 19.1046 6.89543 20 8 20H18C19.1046 20 20 19.1046 20 18V8C20 6.89543 19.1046 6 18 6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M18 28H8C6.89543 28 6 28.8954 6 30V40C6 41.1046 6.89543 42 8 42H18C19.1046 42 20 41.1046 20 40V30C20 28.8954 19.1046 28 18 28Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 6H30C28.8954 6 28 6.89543 28 8V18C28 19.1046 28.8954 20 30 20H40C41.1046 20 42 19.1046 42 18V8C42 6.89543 41.1046 6 40 6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M40 28H30C28.8954 28 28 28.8954 28 30V40C28 41.1046 28.8954 42 30 42H40C41.1046 42 42 41.1046 42 40V30C42 28.8954 41.1046 28 40 28Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
 								</el-icon>
@@ -95,10 +98,11 @@
 								background
 								@size-change="handleSizeChange"
 								@current-change="handleCurrentChange"
-								:current-page="currentPage"
+								:current-page="pageset.page"
 								:page-sizes="pageset.pagesizes"
 								:page-size="pageset.perpage"
-								layout="total, sizes, prev, pager, next"
+								:layout="ispc ? 'total, sizes, prev, pager, next' : 'prev, pager, next'"
+								:pager-count="ispc ? 7 : 5"
 								:total="pageset.total">
 						</el-pagination>
 					</div>
@@ -155,7 +159,7 @@
 			}
 			this.TableGetData();
 		},
-		mixins:[CreatedMixin,MainMixin,GradeMixin,RightMixin],
+		mixins:[FilepressMediaResponsive,CreatedMixin,MainMixin,GradeMixin,RightMixin],
 		watch:{
 			DocumentThemeColor:{
 				handler(newval){

@@ -1,4 +1,43 @@
-<template v-if="style=='icon'">
+<template v-if="!ispc">
+	<div class="library-mobile-list" v-loading="Table.loading">
+		<el-empty v-if="!Table.loading && !Table.data.length"></el-empty>
+		<article v-for="item in Table.data" :key="item.appid" class="library-mobile-item">
+			<a
+				class="library-mobile-entry"
+				:href="parseInt(item.isdelete)>0 ? null : '{MOD_URL}&op=library&do=filelist#appid='+item.appid">
+				<img :src="'dzz/pichome/image/library/'+({1:'file',2:'billfish',3:'pichome'}[parseInt(item.type)] || 'eagle')+'.png'" alt="">
+				<span class="library-mobile-copy">
+					<strong>{{item.appname}}</strong>
+					<small>{lang filenum}：{{item.filenum}}</small>
+					<el-text v-if="parseInt(item.state)==-1" size="small" type="warning">{lang library_state_-1}</el-text>
+					<el-text v-else-if="parseInt(item.state)==1" size="small" type="info">{lang library_state_1}</el-text>
+					<el-text v-else-if="parseInt(item.state)==2" size="small" type="info">{lang library_state_2} {{item.donum}} / {{item.filenum}}</el-text>
+					<el-text v-else-if="parseInt(item.state)==3" size="small" type="info">{lang library_state_3}</el-text>
+				</span>
+			</a>
+			<el-dropdown v-if="parseInt(item.isdelete)==0" @command="TableMoreOpertion" trigger="click">
+				<el-button text circle icon="MoreFilled" title="{lang operation}" aria-label="{lang operation}"></el-button>
+				<template #dropdown>
+					<el-dropdown-menu>
+						<el-dropdown-item icon="Setting" :command="{item:item,type:'set'}">{lang setting}</el-dropdown-item>
+						<el-dropdown-item icon="Share" :command="{item:item,type:'share'}">{lang share}</el-dropdown-item>
+						<el-dropdown-item icon="Position" :command="{item:item,type:'publish'}">{lang publish}</el-dropdown-item>
+						<template v-if="parseInt(item.connect)==1">
+							<el-dropdown-item icon="Refresh" :command="{item:item,type:'renew'}">{lang update}</el-dropdown-item>
+							<el-dropdown-item icon="Refresh" :command="{item:item,type:'reload'}">{lang validation_updates}</el-dropdown-item>
+						</template>
+						<el-dropdown-item icon="Delete" :command="{item:item,type:'delete'}">{lang delete}</el-dropdown-item>
+					</el-dropdown-menu>
+				</template>
+			</el-dropdown>
+			<template v-else>
+				<el-button text circle icon="RefreshRight" title="{lang recovery}" aria-label="{lang recovery}" @click="RecycleOperation('recovery',item.appid)"></el-button>
+				<el-button text circle type="danger" icon="Delete" title="{lang completely_delete}" aria-label="{lang completely_delete}" @click="RecycleOperation('delete',item.appid)"></el-button>
+			</template>
+		</article>
+	</div>
+</template>
+<template v-else-if="style=='icon'">
 	<ul class="wrap-content" v-loading="Table.loading">
 		<li 
 			v-for="item in Table.data"
@@ -331,6 +370,12 @@
 						this.SettingForm.appname = data.item.appname;
 						this.SettingForm.appid = data.item.appid;
                     break;
+					case 'share':
+						this.RightCopyUrl(data.item.url);
+					break;
+					case 'publish':
+						this.handlePosition(data.item);
+					break;
 					case 'edit'://编辑
 						window.location.href = MOD_URL+'&op=library&do=filelist#appid='+data.item.appid;
                     break;

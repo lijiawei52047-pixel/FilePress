@@ -42,6 +42,21 @@ const path = require('node:path');
                 assert.equal(response.status, own ? 200 : 403, `${role}: POST ${url}`);
                 checks++;
             }
+            for (const mod of ['createthumb', 'getthumb']) {
+                for (const method of ['GET', 'POST']) {
+                    const response = await request(`/misc.php?mod=${mod}`, role, {
+                        method, headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    assert.equal(response.status, 200, `${role}: ${method} ${mod}`);
+                    assert.equal((await response.json()).success, true);
+                    checks++;
+                }
+            }
+            for (const mod of ['getinfo', 'convert', 'addfileafter', 'thumbconvertrecord']) {
+                const response = await request(`/misc.php?mod=${mod}`, role, { method: 'POST' });
+                assert.equal(response.status, 403, `${role}: unrelated worker ${mod}`);
+                checks++;
+            }
             const home = await request('/', role);
             assert.equal(home.status, 302);
             assert.ok(home.headers.get('location').includes(module ? `mod=${module}` : 'user.php?mod=my'));

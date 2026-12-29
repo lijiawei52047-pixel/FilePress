@@ -325,6 +325,7 @@
 			},
 			LeftClick(type){
 				var self = this;
+				if (!this.ispc && this.MobileClosePanel) this.MobileClosePanel();
 				if(this.LeftCurrenType == type) return false;
 				<!--{if $_GET['do'] == 'tags' ||  $_GET['do'] == 'member'}-->
 				if(type == 'tags' || type == 'member'){
@@ -382,6 +383,7 @@
 				if(node.isRename){
 					return false;
 				}
+				if (!this.ispc && this.MobileClosePanel) this.MobileClosePanel();
 				<!--{if $_GET['do'] == 'tags' ||  $_GET['do'] == 'member'}-->
 				window.location.href = MOD_URL+`&op=library&do=filelist#appid=${this.DocumentAppid}&fid=${node.fid}`;
 				<!--{else}-->

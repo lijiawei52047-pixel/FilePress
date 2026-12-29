@@ -14,6 +14,8 @@
 <link rel="stylesheet" type="text/css" href="dzz/pichome/template/librarylist/pc/assets/css/index.css?{VERHASH}"/>
 <link rel="stylesheet" type="text/css" href="dzz/pichome/template/librarylist/pc/assets/css/files.css?{VERHASH}"/>
 <link rel="stylesheet" type="text/css" href="static/scss/layout.css?{VERHASH}"/>
+<link rel="stylesheet" href="static/css/filepress-media-mobile.css?v=1">
+<script src="static/js/filepress-media-responsive.js?v=1"></script>
 <script type="text/javascript" src="static/vue_components/locale/index.js?{VERHASH}"></script>
 <script type="text/javascript" src="dzz/pichome/template/librarylist/pc/assets/js/marked.min.js?{VERHASH}"></script>
 <script type="text/javascript" src="dzz/pichome/template/librarylist/pc/assets/js/marked.min.js?{VERHASH}"></script>
@@ -32,11 +34,16 @@
 		<el-header class="page-header" id="top_header" height="60px">
 			<!--{template librarylist/pc/components/index/header/index}-->
 		</el-header>
-		<el-container>
-			<el-aside class="page-left" :width="LeftWidth+'px'" v-show="HeaderRightBtnShow.column.indexOf('left')>-1">
+		<el-container class="filepress-gallery-body">
+			<div v-if="!ispc && MobilePanel" class="mobile-panel-backdrop" @click="MobileClosePanel"></div>
+			<el-aside class="page-left" :width="LeftWidth+'px'" v-show="ispc ? HeaderRightBtnShow.column.indexOf('left')>-1 : MobilePanel==='left'">
+				<div v-if="!ispc" class="mobile-panel-header">
+					<span>{lang classify}</span>
+					<el-button text circle icon="Close" aria-label="{lang close}" @click="MobileClosePanel"></el-button>
+				</div>
 				<!--{template librarylist/pc/components/left/index}-->
 			</el-aside>
-			<el-container>
+			<el-container class="filepress-gallery-content">
 				<el-header v-show="Screenshow" height="50px" style="padding: 0px 8px;padding-bottom: 4px;position: relative;">
 					<dzz-screen
 						ref="ScreenBoxRef"
@@ -72,7 +79,11 @@
 					<div v-if="DocumentOverlay.main" class="el-overlay dzz-overlay" style="z-index: 1001;background: transparent;"></div>
 				</el-main>
 			</el-container>
-			<el-aside class="mainRight" style="overflow: hidden;" :width="RightWidth+'px'"  v-show="HeaderRightBtnShow.column.indexOf('right')>-1">
+			<el-aside class="mainRight" style="overflow: hidden;" :width="RightWidth+'px'" v-show="ispc ? HeaderRightBtnShow.column.indexOf('right')>-1 : MobilePanel==='right'">
+				<div v-if="!ispc" class="mobile-panel-header">
+					<span>{lang basic_information}</span>
+					<el-button text circle icon="Close" aria-label="{lang close}" @click="MobileClosePanel"></el-button>
+				</div>
 				<!--{template librarylist/pc/components/right/index}-->
 			</el-aside>
 			
@@ -122,7 +133,6 @@
 				scrollref:null,
 				DocumentThemeColor:'',//dark
 				DocumentVapp:{appname:'',type:0},
-				ispc:true,
 				main_scrollbar_loading:false
 			}
 		},
@@ -159,7 +169,7 @@
 			<!--{/if}-->
 		},
 		
-		mixins:[leftMixins,HeaderMixins,ScreenMixin,CommonMixin,MixinImage,UploaderMinxins,RightMixin,MainMixins,FileMixins,Upload{$_G['setting']['defaultspacesetting']['bz']}Minxins,ShareAddDialogMixin],
+		mixins:[FilepressMediaResponsive,leftMixins,HeaderMixins,ScreenMixin,CommonMixin,MixinImage,UploaderMinxins,RightMixin,MainMixins,FileMixins,Upload{$_G['setting']['defaultspacesetting']['bz']}Minxins,ShareAddDialogMixin],
 		
 		methods:{
 			DocumentPageContentNotChecked(){
@@ -282,14 +292,6 @@
 				
 				
 			},
-			handleIsPc(){
-                let innerWidth = window.innerWidth;
-                if(innerWidth > 768){
-                    this.ispc = true;
-                }else{
-                    this.ispc = false;
-                }
-            },
 			handleDocumentOverlay(status,type){
 				for (const key in this.DocumentOverlay) {
 					this.DocumentOverlay[key] = status;
@@ -313,9 +315,6 @@
 			<!--{/if}-->
 						// 
 			this.scrollref = self.$refs.MainscrollbarRef;
-			window.onresize = function(){
-				self.DocumentResize += 1;
-			};
 
 			const dropArea = document.querySelector('.dzz-container');
 			dropArea.addEventListener("drop", self.ImageUploadDropEvent, false);
