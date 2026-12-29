@@ -4,3 +4,31 @@ data/log/dzz_ollama.php
 data/log/index.htm
 data/template/_earnings_zh-CN.tpl.php
 data/template/dzz_finance_index_zh-CN.tpl.php
+
+# Runtime files and local configuration
+/data/template/**
+/data/log/**
+/data/cache/cache_*.php
+/data/cache/tags.php
+/data/lock/*.lock
+/data/sendmail.lock
+/data/attachment/dzz/**
+/data/attachment/pichomethumb/**
+/data/attachment/cache/**
+/data/attachment/imgcache/**
+/data/attachment/qrcode/**
+/data/avatar/[0-9][0-9][0-9]/**
+/data/avatar/????????????????????????????????.*
+/data/backup/**
+/data/backup_*/**
+/config/config.php
+Thumbs.db
+.DS_Store
+/.idea/workspace.xml
+
+# Preserve directory protection files
+!/data/**/
+!/data/**/index.htm
+!/data/**/index.html
+!/data/**/.htaccess
+!/data/**/.gitkeep

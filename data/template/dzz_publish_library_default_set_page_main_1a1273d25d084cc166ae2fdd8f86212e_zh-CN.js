@@ -1,1 +1,0 @@
-if(!__lang){var __lang={};}__lang.please_choose="\u8bf7\u9009\u62e9";__lang.anyone="\u4efb\u4f55\u4eba";
