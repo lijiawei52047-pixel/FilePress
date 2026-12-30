@@ -141,7 +141,7 @@ if ($do == 'header') {
 
     //系统设置
     $list['system']['lists'][] = array(
-        'id'=>'roles', 'name'=>'角色管理', 'desc'=>'分配销售、财务、摄影角色',
+        'id'=>'roles', 'name'=>'角色管理', 'desc'=>'分配销售、财务、行政、摄影角色',
         'url'=>'index.php?mod=roles', 'img'=>'dzz/images/app/user.png'
     );
     $list['system']['lists'][] = array(
@@ -226,6 +226,10 @@ if ($do == 'header') {
     }
 
 
+    $list['app']['lists'][] = array(
+        'id'=>'hr', 'name'=>'人力资源', 'desc'=>'员工档案、入转调离、薪酬与入职资料',
+        'url'=>'index.php?mod=hr', 'img'=>'dzz/images/app/user.png'
+    );
     $list['app']['lists'][] = array(
         'id' => 'finance',
         'name' => '财务管理',

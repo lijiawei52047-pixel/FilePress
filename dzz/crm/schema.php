@@ -5,7 +5,7 @@ if (!defined('IN_OAOOA')) {
 
 final class CrmSchema
 {
-    const VERSION = 3;
+    const VERSION = 4;
 
     public static function version()
     {
@@ -122,6 +122,22 @@ final class CrmSchema
         DB::query("CREATE TABLE IF NOT EXISTS " . DB::table('crm_salary') . " (
             owner_uid int unsigned PRIMARY KEY, base_cents bigint unsigned NOT NULL DEFAULT 0,
             updated_by int unsigned NOT NULL, updated_at int unsigned NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        foreach (array('employee_id'=>'int unsigned NULL', 'payee_key'=>"varchar(40) NOT NULL DEFAULT ''",
+            'payee_name'=>"varchar(100) NOT NULL DEFAULT ''", 'salary_snapshot'=>'mediumtext NULL') as $field=>$definition) {
+            if (!DB::fetch_first('SHOW COLUMNS FROM %t LIKE %s',array('crm_payroll',$field))) {
+                DB::query('ALTER TABLE ' . DB::table('crm_payroll') . ' ADD COLUMN ' . $field . ' ' . $definition);
+            }
+        }
+        DB::query("UPDATE %t SET payee_key=CONCAT('u',owner_uid) WHERE payee_key=''",array('crm_payroll'));
+        if (!DB::fetch_first('SHOW INDEX FROM %t WHERE Key_name=%s',array('crm_payroll','payee_month'))) {
+            DB::query('ALTER TABLE ' . DB::table('crm_payroll') . ' ADD UNIQUE KEY payee_month(payee_key,month)');
+        }
+        if (DB::fetch_first('SHOW INDEX FROM %t WHERE Key_name=%s',array('crm_payroll','owner_month'))) {
+            DB::query('ALTER TABLE ' . DB::table('crm_payroll') . ' DROP INDEX owner_month');
+        }
+        if (!DB::fetch_first('SHOW INDEX FROM %t WHERE Key_name=%s',array('crm_payroll','employee_month'))) {
+            DB::query('ALTER TABLE ' . DB::table('crm_payroll') . ' ADD UNIQUE KEY employee_month(employee_id,month)');
+        }
         foreach (array('crm_commission_event','crm_payroll','crm_payroll_event','crm_salary') as $table) {
             $status = DB::fetch_first('SHOW TABLE STATUS WHERE Name=%s', array(DB::table($table)));
             if (!$status || strtoupper($status['Engine']) !== 'INNODB') throw new RuntimeException('提成与工资表必须使用 InnoDB');

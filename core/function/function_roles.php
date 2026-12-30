@@ -10,7 +10,7 @@ final class FilepressRoles
 
     public static function options()
     {
-        return array('none'=>'未分配', 'sales'=>'销售', 'finance'=>'财务', 'photographer'=>'摄影');
+        return array('none'=>'未分配', 'sales'=>'销售', 'finance'=>'财务', 'administration'=>'行政人员', 'photographer'=>'摄影');
     }
 
     private static function exists($table)
@@ -52,7 +52,7 @@ final class FilepressRoles
     public static function home($role = null)
     {
         $homes = array('admin'=>'index.php?mod=manage', 'sales'=>'index.php?mod=crm',
-            'finance'=>'index.php?mod=finance', 'photographer'=>'index.php?mod=pichome&op=library');
+            'finance'=>'index.php?mod=finance', 'administration'=>'index.php?mod=hr', 'photographer'=>'index.php?mod=pichome&op=library');
         $role = $role === null ? self::current() : $role;
         return isset($homes[$role]) ? $homes[$role] : 'user.php?mod=my';
     }
@@ -102,7 +102,8 @@ final class FilepressRoles
         }
         if ($script !== 'dzz') return false;
         if ($role === 'sales') return $mod === 'crm';
-        if ($role === 'finance') return $mod === 'finance';
+        if ($role === 'finance') return in_array($mod, array('finance','hr'), true);
+        if ($role === 'administration') return $mod === 'hr';
         if ($role !== 'photographer') return false;
         if ($mod === 'pichome') {
             return in_array($op, array('index','library','view','fileview','details','download','share',
@@ -119,6 +120,13 @@ final class FilepressRoles
     public static function navigation($items)
     {
         $role = self::current();
+        $hasHr = false;
+        foreach ($items as $item) {
+            if (($item['url'] ?? '') === 'index.php?mod=hr') $hasHr = true;
+        }
+        if (!$hasHr && in_array($role, array('admin','finance','administration'), true)) {
+            $items[] = array('id'=>'hr','name'=>'人力资源','url'=>'index.php?mod=hr');
+        }
         if ($role === 'admin') return $items;
         $filtered = array();
         foreach ($items as $item) {

@@ -1,6 +1,7 @@
 <?php
 if (!defined('IN_OAOOA')) exit('Access Denied');
 require_once __DIR__ . '/service.php';
+require_once dirname(__DIR__) . '/hr/payroll.php';
 
 final class CrmEarnings
 {
@@ -84,6 +85,9 @@ final class CrmEarnings
         $this->manage();
         $uid = CrmRules::integer($input['owner_uid'] ?? 0,'销售人员',4294967295,1);
         if (!DB::result_first('SELECT uid FROM %t WHERE uid=%d',array('user',$uid))) throw new InvalidArgumentException('用户不存在');
+        if (HrPayroll::ready() && DB::result_first('SELECT id FROM %t WHERE uid=%d',array('hr_employee',$uid))) {
+            throw new InvalidArgumentException('该员工的工资标准请在人力资源的薪酬档案中维护');
+        }
         $base = CrmRules::money($input['base'] ?? '');
         return $this->transaction(function () use ($uid,$base) {
             DB::insert('crm_salary',array('owner_uid'=>$uid,'base_cents'=>$base,'updated_by'=>$this->uid,'updated_at'=>time()),false,true);
@@ -214,11 +218,33 @@ final class CrmEarnings
             array('crm_commission_event','crm_payroll_event',$uid,strtotime($month . '-01 +1 month')));
     }
 
+    public function payees($month)
+    {
+        $this->manage();
+        $month = self::month($month);
+        $rows = array(); $linked = array();
+        if (HrPayroll::ready()) {
+            foreach (DB::fetch_all('SELECT id,uid,name,employee_no FROM %t ORDER BY id',array('hr_employee')) as $employee) {
+                $recipient = HrPayroll::recipient((int)$employee['id'],0,$month);
+                $rows[] = array('key'=>'e' . $employee['id'],'employee_id'=>$employee['id'],'uid'=>(int)$employee['uid'],
+                    'username'=>$employee['name'] . ' · ' . $employee['employee_no'],'base'=>$recipient['base'],
+                    'salary_snapshot'=>$recipient['salary_snapshot']);
+                if ($employee['uid']) $linked[] = (int)$employee['uid'];
+            }
+        }
+        foreach ($this->people() as $person) {
+            if (!in_array((int)$person['uid'],$linked,true)) $rows[] = array('key'=>'u' . $person['uid'],'employee_id'=>0,
+                'uid'=>(int)$person['uid'],'username'=>$person['username'],'base'=>$person['base']);
+        }
+        return $rows;
+    }
+
     public function payrolls($filter)
     {
         $owner = $this->manager ? CrmRules::integer($filter['owner_uid'] ?? 0,'销售人员',4294967295) : $this->uid;
         $month = self::month($filter['month'] ?? date('Y-m'));
         $where = $owner ? DB::format('p.owner_uid=%d',array($owner)) : '1=1';
+        if ($this->manager && !empty($filter['employee_id'])) $where .= DB::format(' AND p.employee_id=%d',array(CrmRules::integer($filter['employee_id'],'员工编号',4294967295,1)));
         if (!empty($filter['status'])) $where .= DB::format(' AND p.status=%s',array(CrmRules::choice($filter['status'],array('draft','approved','paid'),'工资状态')));
         if (empty($filter['all_months']) || $filter['all_months'] !== '1' || !$this->finance) $where .= DB::format(' AND p.month=%s',array($month));
         if ($this->finance && ($filter['status'] ?? '') === 'paid' && isset($filter['start'],$filter['end'])) {
@@ -227,11 +253,12 @@ final class CrmEarnings
                 array('finance_record',$period['start'],$period['end']));
         }
         if (!$this->manager) $where .= " AND p.status IN ('approved','paid')";
-        $rows = DB::fetch_all('SELECT p.*,u.username AS owner_name FROM %t p LEFT JOIN %t u ON u.uid=p.owner_uid WHERE %i ORDER BY p.id DESC',
+        $rows = DB::fetch_all("SELECT p.*,COALESCE(NULLIF(p.payee_name,''),u.username) AS owner_name FROM %t p LEFT JOIN %t u ON u.uid=p.owner_uid WHERE %i ORDER BY p.id DESC",
             array('crm_payroll','user',$where));
         foreach ($rows as &$row) {
             foreach (array('base','bonus','supplement','deduction','commission','total') as $field) $row[$field] = CrmRules::decimal($row[$field . '_cents']);
             $row['events'] = json_decode($row['snapshot'],true);
+            $row['salary_snapshot'] = $row['salary_snapshot'] ? json_decode($row['salary_snapshot'],true) : null;
             unset($row['snapshot']);
         }
         return $rows;
@@ -240,20 +267,31 @@ final class CrmEarnings
     public function payrollSave($input)
     {
         $this->manage();
-        $uid = CrmRules::integer($input['owner_uid'] ?? 0,'销售人员',4294967295,1);
+        $uid = CrmRules::integer($input['owner_uid'] ?? 0,'工资人员',4294967295);
+        $employeeId = CrmRules::integer($input['employee_id'] ?? 0,'员工编号',4294967295);
+        if (!$uid && !$employeeId) throw new InvalidArgumentException('请选择工资人员');
         $month = self::month($input['month'] ?? '');
         $values = array();
         foreach (array('bonus','supplement','deduction') as $field) $values[$field . '_cents'] = CrmRules::money($input[$field] ?? '0');
         $values['note'] = CrmRules::text($input['note'] ?? '','结算备注',2000);
-        return $this->transaction(function () use ($input,$uid,$month,$values) {
-            if (!DB::result_first('SELECT uid FROM %t WHERE uid=%d',array('user',$uid))) throw new InvalidArgumentException('用户不存在');
-            DB::query('INSERT IGNORE INTO %t (owner_uid,base_cents,updated_by,updated_at) VALUES (%d,0,%d,%d)',array('crm_salary',$uid,$this->uid,time()));
-            $salary = DB::fetch_first('SELECT * FROM %t WHERE owner_uid=%d FOR UPDATE',array('crm_salary',$uid));
-            $old = DB::fetch_first('SELECT * FROM %t WHERE owner_uid=%d AND month=%s FOR UPDATE',array('crm_payroll',$uid,$month));
+        return $this->transaction(function () use ($input,$uid,$employeeId,$month,$values) {
+            $recipient = HrPayroll::recipient($employeeId,$uid,$month,true);
+            if ($recipient) $uid = $recipient['owner_uid'];
+            if ($uid && !DB::result_first('SELECT uid FROM %t WHERE uid=%d',array('user',$uid))) throw new InvalidArgumentException('用户不存在');
+            if ($uid) {
+                DB::query('INSERT IGNORE INTO %t (owner_uid,base_cents,updated_by,updated_at) VALUES (%d,0,%d,%d)',array('crm_salary',$uid,$this->uid,time()));
+                $salary = DB::fetch_first('SELECT * FROM %t WHERE owner_uid=%d FOR UPDATE',array('crm_salary',$uid));
+            } else $salary = array('base_cents'=>0);
+            $key = $recipient ? $recipient['payee_key'] : 'u' . $uid;
+            $old = DB::fetch_first('SELECT * FROM %t WHERE payee_key=%s AND month=%s FOR UPDATE',array('crm_payroll',$key,$month));
             if ($old && $old['status'] !== 'draft') throw new RuntimeException('已审核结算不可修改',409);
             if ($old && (int) ($input['version'] ?? 0) !== (int) $old['version']) throw new RuntimeException('草稿已变化，请刷新',409);
-            $events = $this->events($uid,$month);
-            $values['base_cents'] = CrmRules::money($input['base'] ?? CrmRules::decimal($salary['base_cents']));
+            $events = $uid ? $this->events($uid,$month) : array();
+            $values['base_cents'] = CrmRules::money($input['base'] ?? ($recipient ? $recipient['base'] : CrmRules::decimal($salary['base_cents'])));
+            if ($recipient) $values['employee_id'] = $recipient['employee_id'];
+            $values['payee_key'] = $key;
+            $values['payee_name'] = $recipient ? $recipient['payee_name'] : (string)DB::result_first('SELECT username FROM %t WHERE uid=%d',array('user',$uid));
+            if ($recipient) $values['salary_snapshot'] = json_encode($recipient['salary_snapshot'],JSON_UNESCAPED_UNICODE);
             $values['commission_cents'] = array_sum(array_column($events,'delta_cents'));
             $values['total_cents'] = $values['base_cents'] + $values['bonus_cents'] + $values['supplement_cents'] - $values['deduction_cents'] + $values['commission_cents'];
             if (abs($values['total_cents']) > CrmRules::MAX_MONEY) throw new InvalidArgumentException('工资总额超限');
@@ -287,7 +325,7 @@ final class CrmEarnings
             if ($action === 'approve') {
                 if ($row['status'] !== 'draft') throw new RuntimeException('只能审核草稿',409);
                 if ((int) $row['total_cents'] < 0) throw new RuntimeException('负数工资暂不审核；可调整补发，或保留未结提成在后续月份抵扣',409);
-                $events = $this->events($row['owner_uid'],$row['month']);
+                $events = $row['owner_uid'] ? $this->events($row['owner_uid'],$row['month']) : array();
                 if (json_encode($events,JSON_UNESCAPED_UNICODE) !== $row['snapshot']) throw new RuntimeException('提成已变化，请重新生成草稿后核对',409);
                 foreach ($events as $event) DB::insert('crm_payroll_event',array('event_id'=>$event['id'],'payroll_id'=>$id));
                 $update += array('status'=>'approved','approved_by'=>$this->uid,'approved_at'=>time());
@@ -301,7 +339,7 @@ final class CrmEarnings
                 $expense = 0;
                 if ((int) $row['total_cents'] > 0) {
                     $expense = (int) DB::insert('finance_record',array('kind'=>'expense','status'=>'active',
-                        'title'=>$row['month'] . ' 工资 #' . $row['owner_uid'],'party'=>(string) DB::result_first('SELECT username FROM %t WHERE uid=%d',array('user',$row['owner_uid'])),
+                        'title'=>$row['month'] . ' 工资 #' . $id,'party'=>$row['payee_name'] ?: (string) DB::result_first('SELECT username FROM %t WHERE uid=%d',array('user',$row['owner_uid'])),
                         'category'=>'工资','amount_cents'=>$row['total_cents'],'entry_date'=>$date,'due_date'=>'','note'=>$row['note'],
                         'owner_uid'=>$this->uid,'source_id'=>0,'request_key'=>'filepress-payroll-' . $id,'created_at'=>time(),'updated_at'=>time()),true);
                     DB::insert('finance_audit',array('record_id'=>$expense,'actor_uid'=>$this->uid,'action'=>'payroll_payment',

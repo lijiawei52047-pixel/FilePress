@@ -26,7 +26,8 @@
                 <el-button v-if="view !== 'history'" :loading="busy" @click="exportCsv()"><el-icon><download></download></el-icon>导出</el-button>
                 <el-button v-if="view === 'earnings'" :loading="busy" @click="exportCsv('commissions')"><el-icon><download></download></el-icon>导出提成明细</el-button>
                 <el-button v-if="boot.finance && permissions.admin && view === 'earnings'" @click="editRule"><el-icon><setting></setting></el-icon>提成规则</el-button>
-                <el-button v-if="boot.finance && view === 'payroll'" @click="editSalary"><el-icon><setting></setting></el-icon>底薪设置</el-button>
+                <el-button v-if="boot.finance && view === 'payroll'" tag="a" href="index.php?mod=hr"><el-icon><user></user></el-icon>员工与薪酬档案</el-button>
+                <el-button v-if="boot.finance && view === 'payroll'" @click="editSalary"><el-icon><setting></setting></el-icon>未建档账号底薪</el-button>
                 <el-button v-if="boot.finance && view === 'payroll'" type="primary" @click="editPayroll()"><el-icon><plus></plus></el-icon>生成工资草稿</el-button>
                 <el-button v-if="boot.finance && permissions.admin && view === 'earnings'" @click="switchView('history')">历史订单核定</el-button>
                 <el-button v-if="boot.finance && view === 'history'" @click="switchView('earnings')">返回销售业绩</el-button>
@@ -37,7 +38,8 @@
                 <el-form-item v-else label="月份"><el-date-picker v-model="month" type="month" value-format="YYYY-MM" :clearable="false" aria-label="统计月份" @change="allMonths=false;refresh()"></el-date-picker></el-form-item>
                 <el-form-item v-if="view === 'payroll'" label="状态"><el-select v-model="payrollStatus" clearable aria-label="工资状态" @change="refresh"><el-option v-for="(label,key) in statuses" :key="key" :value="key" :label="label"></el-option></el-select></el-form-item>
                 <el-form-item v-if="view === 'payroll' && boot.finance"><el-checkbox v-model="allMonths" @change="refresh">全部月份</el-checkbox></el-form-item>
-                <el-form-item v-if="permissions.manager" label="销售"><el-select v-model="owner" clearable filterable placeholder="全部销售人员" aria-label="筛选销售人员" @change="refresh"><el-option v-for="person in people" :key="person.uid" :value="String(person.uid)" :label="person.username"></el-option></el-select></el-form-item>
+                <el-form-item v-if="boot.finance && view === 'payroll'" label="员工"><el-select v-model="payrollRecipient" clearable filterable placeholder="全部员工" aria-label="筛选工资员工" @change="changePayrollFilter"><el-option v-for="person in payees" :key="person.key" :value="person.key" :label="person.username"></el-option></el-select></el-form-item>
+                <el-form-item v-else-if="permissions.manager" label="销售"><el-select v-model="owner" clearable filterable placeholder="全部销售人员" aria-label="筛选销售人员" @change="refresh"><el-option v-for="person in people" :key="person.uid" :value="String(person.uid)" :label="person.username"></el-option></el-select></el-form-item>
             </el-form>
             <template v-if="view === 'earnings'">
                 <div class="workbench-metrics workbench-commission"><button v-for="item in commissionMetrics" :key="item.key" class="workbench-metric" @click="selectBucket(item.key)"><span>{{ item.name }}</span><strong>{{ commission.totals[item.key] || '0.00' }}</strong><small>元</small></button></div>
@@ -76,7 +78,7 @@
             </template>
             <template v-else-if="view === 'payroll'">
                 <el-table :data="payrolls" v-loading="loading" empty-text="暂无工资结算" class="crm-table">
-                    <el-table-column prop="owner_name" label="销售人员" min-width="130" fixed></el-table-column><el-table-column prop="month" label="月份" width="105"></el-table-column>
+                    <el-table-column prop="owner_name" label="员工" min-width="130" fixed></el-table-column><el-table-column prop="month" label="月份" width="105"></el-table-column>
                     <el-table-column label="状态" width="115"><template #default="scope"><el-tag :type="scope.row.status === 'paid' ? 'success' : 'info'">{{ statuses[scope.row.status] }}</el-tag></template></el-table-column>
                     <el-table-column prop="base" label="底薪" min-width="120" align="right"></el-table-column><el-table-column prop="commission" label="提成" min-width="120" align="right"></el-table-column><el-table-column prop="bonus" label="奖金" min-width="120" align="right"></el-table-column><el-table-column prop="supplement" label="补发" min-width="120" align="right"></el-table-column><el-table-column prop="deduction" label="扣款" min-width="120" align="right"></el-table-column><el-table-column prop="total" label="应发工资" min-width="140" align="right"></el-table-column>
                     <el-table-column label="操作" min-width="250"><template #default="scope">
@@ -105,8 +107,8 @@
     </el-dialog>
     <el-dialog v-model="payrollDialog" title="工资草稿" width="620px" class="crm-dialog" :close-on-click-modal="false">
         <el-form label-position="top"><div class="crm-form-grid">
-            <el-form-item label="销售人员"><el-select v-model="form.owner_uid" filterable :disabled="!!form.id" @change="payrollOwnerChanged" aria-label="工资人员"><el-option v-for="person in people" :key="person.uid" :value="String(person.uid)" :label="person.username"></el-option></el-select></el-form-item>
-            <el-form-item label="工资月份"><el-date-picker v-model="form.month" type="month" value-format="YYYY-MM" :disabled="!!form.id" :clearable="false" aria-label="工资月份"></el-date-picker></el-form-item>
+            <el-form-item label="员工"><el-select v-model="form.payee" filterable :disabled="!!form.id" @change="payrollOwnerChanged" aria-label="工资人员"><el-option v-for="person in payees" :key="person.key" :value="person.key" :label="person.username"></el-option></el-select></el-form-item>
+            <el-form-item label="工资月份"><el-date-picker v-model="form.month" type="month" value-format="YYYY-MM" :disabled="!!form.id" :clearable="false" @change="payrollMonthChanged" aria-label="工资月份"></el-date-picker></el-form-item>
             <el-form-item v-for="field in payFields" :key="field.key" :label="field.name + '（元）'"><el-input v-model="form[field.key]" inputmode="decimal" :aria-label="field.name"></el-input></el-form-item>
             <el-form-item label="备注" class="crm-form-wide"><el-input v-model="form.note" type="textarea" :rows="3" maxlength="2000" aria-label="工资备注"></el-input></el-form-item>
         </div></el-form>
@@ -114,7 +116,8 @@
     </el-dialog>
     <el-dialog v-model="detailDialog" title="工资结算明细" width="850px" class="crm-dialog" :close-on-click-modal="false">
         <template v-if="detail">
-            <el-descriptions :column="1" border><el-descriptions-item label="销售人员">{{ detail.owner_name }}</el-descriptions-item><el-descriptions-item label="工资月份">{{ detail.month }}</el-descriptions-item><el-descriptions-item label="状态">{{ statuses[detail.status] }}</el-descriptions-item><el-descriptions-item v-for="field in detailFields" :key="field.key" :label="field.name">{{ detail[field.key] }} 元</el-descriptions-item><el-descriptions-item label="审核时间">{{ timestamp(detail.approved_at) }}</el-descriptions-item><el-descriptions-item label="发放时间">{{ timestamp(detail.paid_at) }}</el-descriptions-item><el-descriptions-item v-if="Number(detail.expense_id)" label="财务支出编号">#{{ detail.expense_id }}</el-descriptions-item><el-descriptions-item label="备注">{{ detail.note || '-' }}</el-descriptions-item></el-descriptions>
+            <el-descriptions :column="1" border><el-descriptions-item label="员工">{{ detail.owner_name }}</el-descriptions-item><el-descriptions-item label="工资月份">{{ detail.month }}</el-descriptions-item><el-descriptions-item label="状态">{{ statuses[detail.status] }}</el-descriptions-item><el-descriptions-item v-for="field in detailFields" :key="field.key" :label="field.name">{{ detail[field.key] }} 元</el-descriptions-item><el-descriptions-item label="审核时间">{{ timestamp(detail.approved_at) }}</el-descriptions-item><el-descriptions-item label="发放时间">{{ timestamp(detail.paid_at) }}</el-descriptions-item><el-descriptions-item v-if="Number(detail.expense_id)" label="财务支出编号">#{{ detail.expense_id }}</el-descriptions-item><el-descriptions-item label="备注">{{ detail.note || '-' }}</el-descriptions-item></el-descriptions>
+            <el-descriptions v-if="detail.salary_snapshot" :column="1" border><el-descriptions-item label="员工编号">{{ detail.salary_snapshot.employee_no }}</el-descriptions-item><el-descriptions-item label="薪酬标准生效日">{{ detail.salary_snapshot.salary.effective_date || '-' }}</el-descriptions-item><el-descriptions-item label="标准月薪">{{ detail.salary_snapshot.salary.base }} 元</el-descriptions-item></el-descriptions>
             <h3>提成结算记录</h3>
             <el-table :data="detail.events || []" empty-text="无提成记录"><el-table-column prop="id" label="流水编号" width="110"></el-table-column><el-table-column label="关联订单" min-width="145"><template #default="scope"><el-link :href="orderUrl(scope.row.order_id)" type="primary">{{ number(scope.row.order_id) }}</el-link></template></el-table-column><el-table-column label="提成变动（元）" min-width="140" align="right"><template #default="scope">{{ money(scope.row.delta_cents) }}</template></el-table-column><el-table-column label="发生时间" min-width="175"><template #default="scope">{{ timestamp(scope.row.created_at) }}</template></el-table-column></el-table>
         </template>
@@ -137,6 +140,6 @@
     </el-dialog>
 </div>
 <script>window.FilePressCrm = $crm_bootstrap;</script>
-<!--{if $crmFinanceContext}--><script src="dzz/finance/template/navigation.js?v=4"></script><!--{/if}-->
-<script src="dzz/crm/template/earnings.js?v=4"></script>
+<!--{if $crmFinanceContext}--><script src="dzz/finance/template/navigation.js?v=5"></script><!--{/if}-->
+<script src="dzz/crm/template/earnings.js?v=5"></script>
 <!--{template common/container/pc/footer}-->

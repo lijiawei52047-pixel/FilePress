@@ -41,6 +41,7 @@
                             <h1>{{ permissions.staff ? '财务管理' : '我的报销' }}</h1>
                         </div>
                         <div class="finance-header-actions">
+                            <el-link v-if="permissions.staff" href="index.php?mod=hr" :underline="false"><el-icon><user></user></el-icon><span>人力资源</span></el-link>
                             <el-link href="user.php?mod=my" :underline="false"><el-icon><user></user></el-icon><span>个人中心</span></el-link>
                             <el-link v-if="permissions.admin" href="index.php?mod=manage" :underline="false">管理工具</el-link>
                         </div>

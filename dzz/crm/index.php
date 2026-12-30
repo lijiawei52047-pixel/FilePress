@@ -35,7 +35,7 @@ header('X-Content-Type-Options: nosniff');
 $admin = (int) $_G['adminid'] === 1;
 try {
     if ($crmFinanceContext && !$admin && FilepressRoles::role($_G['uid']) !== 'finance') throw new RuntimeException('没有财务权限',403);
-    if ($action !== '' && !in_array($action, array('list','detail','summary','dashboard','commissions','roles','users','people','earnings','payrolls','commissionRule','history'), true)) {
+    if ($action !== '' && !in_array($action, array('list','detail','summary','dashboard','commissions','roles','users','people','payees','earnings','payrolls','commissionRule','history'), true)) {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') crm_json(array('success'=>false, 'msg'=>'此操作只接受 POST 请求'), 405);
         $csrf = isset($_POST['csrf']) && is_string($_POST['csrf']) ? $_POST['csrf'] : '';
         if (!hash_equals(crm_csrf(), $csrf) && !hash_equals(crm_csrf(floor(time() / 43200) - 1), $csrf)) {
@@ -61,6 +61,7 @@ try {
             case 'dashboard': $data = (new CrmDashboard($_G['uid'],$admin,$crmFinanceContext))->sales($_GET); break;
             case 'commissions': $data = $earnings->commissions($_GET); break;
             case 'people': $data = $earnings->people(); break;
+            case 'payees': $data = $earnings->payees($_GET['month'] ?? date('Y-m')); break;
             case 'earnings': $data = $earnings->report($_GET); break;
             case 'payrolls': $data = $earnings->payrolls($_GET); break;
             case 'history': $data = $earnings->history($_GET); break;

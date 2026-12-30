@@ -1,0 +1,62 @@
+[v-cloak] { display: none; }
+#hr-app { --el-color-primary:#14776b; --el-border-radius-base:4px; letter-spacing:0; }
+#hr-app .finance-content { background:var(--el-bg-color); }
+#hr-app .finance-sidebar, #hr-app .finance-header { background:var(--el-bg-color); border-color:var(--el-border-color-light); }
+#hr-app .finance-brand { flex-wrap:wrap; }
+.hr-mobile-nav { display:none; }
+.hr-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--el-border-color-light); border-left:1px solid var(--el-border-color-light); margin:20px 0 28px; }
+.hr-metric { appearance:none; text-align:left; background:var(--el-bg-color); padding:20px; border:0; border-right:1px solid var(--el-border-color-light); border-bottom:1px solid var(--el-border-color-light); color:var(--el-text-color-primary); cursor:pointer; min-width:0; }
+.hr-metric:hover { background:var(--el-fill-color-light); }
+.hr-metric span { display:block; color:var(--el-text-color-regular); font-size:13px; margin-bottom:10px; }
+.hr-metric strong { font-size:28px; line-height:36px; font-variant-numeric:tabular-nums; font-weight:600; }
+.hr-section-title { font-size:16px; margin:24px 0 16px; }
+.hr-secondary { font-size:12px; color:var(--el-text-color-secondary); margin-top:4px; }
+.hr-drawer .cell, #hr-app .cell { overflow-wrap:anywhere; }
+.hr-overdue { color:var(--el-color-danger); overflow-wrap:anywhere; }
+.hr-detail-actions, .hr-upload-bar, .hr-profile-heading { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:20px; }
+.hr-upload-bar .el-select { width:180px; }
+.hr-drawer { max-width:100vw; }
+.hr-drawer .el-drawer__header { margin-bottom:0; padding:20px; border-bottom:1px solid var(--el-border-color-light); color:var(--el-text-color-primary); }
+.hr-drawer .el-drawer__title { font-size:18px; overflow-wrap:anywhere; }
+.hr-drawer .el-drawer__body { padding:20px; overflow:auto; min-width:0; }
+.hr-drawer .el-link + .el-link, .hr-drawer .el-link + .el-button { margin-left:10px; }
+.hr-drawer .el-descriptions__label { width:140px; }
+.hr-drawer .el-descriptions__content { white-space:pre-wrap; overflow-wrap:anywhere; }
+.hr-dialog { max-width:calc(100vw - 24px); }
+.hr-dialog .el-dialog__body { max-height:70vh; overflow:auto; }
+.hr-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; }
+.hr-form-grid .el-select, .hr-form-grid .el-date-editor, .hr-dialog .el-date-editor { width:100%; }
+.hr-wide { grid-column:1 / -1; }
+.hr-checklist { display:flex; flex-wrap:wrap; gap:12px; }
+.hr-log { padding:14px 0; border-bottom:1px solid var(--el-border-color-light); }
+.hr-log > div { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+.hr-log span { font-size:12px; color:var(--el-text-color-secondary); }
+.hr-log p { margin:10px 0 0; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.hr-avatar { width:64px; height:64px; border-radius:4px; }
+.hr-report-tables { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
+.hr-report-tables section { min-width:0; }
+.hr-salary-total { margin:20px 0; font-size:14px; }
+.hr-salary-total strong { margin-left:12px; font-size:20px; }
+.hr-settings { max-width:650px; }
+.hr-settings .el-select { width:100%; }
+.hr-add-category { margin-top:16px; }
+html.dark #hr-app { color:var(--el-text-color-primary); }
+@media (max-width:900px) {
+    #hr-app .finance-layout { display:block; }
+    #hr-app .finance-sidebar { display:none; }
+    .hr-mobile-nav { display:block; width:100%; margin-bottom:20px; }
+    #hr-app .finance-content { padding:20px 16px; }
+    #hr-app .finance-header { padding:12px 16px; flex-wrap:wrap; }
+    #hr-app .finance-header-actions { flex-wrap:wrap; }
+    #hr-app .finance-title-row { flex-wrap:wrap; }
+    #hr-app .finance-command-bar { justify-content:flex-start; }
+    .hr-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .hr-metric { padding:16px; }
+}
+@media (max-width:540px) {
+    .hr-form-grid, .hr-report-tables { grid-template-columns:minmax(0,1fr); }
+    .hr-drawer .el-drawer__body { padding:16px; }
+    .hr-drawer .el-descriptions__label { width:105px; }
+    #hr-app .finance-filters .el-form-item { width:100%; }
+    #hr-app .finance-filters .el-input, #hr-app .finance-filters .el-select, #hr-app .finance-filters .el-date-editor { width:100%; max-width:100%; }
+}

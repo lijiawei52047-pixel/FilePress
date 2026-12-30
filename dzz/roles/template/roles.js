@@ -5,7 +5,7 @@
         data() {
             return {
                 options: boot.options,
-                modules: { none: '个人账户', sales: '销售 CRM', finance: '财务管理', photographer: '素材管理', admin: '全部模块及系统后台' },
+                modules: { none: '个人账户', sales: '销售 CRM', finance: '财务管理、人力资源', administration: '人力资源', photographer: '素材管理', admin: '全部模块及系统后台' },
                 rows: [], total: 0, page: 1, query: '', loading: false, saving: null, error: '', sequence: 0,
             };
         },

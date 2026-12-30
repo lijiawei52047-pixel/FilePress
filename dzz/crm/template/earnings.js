@@ -15,7 +15,7 @@
                 boot, permissions: boot.permissions,
                 view: boot.finance && boot.permissions.admin && new URL(window.location.href).searchParams.get('tab') === 'history' ? 'history'
                     : new URL(window.location.href).searchParams.get('tab') === 'payroll' ? 'payroll' : 'earnings',
-                month: boot.today.slice(0, 7), owner: new URL(window.location.href).searchParams.get('owner_uid') || '', people: [], report: { team: [], rows: [] }, payrolls: [],
+                month: boot.today.slice(0, 7), owner: new URL(window.location.href).searchParams.get('owner_uid') || '', employeeFilter: new URL(window.location.href).searchParams.get('employee_id') || '', payrollRecipient: new URL(window.location.href).searchParams.get('employee_id') ? 'e' + new URL(window.location.href).searchParams.get('employee_id') : '', people: [], report: { team: [], rows: [] }, payrolls: [],
                 dateRange: [new URL(window.location.href).searchParams.get('start') || boot.today.slice(0, 8) + '01', new URL(window.location.href).searchParams.get('end') || boot.today],
                 commission: { rows: [], totals: {}, total: 0 }, commissionPage: 1, bucket: new URL(window.location.href).searchParams.get('bucket') || '',
                 commissionMetrics: [{ key: 'expected', name: '预计提成（未达结算）' }, { key: 'available', name: '可结算提成' }, { key: 'approved', name: '已结算待发放' }, { key: 'paid', name: '已发放提成' }],
@@ -24,7 +24,7 @@
                 statuses: { draft: '草稿', approved: '待发放', paid: '已发放' },
                 modes: { none: '不计提成', revenue: '按营业额', profit: '按利润' },
                 payFields: [{ key: 'base', name: '底薪' }, { key: 'bonus', name: '奖金' }, { key: 'supplement', name: '补发' }, { key: 'deduction', name: '扣款' }],
-                ruleDialog: false, rule: {}, salaryDialog: false, salary: {}, payrollDialog: false, form: {},
+                ruleDialog: false, rule: {}, salaryDialog: false, salary: {}, payrollDialog: false, form: {}, payees: [],
                 detailDialog: false, detail: null, payDialog: false, payDate: boot.today, paying: null,
                 historyDialog: false, qualification: { lines: [] }
             };
@@ -68,16 +68,18 @@
             },
             filter() { return { month: this.month || boot.today.slice(0, 7), owner_uid: this.owner || '0',
                 ...(this.view === 'earnings' || this.payrollStatus === 'paid' && this.allMonths ? { start: this.dateRange[0], end: this.dateRange[1] } : {}),
-                ...(this.view === 'payroll' ? { status: this.payrollStatus, all_months: this.allMonths ? '1' : '0' } : {}) }; },
+                ...(this.view === 'payroll' ? { status: this.payrollStatus, all_months: this.allMonths ? '1' : '0', employee_id: this.employeeFilter } : {}) }; },
             async refresh() {
                 const serial = ++this.serial;
                 this.loading = true; this.error = '';
                 try {
-                    const [data, commission] = await Promise.all([
+                    const [data, commission, payees] = await Promise.all([
                         this.api(this.view === 'history' ? 'history' : this.view === 'payroll' ? 'payrolls' : 'earnings', this.view === 'history' ? { page: this.historyPage } : this.filter()),
-                        this.view === 'earnings' ? this.api('commissions', { ...this.filter(), bucket: this.bucket, page: this.commissionPage }) : null
+                        this.view === 'earnings' ? this.api('commissions', { ...this.filter(), bucket: this.bucket, page: this.commissionPage }) : null,
+                        this.view === 'payroll' && boot.finance ? this.api('payees', { month: this.month }) : null
                     ]);
                     if (serial !== this.serial) return;
+                    if (payees) this.payees = payees;
                     if (this.view === 'history') this.history = data;
                     else if (this.view === 'payroll') this.payrolls = data;
                     else { this.report = data; this.commission = commission; }
@@ -112,15 +114,37 @@
             salaryOwnerChanged() { this.salary.base = this.people.find(person => String(person.uid) === this.salary.owner_uid)?.base || '0.00'; },
             saveSalary() { this.run(async () => { await this.api('salarySave', this.salary, true); this.people = await this.api('people'); this.salaryDialog = false; ElementPlus.ElMessage.success('已保存'); }); },
             editPayroll(row) {
-                this.form = row ? { ...copy(row), owner_uid: String(row.owner_uid) } : { owner_uid: this.owner || String(this.people[0]?.uid || ''), month: this.month, base: '0.00', bonus: '0.00', supplement: '0.00', deduction: '0.00', note: '' };
-                if (!row) this.payrollOwnerChanged();
-                this.payrollDialog = true;
+                this.run(async () => {
+                    const month = row?.month || this.month;
+                    this.payees = await this.api('payees', { month });
+                    const selected = this.employeeFilter ? this.payees.find(person => String(person.employee_id) === this.employeeFilter)
+                        : this.owner ? this.payees.find(person => String(person.uid) === this.owner) : this.payees[0];
+                    this.form = row ? { ...copy(row), payee: row.employee_id ? 'e' + row.employee_id : 'u' + row.owner_uid }
+                        : { payee: selected?.key || '', month, base: '0.00', bonus: '0.00', supplement: '0.00', deduction: '0.00', note: '' };
+                    if (!row) this.payrollOwnerChanged();
+                    this.payrollDialog = true;
+                });
             },
-            payrollOwnerChanged() { this.form.base = this.people.find(person => String(person.uid) === this.form.owner_uid)?.base || '0.00'; },
+            payrollOwnerChanged() {
+                const person = this.payees.find(person => person.key === this.form.payee);
+                this.form.owner_uid = person?.uid || 0;
+                this.form.employee_id = person?.employee_id || 0;
+                this.form.base = person?.base || '0.00';
+            },
+            changePayrollFilter() {
+                const person = this.payees.find(person => person.key === this.payrollRecipient);
+                this.employeeFilter = person?.employee_id ? String(person.employee_id) : '';
+                this.owner = person && !person.employee_id ? String(person.uid) : '';
+                this.refresh();
+            },
+            async payrollMonthChanged() {
+                try { this.payees = await this.api('payees', { month: this.form.month }); this.payrollOwnerChanged(); }
+                catch (e) { ElementPlus.ElMessage.error(e.message); }
+            },
             savePayroll() {
                 this.run(async () => {
-                    const { owner_uid, month, version, base, bonus, supplement, deduction, note } = this.form;
-                    await this.api('payrollSave', { owner_uid, month, version: version || 0, base, bonus, supplement, deduction, note }, true);
+                    const { owner_uid, employee_id, month, version, base, bonus, supplement, deduction, note } = this.form;
+                    await this.api('payrollSave', { owner_uid, employee_id: employee_id || 0, month, version: version || 0, base, bonus, supplement, deduction, note }, true);
                     this.month = month; this.payrollDialog = false; await this.refresh(); ElementPlus.ElMessage.success('工资草稿已核算');
                 });
             },

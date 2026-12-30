@@ -21,9 +21,9 @@ function verify($condition,$message) {
     ++$checks;
     if (!$condition) throw new RuntimeException('FAIL: ' . $message);
 }
-foreach (array('sales'=>'crm','finance'=>'finance','photographer'=>'pichome','none'=>'') as $role=>$module) {
-    foreach (array('crm','finance','pichome','manage','roles') as $target) {
-        verify(FilepressRoles::allows($role,'dzz',$target) === ($target === $module), "$role module $target");
+foreach (array('sales'=>'crm','finance'=>'finance','administration'=>'hr','photographer'=>'pichome','none'=>'') as $role=>$module) {
+    foreach (array('crm','finance','hr','pichome','manage','roles') as $target) {
+        verify(FilepressRoles::allows($role,'dzz',$target) === ($target === $module || ($role === 'finance' && $target === 'hr')), "$role module $target");
     }
     verify(FilepressRoles::allows($role,'user','my'),'personal account retained');
     foreach (array('createthumb','getthumb') as $operation) {
@@ -60,7 +60,7 @@ try {
     FilepressRoles::assign(10,'admin');
     verify(false,'admin assignment rejected');
 } catch (InvalidArgumentException $e) { verify(true,'admin assignment rejected'); }
-foreach (array('sales','finance','photographer','none') as $role) {
+foreach (array('sales','finance','administration','photographer','none') as $role) {
     $_G = array('uid'=>20,'adminid'=>0);
     FilepressRoles::assign(20,$role);
     $nav = FilepressRoles::navigation(array(
@@ -75,6 +75,7 @@ foreach (array('sales','finance','photographer','none') as $role) {
     verify(in_array('account',$ids,true),'account in navigation');
     verify(in_array('crm',$ids,true) === ($role === 'sales'),'sales navigation isolated');
     verify(in_array('finance',$ids,true) === ($role === 'finance'),'finance navigation isolated');
+    verify(in_array('hr',$ids,true) === in_array($role,array('finance','administration'),true),'HR navigation isolated');
     verify(in_array('library',$ids,true) === ($role === 'photographer'),'media navigation isolated');
     verify(!in_array('external',$ids,true),'external navigation filtered');
     verify(FilepressRoles::home() !== 'index.php?mod=manage','non-admin home');
