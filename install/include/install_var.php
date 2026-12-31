@@ -11,7 +11,7 @@ if(!defined('IN_OAOOA')) {
 	exit('Access Denied');
 }
 
-define('SOFT_NAME', '未来世界');
+define('SOFT_NAME', '硕亿公司');
 
 define('INSTALL_LANG', 'SC_UTF8');
 

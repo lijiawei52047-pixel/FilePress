@@ -315,11 +315,11 @@ if ($operation == 'patch' || $operation == 'cross') {
                 $unupgrade = 1;
             }
             if ($unupgrade) {
-                $flist['title'] = '未来世界 ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
+                $flist['title'] = '硕亿公司 ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
                 $flist['msg'] = lang('founder_upgrade_require_config') . ' php v' . PHP_VERSION . 'MYSQL v' . $dbversion;
                 $flist['update'] = false;
             } else {
-                $flist['title'] = '未来世界 ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
+                $flist['title'] = '硕亿公司 ' . $upgrade['latestversion'] . '_' . $locale . '_' . $charset;
                 $flist['update'] = true;
                 $flist['version'] = $upgrade['latestversion'];
                 $flist['locale'] = $locale;

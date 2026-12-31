@@ -110,7 +110,7 @@ function html_login_form() {
              </div>
              
 		 </form>
-		<div class="copyright">Powered by 未来世界 &copy; 2012-$year</div>
+		<div class="copyright">Powered by 硕亿公司 &copy; 2012-$year</div>
 EOT;
 }
 ?>
